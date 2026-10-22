@@ -1,0 +1,65 @@
+# NEXT MOVE — premier prototype
+
+Application Next.js / React / TypeScript, en français, avec export statique pour cet aperçu privé. Les données sont fictives. Aucun paiement, compte authentifié ou envoi à un club n'est activé.
+
+## Démarrage
+
+Node.js 20.9+ est nécessaire. Le projet a été compilé avec Node 20.20.2. Pour la production future, utiliser une version LTS encore maintenue et compatible au moment du déploiement.
+
+```sh
+npm ci
+npm run dev
+```
+
+Pour inspecter l'export compilé, avec Python 3 disponible :
+
+```sh
+npm run build
+npm run preview
+```
+
+L'aperçu local écoute uniquement sur `127.0.0.1:3100`. La configuration `output: 'export'` est volontaire pour ce prototype. Elle devra être remplacée par un déploiement serveur lors du raccordement de l'authentification, des paiements et de la base de données.
+
+## Parcours disponibles
+
+- Tableau de bord, création et édition d'un profil en trois étapes.
+- Opportunités fictives : filtres, détails, favoris et candidature simulée.
+- Contacts fictifs : filtres, déblocage et suivi des démarches.
+- Portefeuille de démonstration avec historique et protection contre les doubles dépenses pour une même action.
+- CV PDF généré côté navigateur depuis le profil.
+- Conseils de préparation, recherche, notifications locales et réinitialisation.
+- Conservation des changements dans `localStorage`, avec validation du format lors de la restauration.
+
+Les règles du portefeuille côté navigateur servent uniquement à valider l'expérience. Elles ne constituent pas un contrôle de sécurité utilisable pour de vrais crédits. En production, soldes, achats, droits d'accès, remboursements et commissions seront vérifiés et enregistrés côté serveur.
+
+## Organisation
+
+- `src/components/next-move.tsx` : navigation et composition des vues.
+- `src/components/` : carte joueur, carte opportunité, assistant de profil et composants communs.
+- `src/lib/demo.ts` : données fictives et transitions d'état du prototype.
+- `src/lib/cv.ts` : génération du PDF.
+- `src/app/globals.css` : système visuel et adaptations responsive.
+- `tests/` : tests des transitions, du PDF et des parcours navigateur.
+- `.openai/hosting.json` : identité de l'aperçu privé Sites ; elle ne configure pas le VPS de production.
+
+## Vérifications
+
+```sh
+npm run typecheck
+npm test
+npm run test:e2e
+```
+
+Les tests E2E nécessitent le serveur local sur le port 3100. La configuration utilise Chromium installé à `/usr/bin/chromium` dans cet environnement ; adapter `executablePath` pour une autre machine. Les tests mobiles sont des émulations Chromium, pas une certification Safari/iOS sur appareil réel.
+
+Validation du 22 octobre 2026 : compilation et TypeScript réussis, 6 tests unitaires et 14 tests navigateur réussis. Les sept vues ont été vérifiées sans débordement horizontal à 320, 390, 768, 1024 et 1440 pixels. Les contrôles Axe WCAG A/AA automatisés passent sur ces vues et sur la première étape de l'assistant de profil, en configuration ordinateur et mobile. Cela ne remplace pas une vérification complète de l'accessibilité ni les essais sur appareils réels.
+
+## Prochaines intégrations
+
+Supabase, Stripe en mode test, e-mails transactionnels, administration, affiliation et catalogue vérifié. Les paramètres commerciaux, le parcours parent et la visibilité des profils doivent être finalisés avant l'ouverture publique. L'analyse vidéo par IA est exclue du projet.
+
+Le dossier `../Analyse/` conserve le cadrage métier. Les exemples du prototype ne fixent ni les prix ni les critères réels de lancement.
+
+## Visuels
+
+L'icône de marque vient du dossier Design fourni par le client. La photographie illustrative a été générée avec l'outil intégré Imagegen ; le brief et la provenance sont consignés dans `design-assets.json`. Les écussons sont fictifs. Le CV et l'interface identifient les données de démonstration.

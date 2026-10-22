@@ -1,0 +1,135 @@
+"use client";
+import { useEffect, useRef, type ReactNode } from "react";
+import { ArrowRight, Coins, X } from "lucide-react";
+export function IconBadge({
+  children,
+  tone = "mint",
+}: {
+  children: ReactNode;
+  tone?: string;
+}) {
+  return <span className={`icon-badge ${tone}`}>{children}</span>;
+}
+export function Credit({ amount }: { amount: number }) {
+  return (
+    <span className="credit-value">
+      <Coins size={15} />
+      {amount}
+      <span>crédits</span>
+    </span>
+  );
+}
+export function Badge({
+  children,
+  color = "neutral",
+}: {
+  children: ReactNode;
+  color?: string;
+}) {
+  return <span className={`badge ${color}`}>{children}</span>;
+}
+export function Modal({
+  children,
+  title,
+  onClose,
+  wide = false,
+}: {
+  children: ReactNode;
+  title: string;
+  onClose: () => void;
+  wide?: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    el?.showModal();
+    const prior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prior;
+      el?.close();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className={`modal ${wide ? "wide" : ""}`}
+      aria-label={title}
+      onCancel={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          const r = e.currentTarget.getBoundingClientRect();
+          if (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          )
+            onClose();
+        }
+      }}
+    >
+      <button
+        className="icon-button modal-close"
+        aria-label="Fermer"
+        onClick={onClose}
+      >
+        <X size={20} />
+      </button>
+      {children}
+    </dialog>
+  );
+}
+
+export function SectionHeading({
+  eyebrow,
+  title,
+  action,
+  onAction,
+}: {
+  eyebrow?: string;
+  title: string;
+  action?: string;
+  onAction?: () => void;
+}) {
+  return (
+    <div className="section-heading">
+      <div>
+        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+        <h2>{title}</h2>
+      </div>
+      {action && (
+        <button className="text-button" onClick={onAction}>
+          {action}
+          <ArrowRight size={16} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function Empty({
+  icon,
+  title,
+  text,
+  action,
+  onAction,
+}: {
+  icon: ReactNode;
+  title: string;
+  text: string;
+  action: string;
+  onAction: () => void;
+}) {
+  return (
+    <div className="empty-state">
+      <IconBadge>{icon}</IconBadge>
+      <h3>{title}</h3>
+      <p>{text}</p>
+      <button className="button secondary" onClick={onAction}>
+        {action}
+        <ArrowRight size={16} />
+      </button>
+    </div>
+  );
+}

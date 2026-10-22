@@ -1,0 +1,154 @@
+import { test, expect } from "@playwright/test";
+
+test("Profile wizard saves changes and restores them after reload", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Créer mon profil", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Prénom *", { exact: true }).fill("Sam");
+  await dialog.getByLabel("Nom *", { exact: true }).fill("Dupont");
+  await dialog.getByRole("button", { name: "Continuer", exact: true }).click();
+  await dialog.getByRole("button", { name: "Continuer", exact: true }).click();
+  await dialog
+    .getByLabel("Présente-toi en quelques mots")
+    .fill("Milieu central, disponible pour un nouveau projet sportif.");
+  await dialog.getByRole("button", { name: "Enregistrer mon profil" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Sam");
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Sam");
+});
+
+test("Opportunity filters, favorite and application debit once", async ({
+  page,
+}) => {
+  await page.goto("/#opportunities");
+  await page.getByRole("button", { name: "Stage", exact: true }).click();
+  await expect(page.locator(".opportunity-card")).toHaveCount(1);
+  await page.getByRole("button", { name: "Toutes", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Ajouter FC Horizon aux favoris" })
+    .click();
+  await page
+    .locator(".opportunity-card")
+    .first()
+    .getByRole("button", { name: "Découvrir", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Tester la candidature" }).click();
+  await expect(
+    page.getByRole("button", { name: "Voir ma démarche" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await expect(
+    page.getByRole("button", {
+      name: "Portefeuille : 55 crédits de démonstration",
+    }),
+  ).toBeVisible();
+  await page
+    .locator(".opportunity-card")
+    .first()
+    .getByRole("button", { name: "Candidature envoyée" })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Tester la candidature" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Voir ma démarche" }).click();
+  await expect(
+    page.locator(".activity-row").filter({ hasText: "FC Horizon" }),
+  ).toBeVisible();
+  await page.goto("/#favorites");
+  await expect(page.locator(".opportunity-card")).toHaveCount(1);
+});
+
+test("Contact purchase, tracking and persistent credit balance", async ({
+  page,
+}) => {
+  await page.goto("/#network");
+  await page.getByLabel("Région des contacts").selectOption("Bretagne");
+  await expect(page.locator(".contact-card")).toHaveCount(1);
+  await page.getByRole("button", { name: "Débloquer", exact: true }).click();
+  await page.getByRole("button", { name: "Tester le déblocage" }).click();
+  await expect(
+    page.getByText("Contact fictif débloqué", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Retrouver dans mes démarches" })
+    .click();
+  await page.getByRole("button", { name: "À contacter", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Contacté", exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Contacté", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: "Portefeuille : 65 crédits de démonstration",
+    }),
+  ).toBeVisible();
+});
+
+test("CV downloads as PDF and guide content opens", async ({ page }) => {
+  await page.goto("/#profile");
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Télécharger mon CV" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("CV-NEXT-MOVE-Alex-Martin.pdf");
+  expect(await download.failure()).toBeNull();
+  await page.goto("/#guides");
+  await page.locator(".guide-card").first().click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Commence par une présentation courte",
+  );
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("Every view fits narrow, tablet and wide layouts without page overflow", async ({
+  page,
+}) => {
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const view of [
+      "dashboard",
+      "opportunities",
+      "network",
+      "profile",
+      "journey",
+      "guides",
+      "favorites",
+    ]) {
+      await page.goto("/#" + view);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow, `${view} at ${width}px`).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test("No browser errors or broken local assets on main views", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("response", (r) => {
+    if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`);
+  });
+  for (const view of [
+    "dashboard",
+    "opportunities",
+    "network",
+    "profile",
+    "guides",
+  ]) {
+    await page.goto("/#" + view);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+  }
+  expect(errors).toEqual([]);
+});

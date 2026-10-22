@@ -1,0 +1,13 @@
+{
+  "hero": {
+    "file": "public/images/football-dusk.webp",
+    "original": "public/images/football-dusk.png",
+    "method": "Built-in image_gen, followed by WebP encoding with sharp for delivery",
+    "prompt": "Use case: photorealistic-natural. Asset type: wide hero background for NEXT MOVE French football player career web app. Create an editorial sports photograph, landscape 1536x1024. Dusk on a real French amateur football pitch, dramatic but natural muted olive green and charcoal colors, visible crisp white pitch lines in foreground, a young ADULT male footballer in a plain dark green kit viewed from behind standing on right third of frame with ball by feet, looking toward distant floodlit goal. Small background players out of focus. Professional sports editorial 35mm film texture, atmospheric floodlight haze, understated realism, no CGI, no neon, no logos or words or text. Left half should be darker spacious pitch for overlay headline, subject entirely on right. This is an illustrative fictional scene, not a real team or celebrity."
+  },
+  "brand": {
+    "file": "public/images/brand-icon.png",
+    "source": "../Design/IMG_5371.PNG",
+    "changes": "None"
+  }
+}
