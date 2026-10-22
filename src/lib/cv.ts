@@ -17,9 +17,9 @@ export async function createCv(profile: Profile) {
   const page = pdf.addPage([595.28, 841.89]);
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const dark = rgb(0.08, 0.12, 0.09),
-    gray = rgb(0.37, 0.42, 0.38),
-    green = rgb(0.56, 0.85, 0.28);
+  const dark = rgb(0.04, 0.04, 0.04),
+    gray = rgb(0.38, 0.38, 0.38),
+    green = rgb(40 / 255, 240 / 255, 65 / 255);
   const text = (
     value: string,
     x: number,
@@ -44,7 +44,7 @@ export async function createCv(profile: Profile) {
     color: dark,
   });
   text("NEXT MOVE", 38, 798, 12, true, green);
-  text("PROFIL DE DEMONSTRATION", 365, 798, 8, false, rgb(0.72, 0.77, 0.68));
+  text("PROFIL DE DEMONSTRATION", 365, 798, 8, false, rgb(0.74, 0.74, 0.74));
   const fullName = `${profile.firstName} ${profile.lastName}`;
   let nameSize = 32;
   while (
@@ -67,7 +67,7 @@ export async function createCv(profile: Profile) {
     680,
     10,
     false,
-    rgb(0.8, 0.85, 0.77),
+    rgb(0.82, 0.82, 0.82),
   );
   const section = (label: string, y: number) => {
     text(label, 38, y, 10, true, gray);
@@ -75,7 +75,7 @@ export async function createCv(profile: Profile) {
       start: { x: 38, y: y - 10 },
       end: { x: 557, y: y - 10 },
       thickness: 0.6,
-      color: rgb(0.8, 0.84, 0.78),
+      color: rgb(0.81, 0.81, 0.81),
     });
   };
   section("SUR LE TERRAIN", 615);
@@ -137,7 +137,7 @@ export async function createCv(profile: Profile) {
     start: { x: 38, y: 56 },
     end: { x: 557, y: 56 },
     thickness: 0.5,
-    color: rgb(0.8, 0.84, 0.78),
+    color: rgb(0.81, 0.81, 0.81),
   });
   text("NEXT MOVE - MAKE YOUR MOVE", 38, 37, 8, true, gray);
   text(

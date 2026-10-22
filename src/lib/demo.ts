@@ -46,7 +46,7 @@ export type Opportunity = {
 export const opportunities: Opportunity[] = [
   {
     id: "opp-1",
-    title: "Un nouveau terrain pour ton talent.",
+    title: "Essai pour un milieu central",
     club: "FC Horizon",
     initials: "FCH",
     type: "Essai en club",
@@ -70,7 +70,7 @@ export const opportunities: Opportunity[] = [
   },
   {
     id: "opp-2",
-    title: "Deux jours pour passer un cap.",
+    title: "Stage de détection sur deux jours",
     club: "Stage Performance",
     initials: "SP",
     type: "Stage",
@@ -94,7 +94,7 @@ export const opportunities: Opportunity[] = [
   },
   {
     id: "opp-3",
-    title: "Le bon contact. Le bon moment.",
+    title: "Recherche de profils défensifs",
     club: "Union Atlantique",
     initials: "UA",
     type: "Mise en relation",
@@ -118,7 +118,7 @@ export const opportunities: Opportunity[] = [
   },
   {
     id: "opp-4",
-    title: "Écris la suite entre les poteaux.",
+    title: "Détection gardien de but",
     club: "Sporting des Alpes",
     initials: "SA",
     type: "Essai en club",

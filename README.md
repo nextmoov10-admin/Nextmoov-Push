@@ -63,3 +63,9 @@ Le dossier `../Analyse/` conserve le cadrage métier. Les exemples du prototype 
 ## Visuels
 
 L'icône de marque vient du dossier Design fourni par le client. La photographie illustrative a été générée avec l'outil intégré Imagegen ; le brief et la provenance sont consignés dans `design-assets.json`. Les écussons sont fictifs. Le CV et l'interface identifient les données de démonstration.
+
+## Direction artistique — révision 2
+
+Refonte à partir de la charte et des logos du dossier Design : wordmark original, fond #0A0A0A, surfaces anthracite, blanc et vert électrique #28F041. Les titres utilisent Syne et les textes Inter, servis localement. La composition de l’accueil reprend la signature MAKE YOUR MOVE avec un tracé de connexion ; la carte joueur devient une carte d’identité sportive claire. Les fiches opportunités privilégient poste, niveau, lieu, date et coût. Les guides ont une mise en page éditoriale. Les polices condensées, les teintes olive, les faux écussons et les slogans répétés ont été retirés.
+
+La photographie illustrative existante est affichée en noir et blanc par CSS. Aucun nouveau visuel généré n’a été ajouté pour cette révision. Sources et choix sont consignés dans `design-assets.json`.
