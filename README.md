@@ -69,3 +69,13 @@ L'icône de marque vient du dossier Design fourni par le client. La photographie
 Refonte à partir de la charte et des logos du dossier Design : wordmark original, fond #0A0A0A, surfaces anthracite, blanc et vert électrique #28F041. Les titres utilisent Syne et les textes Inter, servis localement. La composition de l’accueil reprend la signature MAKE YOUR MOVE avec un tracé de connexion ; la carte joueur devient une carte d’identité sportive claire. Les fiches opportunités privilégient poste, niveau, lieu, date et coût. Les guides ont une mise en page éditoriale. Les polices condensées, les teintes olive, les faux écussons et les slogans répétés ont été retirés.
 
 La photographie illustrative existante est affichée en noir et blanc par CSS. Aucun nouveau visuel généré n’a été ajouté pour cette révision. Sources et choix sont consignés dans `design-assets.json`.
+
+## Mode carrière — révision 3
+
+Carte joueur NEXT MOVE à écusson, illustration du maillot en SVG, vue du poste sur un terrain et statistiques déclarées du profil. Deux styles sont disponibles au départ (Volt, Carbone) ; Glace se débloque à 200 XP. Les styles sont conservés dans le navigateur.
+
+Le chapitre de préparation comprend quatre missions : présentation (100 XP), premier favori (50 XP), téléchargement du CV (75 XP), guide marqué terminé (75 XP). Les XP sont récupérés une seule fois après réalisation de l’action. Les paliers de 100 XP représentent la préparation dans l’application, sans note sportive ni valeur monétaire. Aucun achat ne rapporte d’XP ; les crédits et leurs règles restent séparés. Ces seuils sont des choix de prototype, pas des paramètres commerciaux validés. Les récompenses en crédits et les missions récurrentes restent à cadrer.
+
+Les sauvegardes des versions précédentes sont migrées sans perdre le profil ou les achats simulés. La réinitialisation efface aussi la progression. Les animations respectent la préférence de réduction des mouvements. `src/lib/career.ts`, `src/components/career-hub.tsx` et `src/app/career.css` regroupent cette expérience.
+
+Validation de cette révision : compilation réussie, 9 tests unitaires et 16 tests navigateur, dont le parcours complet de déblocage du style Glace sans dépense de crédits. La carte apparaît en tête de l’accueil sur téléphone.

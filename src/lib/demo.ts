@@ -1,3 +1,12 @@
+import {
+  initialCareer,
+  careerXp,
+  missionDefinitions,
+  missionReady,
+  type CareerState,
+  type CardStyle,
+  type MissionId,
+} from "./career";
 export type View =
   | "dashboard"
   | "opportunities"
@@ -273,6 +282,7 @@ export type DemoState = {
   contacted: string[];
   ledger: Transaction[];
   onboarded: boolean;
+  career: CareerState;
 };
 export const initialState: DemoState = {
   version: 1,
@@ -284,6 +294,7 @@ export const initialState: DemoState = {
   contacted: [],
   ledger: [],
   onboarded: false,
+  career: initialCareer,
 };
 export function completion(p: Profile) {
   const fields = [
@@ -303,6 +314,10 @@ export function completion(p: Profile) {
   );
 }
 export type Action =
+  | { type: "claim-mission"; id: MissionId }
+  | { type: "cv-exported" }
+  | { type: "read-guide"; id: string }
+  | { type: "card-style"; style: CardStyle }
   | { type: "profile"; profile: Profile }
   | { type: "favorite"; id: string }
   | { type: "apply"; id: string }
@@ -312,6 +327,45 @@ export type Action =
   | { type: "reset" };
 export function reducer(state: DemoState, action: Action): DemoState {
   if (action.type === "reset") return structuredClone(initialState);
+  if (action.type === "claim-mission") {
+    if (
+      !missionDefinitions.some((m) => m.id === action.id) ||
+      state.career.claimed.includes(action.id) ||
+      !missionReady(state, action.id)
+    )
+      return state;
+    return {
+      ...state,
+      career: {
+        ...state.career,
+        claimed: [...state.career.claimed, action.id],
+      },
+    };
+  }
+  if (action.type === "cv-exported")
+    return { ...state, career: { ...state.career, cvExported: true } };
+  if (action.type === "read-guide") {
+    if (
+      !guides.some((g) => g.id === action.id) ||
+      state.career.guidesRead.includes(action.id)
+    )
+      return state;
+    return {
+      ...state,
+      career: {
+        ...state.career,
+        guidesRead: [...state.career.guidesRead, action.id],
+      },
+    };
+  }
+  if (action.type === "card-style") {
+    if (
+      !["volt", "carbon", "ice"].includes(action.style) ||
+      (action.style === "ice" && careerXp(state.career) < 200)
+    )
+      return state;
+    return { ...state, career: { ...state.career, cardStyle: action.style } };
+  }
   if (action.type === "profile")
     return { ...state, profile: action.profile, onboarded: true };
   if (action.type === "favorite")
@@ -404,6 +458,22 @@ export function parseSaved(value: string | null): DemoState | null {
       )
     )
       return null;
+    if (s.career === undefined) s.career = structuredClone(initialCareer);
+    const c = s.career;
+    if (
+      !c ||
+      typeof c.cvExported !== "boolean" ||
+      !Array.isArray(c.claimed) ||
+      !c.claimed.every((id: unknown) =>
+        missionDefinitions.some((m) => m.id === id),
+      ) ||
+      new Set(c.claimed).size !== c.claimed.length ||
+      !Array.isArray(c.guidesRead) ||
+      !c.guidesRead.every((id: unknown) => guides.some((g) => g.id === id)) ||
+      !["volt", "carbon", "ice"].includes(c.cardStyle)
+    )
+      return null;
+    if (c.cardStyle === "ice" && careerXp(c) < 200) c.cardStyle = "volt";
     return s as DemoState;
   } catch {
     return null;

@@ -36,5 +36,15 @@
       "Player card uses actual profile fields and initials; no invented rating.",
       "Dashboard, catalogue and guides have distinct compositions."
     ]
+  },
+  "career_v3": {
+    "assets": "Original code-native SVG football shirt, CSS shield frame and pitch. No new generated raster imagery.",
+    "styles": [
+      "Volt",
+      "Carbone",
+      "Glace — 200 preparation XP"
+    ],
+    "statistics": "Declared profile fields; no generated football ratings.",
+    "mobile": "Player card precedes preparation missions; marketing hero is hidden on phone."
   }
 }

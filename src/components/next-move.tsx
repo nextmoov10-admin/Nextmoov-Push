@@ -2,6 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { IconBadge, Credit, Badge, Modal, SectionHeading, Empty } from "./ui";
+import { CareerHub } from "./career-hub";
+import {
+  careerXp,
+  careerLevel,
+  missionDefinitions,
+  missionReady,
+  type MissionId,
+} from "@/lib/career";
 import { ProfileCard } from "./player-card";
 import { OpportunityCard } from "./opportunity-card";
 import { ProfileWizard } from "./profile-wizard";
@@ -80,14 +88,14 @@ type ModalState =
     }
   | null;
 const navItems = [
-  { id: "dashboard", label: "Vue d’ensemble", icon: House },
+  { id: "dashboard", label: "Ma carrière", icon: House },
   { id: "opportunities", label: "Opportunités", icon: Target },
   { id: "network", label: "Le réseau", icon: Globe2 },
   { id: "journey", label: "Mes démarches", icon: Footprints },
   { id: "guides", label: "Le vestiaire", icon: GraduationCap },
 ] as const;
 const titles: Record<View, string> = {
-  dashboard: "Mon espace",
+  dashboard: "Ma carrière",
   opportunities: "Opportunités",
   network: "Le réseau",
   profile: "Mon profil",
@@ -110,6 +118,12 @@ export default function NextMove() {
   const [profileTab, setProfileTab] = useState("Vue d’ensemble");
   const [notice, setNotice] = useState(true);
   const [pdfLoading, setPdfLoading] = useState(false);
+  const [celebration, setCelebration] = useState("");
+  useEffect(() => {
+    if (!celebration) return;
+    const timer = setTimeout(() => setCelebration(""), 3800);
+    return () => clearTimeout(timer);
+  }, [celebration]);
   const notify = (text: string) => setToast(text);
   useEffect(() => {
     try {
@@ -166,6 +180,7 @@ export default function NextMove() {
     try {
       const { downloadCv } = await import("@/lib/cv");
       await downloadCv(p);
+      dispatch({ type: "cv-exported" });
       notify("Ton CV PDF est prêt.");
     } catch {
       notify("Le PDF n’a pas pu être généré. Réessaie dans un instant.");
@@ -200,6 +215,26 @@ export default function NextMove() {
     }
     dispatch({ type: "unlock", id });
     notify("Contact fictif débloqué et ajouté à tes démarches.");
+  };
+  const xp = careerXp(state.career);
+  const claimMission = (id: MissionId) => {
+    if (state.career.claimed.includes(id) || !missionReady(state, id)) return;
+    const mission = missionDefinitions.find((m) => m.id === id)!;
+    dispatch({ type: "claim-mission", id });
+    const next = xp + mission.xp;
+    setCelebration(
+      next >= 200 && xp < 200
+        ? `+${mission.xp} XP · Style Glace débloqué !`
+        : careerLevel(next).number > careerLevel(xp).number
+          ? `+${mission.xp} XP · Niveau ${careerLevel(next).number} atteint !`
+          : `Objectif validé · +${mission.xp} XP`,
+    );
+  };
+  const startMission = (id: MissionId) => {
+    if (id === "intro") setModal({ type: "onboarding" });
+    else if (id === "favorite") go("opportunities");
+    else if (id === "cv") void exportPdf();
+    else setModal({ type: "guide", id: "message" });
   };
   const visibleOpps = opportunities.filter(
     (o) =>
@@ -381,7 +416,7 @@ export default function NextMove() {
             <>
               <div className="page-heading">
                 <div>
-                  <span className="eyebrow">ESPACE JOUEUR / SAISON 26—27</span>
+                  <span className="eyebrow">MODE CARRIÈRE / SAISON 26—27</span>
                   <h1>
                     Bonjour, <span>{p.firstName}.</span>
                   </h1>
@@ -397,10 +432,21 @@ export default function NextMove() {
               </div>
               <div className="dashboard-grid">
                 <div className="dashboard-main">
+                  <div className="mobile-career-card">
+                    <ProfileCard
+                      profile={p}
+                      onEdit={() => go("profile")}
+                      style={state.career.cardStyle}
+                      xp={xp}
+                      onStyle={(style) =>
+                        dispatch({ type: "card-style", style })
+                      }
+                    />
+                  </div>
                   <section className="hero" aria-label="Make your move">
                     <div className="hero-content">
                       <span className="hero-eyebrow">
-                        DU TALENT. ET LA SUITE.
+                        TA SAISON COMMENCE ICI.
                       </span>
                       <h2>
                         MAKE
@@ -493,8 +539,14 @@ export default function NextMove() {
                       <ArrowUpRight size={16} />
                     </button>
                   </div>
+                  <CareerHub
+                    state={state}
+                    onMission={startMission}
+                    onClaim={claimMission}
+                    celebration={celebration}
+                  />
                   <SectionHeading
-                    eyebrow="01 / PASSER À L’ACTION"
+                    eyebrow="LE MARCHÉ / À TOI DE JOUER"
                     title="Sur le terrain."
                     action="Tout voir"
                     onAction={() => go("opportunities")}
@@ -535,7 +587,13 @@ export default function NextMove() {
                       <Settings2 size={15} />
                     </button>
                   </div>
-                  <ProfileCard profile={p} onEdit={() => go("profile")} />
+                  <ProfileCard
+                    profile={p}
+                    onEdit={() => go("profile")}
+                    style={state.career.cardStyle}
+                    xp={xp}
+                    onStyle={(style) => dispatch({ type: "card-style", style })}
+                  />
                   <section className="next-step panel">
                     <div className="panel-kicker">
                       <span className="tiny-icon">
@@ -862,6 +920,9 @@ export default function NextMove() {
                   <ProfileCard
                     profile={p}
                     large
+                    style={state.career.cardStyle}
+                    xp={xp}
+                    onStyle={(style) => dispatch({ type: "card-style", style })}
                     onEdit={() => setModal({ type: "onboarding" })}
                   />
                   <div className="profile-disclaimer">
@@ -1521,6 +1582,21 @@ export default function NextMove() {
                       {text}
                     </p>
                   ))}
+                  <button
+                    className="button secondary"
+                    onClick={() => {
+                      dispatch({ type: "read-guide", id: g.id });
+                      notify(
+                        "Guide terminé. Retrouve les XP de cet objectif dans ton mode carrière.",
+                      );
+                    }}
+                    disabled={state.career.guidesRead.includes(g.id)}
+                  >
+                    {state.career.guidesRead.includes(g.id)
+                      ? "Guide terminé"
+                      : "Marquer ce guide comme terminé"}
+                    <Check size={16} />
+                  </button>
                   <button
                     className="button primary"
                     onClick={() => go(g.id === "cv" ? "profile" : "network")}
