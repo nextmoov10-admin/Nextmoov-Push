@@ -120,7 +120,13 @@ export const opportunities: Opportunity[] = [
     ],
   },
 ];
+export type ContactTier = "freemium" | "classic" | "premium";
+export type ContactCharacter =
+  "welcome" | "coach" | "staff" | "scout" | "director";
 export type Contact = {
+  tier: ContactTier;
+  character: ContactCharacter;
+  channel: "phone" | "email";
   id: string;
   role: string;
   region: string;
@@ -133,6 +139,9 @@ export type Contact = {
 export const contacts: Contact[] = [
   {
     id: "contact-1",
+    tier: "premium",
+    character: "coach",
+    channel: "phone",
     role: "Entraîneur principal",
     region: "Île-de-France",
     level: "Régional 1",
@@ -143,6 +152,9 @@ export const contacts: Contact[] = [
   },
   {
     id: "contact-2",
+    tier: "premium",
+    character: "scout",
+    channel: "phone",
     role: "Responsable du recrutement",
     region: "Auvergne-Rhône-Alpes",
     level: "National U19",
@@ -153,6 +165,9 @@ export const contacts: Contact[] = [
   },
   {
     id: "contact-3",
+    tier: "classic",
+    character: "coach",
+    channel: "phone",
     role: "Responsable de catégorie",
     region: "Pays de la Loire",
     level: "Régional 1",
@@ -163,16 +178,22 @@ export const contacts: Contact[] = [
   },
   {
     id: "contact-4",
+    tier: "freemium",
+    character: "welcome",
+    channel: "email",
     role: "Secrétariat sportif",
     region: "Île-de-France",
     level: "Régional 2",
     category: "Toutes catégories",
-    cost: 5,
+    cost: 0,
     initials: "SS",
     color: "violet",
   },
   {
     id: "contact-5",
+    tier: "premium",
+    character: "staff",
+    channel: "phone",
     role: "Entraîneur adjoint",
     region: "Bretagne",
     level: "Régional 1",
@@ -183,6 +204,9 @@ export const contacts: Contact[] = [
   },
   {
     id: "contact-6",
+    tier: "premium",
+    character: "director",
+    channel: "phone",
     role: "Directeur sportif",
     region: "Occitanie",
     level: "Régional 1",
@@ -190,5 +214,57 @@ export const contacts: Contact[] = [
     cost: 25,
     initials: "DS",
     color: "blue",
+  },
+  {
+    id: "contact-7",
+    tier: "classic",
+    character: "scout",
+    channel: "email",
+    role: "Cellule de recrutement",
+    region: "Île-de-France",
+    level: "Régional 1",
+    category: "Seniors",
+    cost: 10,
+    initials: "CR",
+    color: "blue",
+  },
+  {
+    id: "contact-8",
+    tier: "classic",
+    character: "staff",
+    channel: "email",
+    role: "Préparateur physique",
+    region: "Auvergne-Rhône-Alpes",
+    level: "National U19",
+    category: "U19",
+    cost: 10,
+    initials: "PP",
+    color: "mint",
+  },
+  {
+    id: "contact-9",
+    tier: "classic",
+    character: "director",
+    channel: "email",
+    role: "Agent sportif",
+    region: "Occitanie",
+    level: "Régional 1",
+    category: "Seniors",
+    cost: 15,
+    initials: "AS",
+    color: "blue",
+  },
+  {
+    id: "contact-10",
+    tier: "freemium",
+    character: "welcome",
+    channel: "phone",
+    role: "Secrétariat du club",
+    region: "Pays de la Loire",
+    level: "Régional 1",
+    category: "Toutes catégories",
+    cost: 0,
+    initials: "SC",
+    color: "violet",
   },
 ];

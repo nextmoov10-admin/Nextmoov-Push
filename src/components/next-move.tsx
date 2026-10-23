@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { IconBadge, Credit, Badge, Modal, SectionHeading, Empty } from "./ui";
+import { Network } from "./network";
+import { ContactDetail } from "./contact-detail";
 import { ProcessSteps } from "./process-steps";
 import { CareerHub } from "./career-hub";
 import { ActionMissions } from "./action-missions";
@@ -881,152 +883,12 @@ export default function NextMove() {
           )}
 
           {view === "network" && (
-            <>
-              <div className="page-heading">
-                <div>
-                  <span className="eyebrow">EXPLORER / CONTACTS</span>
-                  <h1>Le réseau.</h1>
-                  <p>Trouve qui contacter, selon ta région et ton niveau.</p>
-                </div>
-                <button
-                  className="button secondary"
-                  onClick={() => go("journey")}
-                >
-                  <UsersRound size={17} />
-                  Mes contacts ({state.unlocked.length})
-                </button>
-              </div>
-              <ProcessSteps
-                label="Comment utiliser le réseau"
-                steps={[
-                  {
-                    title: "Trouve un interlocuteur",
-                    description: "Filtre par région, catégorie ou fonction.",
-                  },
-                  {
-                    title: "Débloque ses coordonnées",
-                    description: "Un achat en Moves, un contact conservé.",
-                  },
-                  {
-                    title: "Présente ton projet",
-                    description: "Tu contactes toi-même la personne.",
-                  },
-                ]}
-              />
-              <p className="catalogue-note">
-                <CircleHelp size={15} />
-                Un contact du réseau n’a pas forcément de recrutement en cours.
-                Pour un besoin identifié, consulte les{" "}
-                <button onClick={() => go("opportunities")}>
-                  opportunités <ArrowUpRight size={13} />
-                </button>
-                .
-              </p>
-              <div className="filter-toolbar">
-                <label className="search-field">
-                  <Search size={17} />
-                  <input
-                    aria-label="Rechercher un contact"
-                    placeholder="Une fonction, une catégorie, un niveau…"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
-                </label>
-                <label className="select-wrap">
-                  <MapPin size={15} />
-                  <select
-                    aria-label="Région des contacts"
-                    value={region}
-                    onChange={(e) => setRegion(e.target.value)}
-                  >
-                    <option>Toutes les régions</option>
-                    {regions.map((r) => (
-                      <option key={r}>{r}</option>
-                    ))}
-                  </select>
-                  <ChevronDown size={14} />
-                </label>
-              </div>
-              <div className="contact-grid">
-                {contacts
-                  .filter(
-                    (c) =>
-                      (region === "Toutes les régions" ||
-                        c.region === region) &&
-                      `${c.role} ${c.category} ${c.level}`
-                        .toLowerCase()
-                        .includes(query.toLowerCase()),
-                  )
-                  .map((c) => (
-                    <article className="contact-card" key={c.id}>
-                      <div className="contact-top">
-                        <span className="contact-monogram" aria-hidden="true">
-                          {c.initials}
-                        </span>
-                        <Badge>{c.category}</Badge>
-                      </div>
-                      <h3>{c.role}</h3>
-                      <p>{c.level}</p>
-                      <span className="contact-region">
-                        <MapPin size={14} />
-                        {c.region}
-                      </span>
-                      <div className="locked-preview">
-                        <span>
-                          {state.unlocked.includes(c.id)
-                            ? "contact.demo@example.com"
-                            : "••••••••@••••••.fr"}
-                        </span>
-                        {state.unlocked.includes(c.id) ? (
-                          <Check size={14} />
-                        ) : (
-                          <LockKeyhole size={14} />
-                        )}
-                      </div>
-                      <div className="contact-bottom">
-                        <Credit amount={c.cost} />
-                        <button
-                          className="card-cta"
-                          onClick={() =>
-                            setModal({ type: "contact", id: c.id })
-                          }
-                        >
-                          {state.unlocked.includes(c.id)
-                            ? "Voir le contact"
-                            : "Débloquer"}
-                          <ArrowUpRight size={16} />
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-              </div>
-              {!contacts.some(
-                (c) =>
-                  (region === "Toutes les régions" || c.region === region) &&
-                  `${c.role} ${c.category} ${c.level}`
-                    .toLowerCase()
-                    .includes(query.toLowerCase()),
-              ) && (
-                <Empty
-                  icon={<Search />}
-                  title="Aucun contact pour cette recherche."
-                  text="Essaie une autre fonction ou une autre région."
-                  action="Réinitialiser les filtres"
-                  onAction={() => {
-                    setRegion("Toutes les régions");
-                    setQuery("");
-                  }}
-                />
-              )}
-              <div className="info-banner">
-                <ShieldCheck size={20} />
-                <p>
-                  Un contact ouvre une conversation. Il ne garantit ni un
-                  recrutement en cours, ni une réponse positive. Les contacts de
-                  cet aperçu sont fictifs.
-                </p>
-              </div>
-            </>
+            <Network
+              acquired={state.unlocked}
+              onContact={(id) => setModal({ type: "contact", id })}
+              onJourney={() => go("journey")}
+              onOpportunities={() => go("opportunities")}
+            />
           )}
 
           {view === "profile" && (
@@ -1574,85 +1436,19 @@ export default function NextMove() {
             })()}
           {modal.type === "contact" &&
             (() => {
-              const c = contacts.find((c) => c.id === modal.id)!;
-              const unlocked = state.unlocked.includes(c.id);
-              return (
-                <div className="modal-content">
-                  <IconBadge tone={c.color}>
-                    <UserRound size={25} />
-                  </IconBadge>
-                  <span className="eyebrow spaced">
-                    CONTACT DE DÉMONSTRATION
-                  </span>
-                  <h2>{c.role}</h2>
-                  <p>
-                    {c.region} · {c.level} · {c.category}
-                  </p>
-                  {unlocked ? (
-                    <>
-                      <div className="revealed-contact">
-                        <CheckCheck size={20} />
-                        <div>
-                          <strong>Contact fictif débloqué</strong>
-                          <span>contact.demo@example.com</span>
-                        </div>
-                      </div>
-                      <p className="demo-caption">
-                        Cette adresse est réservée à l’illustration du parcours.
-                        Ne l’utilise pas pour une prise de contact réelle.
-                      </p>
-                      <button
-                        className="button primary full"
-                        onClick={() => go("journey")}
-                      >
-                        Retrouver dans mes démarches
-                        <ArrowRight size={17} />
-                      </button>
-                      <button
-                        className="text-button"
-                        onClick={() =>
-                          setModal({ type: "guide", id: "message" })
-                        }
-                      >
-                        Préparer mon premier message <ArrowUpRight size={15} />
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <div className="locked-preview large">
-                        <LockKeyhole size={22} />
-                        <span>Coordonnées accessibles après déblocage</span>
-                      </div>
-                      <p>
-                        Ce contact illustre un accès à un interlocuteur. Il ne
-                        garantit pas un besoin de recrutement ou une réponse.
-                      </p>
-                      <div className="modal-actions">
-                        <div>
-                          <Credit amount={c.cost} />
-                          <small>Solde démo : {state.credits} Moves</small>
-                        </div>
-                        <button
-                          className="button primary"
-                          disabled={state.credits < c.cost}
-                          onClick={() => unlock(c.id)}
-                        >
-                          Tester le déblocage
-                          <ArrowUpRight size={17} />
-                        </button>
-                      </div>
-                      {state.credits < c.cost && (
-                        <button
-                          className="text-button"
-                          onClick={() => setModal({ type: "wallet" })}
-                        >
-                          Recharger mon solde démo <ArrowRight size={15} />
-                        </button>
-                      )}
-                    </>
-                  )}
-                </div>
-              );
+              const contact = contacts.find((c) => c.id === modal.id);
+              return contact ? (
+                <ContactDetail
+                  key={contact.id}
+                  contact={contact}
+                  unlocked={state.unlocked.includes(contact.id)}
+                  balance={state.credits}
+                  onUnlock={() => unlock(contact.id)}
+                  onJourney={() => go("journey")}
+                  onGuide={() => setModal({ type: "guide", id: "message" })}
+                  onWallet={() => setModal({ type: "wallet" })}
+                />
+              ) : null;
             })()}
           {modal.type === "wallet" && (
             <div className="modal-content">

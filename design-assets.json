@@ -87,5 +87,18 @@
     "player_card": "Dark, chamfered NEXT MOVE identity with original client wordmark, monogram and initials. The illustrated jersey is removed. Optional user portrait is decoded, resized and saved locally as JPEG; no photo is sent to a server.",
     "styles": "Volt, Carbone and Glace remain dark; accents vary. Existing XP unlock rules unchanged.",
     "assets": "No new generated imagery; original client logos unchanged. Previous revision entries retained as history."
+  },
+  "network_v8": {
+    "manifest": "network-art-direction.json",
+    "assets": "public/images/network/*.webp",
+    "characters": [
+      "Accueil",
+      "Coaching",
+      "Staff",
+      "Recrutement",
+      "Direction & agents"
+    ],
+    "presentation": "Illustrated fictional professions with three access tiers. Dark surfaces, muted tier accents, explicit purchase criteria. No random paid draw.",
+    "motion": "A short reveal animation after confirmed acquisition; disabled for reduced motion."
   }
 }

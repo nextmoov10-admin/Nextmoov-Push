@@ -207,3 +207,11 @@ test("Portrait migration preserves existing wallets and removes unsafe image sou
     );
   }
 });
+
+test("Freemium contact is retained once without changing a zero balance", () => {
+  const empty = { ...initialState, credits: 0 };
+  const next = reducer(empty, { type: "unlock", id: "contact-4" });
+  assert.equal(next.credits, 0);
+  assert.deepEqual(next.unlocked, ["contact-4"]);
+  assert.deepEqual(reducer(next, { type: "unlock", id: "contact-4" }), next);
+});
