@@ -445,51 +445,7 @@
   max-width: 70px;
   line-height: 1.4;
 }
-.kit-art {
-  position: absolute;
-  width: 156px;
-  height: 178px;
-  right: -5px;
-  bottom: 0;
-  transform: rotate(-5deg);
-  filter: drop-shadow(0 10px 15px #0006);
-}
-.kit-art > svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.kit-shirt {
-  fill: var(--card-bg);
-  stroke: var(--card-accent);
-  stroke-width: 1;
-}
-.kit-seam {
-  stroke: var(--card-accent);
-  stroke-width: 1;
-  opacity: 0.25;
-}
-.kit-collar {
-  fill: var(--card-accent);
-  opacity: 0.8;
-}
-.kit-art > span {
-  position: absolute;
-  top: 68px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  color: var(--card-ink);
-  font: 800 35px var(--display);
-  letter-spacing: -3px;
-}
-.kit-art > img {
-  position: absolute;
-  width: 17px;
-  top: 42px;
-  right: 43px;
-  mix-blend-mode: screen;
-}
+
 .fut-name {
   text-align: center;
   position: relative;
@@ -760,9 +716,7 @@
   .xp-explainer {
     padding-inline: 20px;
   }
-  .kit-art {
-    width: 143px;
-  }
+
   .fut-position strong {
     font-size: 30px;
   }
@@ -777,18 +731,7 @@
   .fut-art {
     height: 196px;
   }
-  .kit-art {
-    height: 192px;
-    width: 174px;
-    right: 6px;
-  }
-  .kit-art > span {
-    top: 75px;
-  }
-  .kit-art > img {
-    top: 49px;
-    right: 47px;
-  }
+
   .fut-position strong {
     font-size: 40px;
   }
@@ -871,19 +814,7 @@
   .fut-art {
     height: 187px;
   }
-  .kit-art {
-    width: 166px;
-    height: 190px;
-    right: 0;
-  }
-  .kit-art > span {
-    top: 73px;
-    font-size: 37px;
-  }
-  .kit-art > img {
-    top: 47px;
-    right: 46px;
-  }
+
   .fut-position strong {
     font-size: 36px;
   }
@@ -992,20 +923,7 @@
   .fut-art {
     height: 207px;
   }
-  .kit-art {
-    width: 189px;
-    height: 210px;
-    right: 2px;
-  }
-  .kit-art > span {
-    top: 81px;
-    font-size: 41px;
-  }
-  .kit-art > img {
-    top: 51px;
-    right: 52px;
-    width: 20px;
-  }
+
   .fut-position strong {
     font-size: 42px;
   }
@@ -1077,19 +995,7 @@
   .fut-art {
     height: 187px;
   }
-  .kit-art {
-    width: 166px;
-    height: 190px;
-  }
-  .kit-art > span {
-    top: 75px;
-    font-size: 35px;
-  }
-  .kit-art > img {
-    width: 17px;
-    top: 46px;
-    right: 47px;
-  }
+
   .fut-position strong {
     font-size: 35px;
   }
@@ -1132,19 +1038,5 @@
   }
   .mobile-career-card .fut-art {
     height: 170px;
-  }
-  .mobile-career-card .kit-art {
-    width: 158px;
-    height: 178px;
-    right: 12px;
-  }
-  .mobile-career-card .kit-art > span {
-    top: 67px;
-    font-size: 35px;
-  }
-  .mobile-career-card .kit-art > img {
-    width: 16px;
-    top: 43px;
-    right: 44px;
   }
 }

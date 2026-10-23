@@ -80,5 +80,12 @@
     ],
     "reuse": "football-dusk.webp is reused for the defensive-profile opportunity; the trial cover is reused for the goalkeeper demo.",
     "presentation": "Natural photo colours, solid pale card bodies, fixed-deadline countdown strips. Illustration label on covers and details."
+  },
+  "identity_v7": {
+    "direction": "Charcoal surfaces throughout the career page. Electric green reserved for accents, progress and primary actions. Photographic opportunity covers retained.",
+    "typography": "Self-hosted Manrope 400–700 for body and headings. Condensed display typography removed, title sizes adjusted for readability.",
+    "player_card": "Dark, chamfered NEXT MOVE identity with original client wordmark, monogram and initials. The illustrated jersey is removed. Optional user portrait is decoded, resized and saved locally as JPEG; no photo is sent to a server.",
+    "styles": "Volt, Carbone and Glace remain dark; accents vary. Existing XP unlock rules unchanged.",
+    "assets": "No new generated imagery; original client logos unchanged. Previous revision entries retained as history."
   }
 }

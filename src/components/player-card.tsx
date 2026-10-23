@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ArrowUpRight, Check, LockKeyhole } from "lucide-react";
+import { ArrowUpRight, Camera, Check, LockKeyhole } from "lucide-react";
 import type { Profile } from "@/lib/demo";
 import type { CardStyle } from "@/lib/career";
 
@@ -8,6 +8,7 @@ export function ProfileCard({
   profile,
   large = false,
   onEdit,
+  onPhoto,
   style = "volt",
   onStyle,
   xp = 0,
@@ -15,6 +16,7 @@ export function ProfileCard({
   profile: Profile;
   large?: boolean;
   onEdit: () => void;
+  onPhoto: () => void;
   style?: CardStyle;
   onStyle?: (s: CardStyle) => void;
   xp?: number;
@@ -59,22 +61,14 @@ export function ProfileCard({
       </div>
       <div className="fut-card">
         <div className="fut-card-header">
-          <span>
-            NM<span>ORIGINALS</span>
-          </span>
+          <img
+            className="card-wordmark"
+            src="/images/brand-wordmark.png"
+            alt="NEXT MOVE"
+          />
           <span className="card-edition">26—27</span>
         </div>
         <div className="fut-art">
-          <svg
-            className="card-connection"
-            viewBox="0 0 260 180"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path d="M-20 164H54Q68 164 76 151L153 28Q162 14 179 14H270" />
-            <circle cx="54" cy="164" r="10" />
-            <circle cx="179" cy="14" r="10" />
-          </svg>
           {face === "card" ? (
             <>
               <div className="fut-position">
@@ -87,27 +81,26 @@ export function ProfileCard({
                       : profile.foot}
                 </span>
               </div>
-              <div className="kit-art" aria-hidden="true">
-                <svg viewBox="0 0 200 220" fill="none">
-                  <path
-                    className="kit-shirt"
-                    d="M65 18 34 29 5 70 37 94 51 77 43 201Q100 217 157 201L149 77 163 94 195 70 166 29 135 18 118 35H82Z"
-                  />
-                  <path
-                    className="kit-seam"
-                    d="m34 29 32 39-15 9m115-48-32 39 15 9M65 18l17 17h36l17-17M81 35v165m38-165v165"
-                  />
-                  <path
-                    className="kit-collar"
-                    d="m65 18 17 17h36l17-17-16-4q-19 22-38 0z"
-                  />
-                </svg>
-                <span>
-                  {profile.firstName[0]}
-                  {profile.lastName[0]}
-                </span>
-                <img src="/images/brand-icon.png" alt="" />
-              </div>
+              {profile.photo ? (
+                <img
+                  className="player-portrait"
+                  src={profile.photo}
+                  alt={`Portrait de ${profile.firstName} ${profile.lastName}`}
+                />
+              ) : (
+                <div className="player-identity" aria-hidden="true">
+                  <img src="/images/brand-icon.png" alt="" />
+                  <span>
+                    {profile.firstName[0]}
+                    {profile.lastName[0]}
+                  </span>
+                  <small>TON NOM. TON HISTOIRE.</small>
+                </div>
+              )}
+              <button className="portrait-edit" onClick={onPhoto}>
+                <Camera size={13} />
+                {profile.photo ? "Changer ma photo" : "Ajouter ma photo"}
+              </button>
             </>
           ) : (
             <div

@@ -185,3 +185,25 @@ test("Action missions require a submitted application or an acquired, contacted 
   assert.equal(careerLevel(maxCareerXp).number, 6);
   assert.equal(careerLevel(maxCareerXp).next, maxCareerXp);
 });
+
+test("Portrait migration preserves existing wallets and removes unsafe image sources", () => {
+  const saved = reducer(initialState, { type: "apply", id: "opp-1" });
+  const legacy = JSON.parse(JSON.stringify(saved));
+  delete legacy.profile.photo;
+  const migrated = parseSaved(JSON.stringify(legacy));
+  assert.equal(migrated?.profile.photo, "");
+  assert.equal(migrated?.credits, 55);
+  assert.deepEqual(migrated?.applications, ["opp-1"]);
+  for (const photo of [
+    "https://example.com/portrait.jpg",
+    "data:image/svg+xml;base64,abcd",
+    "data:image/jpeg;base64," + "a".repeat(400_000),
+  ]) {
+    assert.equal(
+      parseSaved(
+        JSON.stringify({ ...saved, profile: { ...saved.profile, photo } }),
+      )?.profile.photo,
+      "",
+    );
+  }
+});

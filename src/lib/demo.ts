@@ -42,6 +42,7 @@ export type Profile = {
   goals: string;
   assists: string;
   video: string;
+  photo: string;
 };
 export const regions = [
   "Île-de-France",
@@ -86,6 +87,7 @@ export const defaultProfile: Profile = {
   goals: "4",
   assists: "7",
   video: "",
+  photo: "",
 };
 export type Transaction = {
   id: string;
@@ -269,6 +271,13 @@ export function parseSaved(value: string | null): DemoState | null {
       typeof s.onboarded !== "boolean"
     )
       return null;
+    // Older prototypes have no portrait. Discard invalid images, not saved progress.
+    if (
+      typeof s.profile.photo !== "string" ||
+      s.profile.photo.length > 400_000 ||
+      !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(s.profile.photo)
+    )
+      s.profile.photo = "";
     if (
       !Object.keys(defaultProfile).every(
         (k) => typeof s.profile[k] === "string",

@@ -462,8 +462,11 @@ export default function NextMove() {
                 <strong>{String(level.number).padStart(2, "0")}</strong>
               </span>
               <span className="avatar-button">
-                {p.firstName[0]}
-                {p.lastName[0]}
+                {p.photo ? (
+                  <img src={p.photo} alt="" />
+                ) : (
+                  `${p.firstName[0]}${p.lastName[0]}`
+                )}
               </span>
             </button>
           </div>
@@ -497,6 +500,7 @@ export default function NextMove() {
                 <div className="dashboard-main">
                   <div className="mobile-career-card">
                     <ProfileCard
+                      onPhoto={() => setModal({ type: "onboarding" })}
                       profile={p}
                       onEdit={() => go("profile")}
                       style={state.career.cardStyle}
@@ -686,6 +690,7 @@ export default function NextMove() {
                     </button>
                   </div>
                   <ProfileCard
+                    onPhoto={() => setModal({ type: "onboarding" })}
                     profile={p}
                     onEdit={() => go("profile")}
                     style={state.career.cardStyle}
@@ -1055,6 +1060,7 @@ export default function NextMove() {
               <div className="profile-grid">
                 <aside>
                   <ProfileCard
+                    onPhoto={() => setModal({ type: "onboarding" })}
                     profile={p}
                     large
                     style={state.career.cardStyle}

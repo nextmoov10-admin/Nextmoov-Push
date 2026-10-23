@@ -7,6 +7,7 @@ import {
   LockKeyhole,
   Video,
 } from "lucide-react";
+import { PhotoPicker } from "./photo-picker";
 import { positions, regions, type Profile } from "@/lib/demo";
 export function ProfileWizard({
   profile,
@@ -16,6 +17,7 @@ export function ProfileWizard({
   onSave: (p: Profile) => void;
 }) {
   const [draft, setDraft] = useState(profile);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
   const change = (key: keyof Profile, value: string) =>
@@ -131,6 +133,11 @@ export function ProfileWizard({
         <div className="wizard-body">
           {step === 0 && (
             <>
+              <PhotoPicker
+                onBusyChange={setPhotoBusy}
+                value={draft.photo}
+                onChange={(photo) => change("photo", photo)}
+              />
               <div className="form-grid">
                 {field("firstName", "Prénom *", "Ton prénom")}
                 {field("lastName", "Nom *", "Ton nom")}
@@ -230,7 +237,7 @@ export function ProfileWizard({
           ) : (
             <span>ÉTAPE 1 SUR 3</span>
           )}
-          <button className="button primary" type="submit">
+          <button className="button primary" type="submit" disabled={photoBusy}>
             {step === 2 ? "Enregistrer mon profil" : "Continuer"}
             {step === 2 ? <Check size={17} /> : <ArrowRight size={17} />}
           </button>

@@ -2,9 +2,6 @@
 @import "@fontsource/manrope/500.css";
 @import "@fontsource/manrope/600.css";
 @import "@fontsource/manrope/700.css";
-@import "@fontsource/barlow-condensed/600.css";
-@import "@fontsource/barlow-condensed/700.css";
-@import "@fontsource/barlow-condensed/800.css";
 
 /* NEXT MOVE — charcoal, electric green, geometric type. */
 :root {
@@ -18,7 +15,7 @@
   --green: #28f041;
   --brand: #28f041;
   --font: "Manrope", sans-serif;
-  --display: "Barlow Condensed", sans-serif;
+  --display: "Manrope", sans-serif;
   color-scheme: dark;
 }
 * {
