@@ -108,5 +108,11 @@
     "source": "src/components/next-move-mascot.tsx",
     "method": "Original code-native vector mascot based on the NEXT MOVE N. No newly generated raster imagery.",
     "identity": "One non-human character in five role variants; editable shared silhouette and short accessible animations."
+  },
+  "network_v10": {
+    "presentation": "Direct catalogue with keyword search and region. Optional category, level, channel and tier filters collapse behind a single control. All tiers shown initially.",
+    "cards": "Compact role mascot, tier label and star frame, channel, region, sporting criteria, explicit price and unlock action. No hero collage or separate tier-selection panels.",
+    "assets": "Reuses the original editable N mascot SVG; no new imagery.",
+    "responsive": "Three columns on wide screens, two on tablets, one on phones. First unlock action visible at 320 and 390 pixels in an 844-pixel-high viewport."
   }
 }

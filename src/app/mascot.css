@@ -20,61 +20,6 @@
   transform-box: fill-box;
   transform-origin: center;
 }
-.network-page .connection-art {
-  background: #172114;
-}
-.network-page .connection-art:before,
-.cast-card:before {
-  content: "";
-  position: absolute;
-  width: 65%;
-  aspect-ratio: 1;
-  border: 1px solid #3d5132;
-  border-radius: 50%;
-  left: 18%;
-  top: 15%;
-  pointer-events: none;
-}
-.network-page .connection-art:after {
-  content: "";
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  left: 25%;
-  top: 20%;
-  background: #7e9c68;
-  pointer-events: none;
-}
-.connection-art > .nm-mascot {
-  position: relative;
-  z-index: 1;
-  padding: 20px 3px 17px;
-}
-.connection-art-top,
-.connection-channel,
-.connection-serial {
-  z-index: 2;
-}
-.network-page .connection-art-top .connection-brand {
-  color: #adbe9e;
-  text-shadow: none;
-}
-.cast-card {
-  background: #192416;
-}
-.cast-card > .nm-mascot {
-  position: relative;
-  padding: 21px 0 32px;
-}
-.cast-label {
-  z-index: 2;
-}
-.cast-nm {
-  font-size: 11px;
-  color: #c2d5b2;
-  text-shadow: none;
-}
 .contact-detail-portrait {
   background: #1b2817;
   overflow: hidden;
@@ -84,12 +29,6 @@
 }
 /* Brief character acting. No perpetual movement while reading the catalogue. */
 @media (prefers-reduced-motion: no-preference) {
-  .cast-1 .mascot-character {
-    animation: mascot-arrive 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-  .cast-1 .mascot-eyes {
-    animation: mascot-blink 2.5s 0.9s 1;
-  }
   .connection-card:hover .mascot-character,
   .connection-card:focus-within .mascot-character {
     animation: mascot-greet 0.65s ease-in-out 1;

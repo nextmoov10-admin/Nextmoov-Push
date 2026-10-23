@@ -42,7 +42,7 @@ test("Moves, level and action rewards stay consistent after reload", async ({
     .getByRole("button", { name: "Choisir un contact", exact: true })
     .click();
   await page
-    .locator(".contact-card")
+    .locator(".connection-card")
     .first()
     .getByRole("button", { name: "Débloquer", exact: true })
     .click();

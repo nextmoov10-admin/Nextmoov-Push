@@ -1,5 +1,5 @@
 {
-  "revision": 9,
+  "revision": 10,
   "method": "Original editable SVG illustration, drawn in source code. No raster image generation for this revision.",
   "concept": "A living, non-human N inspired by the rounded strokes and circular endpoints of the NEXT MOVE symbol.",
   "identity": {
@@ -43,6 +43,7 @@
       "file": "public/images/network-mascots/director.svg"
     }
   ],
-  "motion": "Finite entry, blink, greeting and accessory gestures. Reduced motion disables all mascot animation.",
-  "supersedes": "The five generated human portraits from revision 8 are removed from public assets."
+  "motion": "Finite hover/focus greeting and detail entry; no catalogue entry or idle animation. Reduced motion disables all mascot animation.",
+  "supersedes": "The five generated human portraits from revision 8 are removed from public assets.",
+  "presentation": "Compact mascot portrait beside each contact role. Muted sage, blue or gold frame and stars indicate Freemium, Classique or Premium. No hero or decorative card collage."
 }

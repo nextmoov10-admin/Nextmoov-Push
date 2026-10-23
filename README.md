@@ -141,3 +141,13 @@ Le composant `src/components/next-move-mascot.tsx` constitue la source commune. 
 Les gestes d’entrée, le clignement des yeux et les réactions au survol ou au focus sont courts et sans boucle. La préférence de réduction des mouvements les désactive. Les personnages sont décoratifs ; les rôles et critères restent disponibles sous forme de texte. Les filtres, tarifs et règles de déblocage sont conservés.
 
 Validation : compilation et TypeScript réussis ; les 6 scénarios Réseau et accessibilité passent sur ordinateur et mobile après relance du serveur local interrompu. Vérification des trois accès, de l’absence de portraits humains dans les composants Réseau et de l’absence de débordement de page à 320, 390, 768, 1200 et 1440 pixels. L’animation d’entrée est active en mode normal et désactivée avec `prefers-reduced-motion: reduce`.
+
+## Réseau simplifié — révision 10
+
+Le catalogue remplace le grand visuel et les trois étapes. Recherche par mots-clés et région sont immédiatement accessibles ; catégorie, niveau, téléphone/e-mail et gamme sont facultatifs, sous « Filtres ». Les critères avancés actifs restent visibles et peuvent être retirés même quand le panneau est fermé. La recherche ignore les accents et reconnaît notamment « numéro coach » et « secrétaire ». Toutes les gammes sont présentées par défaut.
+
+Chaque fiche réunit une petite mascotte N, la gamme, le canal, la région, les critères sportifs, le prix en Moves et le bouton de déblocage. Les cadres sobres et les étoiles distinguent Freemium, Classique et Premium. La confirmation est raccourcie ; elle conserve le prix, le solde et les règles d’accès. Les coordonnées et achats restent fictifs. Les contacts acquis restent disponibles dans les démarches sans nouvelle dépense.
+
+La grille passe de trois à deux puis une colonne. Vérification visuelle de 320 à 1440 pixels, sans débordement horizontal ; le premier bouton de déblocage est visible dès l’arrivée à 320 et 390 pixels sur une hauteur de 844 pixels. Les essais sur appareils physiques restent à réaliser.
+
+Validation : compilation et TypeScript réussis, 14 tests métier et 32 scénarios navigateur réussis après adaptation des anciens sélecteurs de tests. Les contrôles couvrent la recherche, les filtres combinés et retirables, les résultats vides, l’annulation, le solde insuffisant, le Freemium à zéro Move, la persistance et l’absence de double débit. Les scans Axe passent sur les vues, les filtres ouverts et les fenêtres de déblocage. Vérification visuelle de la confirmation sur mobile et des animations désactivées en mode de réduction des mouvements.

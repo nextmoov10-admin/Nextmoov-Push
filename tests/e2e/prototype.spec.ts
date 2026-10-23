@@ -67,7 +67,7 @@ test("Contact purchase, tracking and persistent credit balance", async ({
 }) => {
   await page.goto("/#network");
   await page.getByLabel("Région des contacts").selectOption("Bretagne");
-  await expect(page.locator(".contact-card")).toHaveCount(1);
+  await expect(page.locator(".connection-card")).toHaveCount(1);
   await page.getByRole("button", { name: "Débloquer", exact: true }).click();
   await page.getByRole("button", { name: "Tester le déblocage" }).click();
   await expect(

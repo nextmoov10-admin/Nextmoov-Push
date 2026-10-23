@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   Check,
   CheckCheck,
-  LockKeyhole,
   Mail,
   Phone,
 } from "lucide-react";
@@ -104,20 +103,10 @@ export function ContactDetail({
           </div>
         ) : (
           <>
-            <div className="contact-sealed">
-              <LockKeyhole size={20} />
-              <div>
-                <strong>Ton interlocuteur est choisi.</strong>
-                <p>
-                  Le déblocage révèle les coordonnées de cette carte. Sa
-                  fonction, sa région et son niveau restent ceux affichés ici.
-                </p>
-              </div>
-            </div>
             <p className="contact-detail-disclaimer">
-              Ce contact peut être accessible à d’autres joueurs. Il ne garantit
-              pas un recrutement en cours ou une réponse. La mascotte représente
-              le rôle de ton interlocuteur.
+              Débloque les coordonnées de cet interlocuteur et retrouve-les dans
+              tes démarches. Ce contact est non exclusif, sans garantie de
+              réponse ou de recrutement.
             </p>
             <div className="modal-actions">
               <div>

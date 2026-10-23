@@ -1,21 +1,18 @@
 "use client";
 import { useState } from "react";
 import {
-  ArrowDown,
   ArrowRight,
-  ArrowUpRight,
-  Check,
   ChevronDown,
-  CircleHelp,
-  LockKeyhole,
   Mail,
   MapPin,
   Phone,
-  RotateCcw,
+  Search,
+  SlidersHorizontal,
   Star,
   UsersRound,
+  X,
 } from "lucide-react";
-import { contacts, type ContactTier } from "@/lib/catalogue";
+import { contacts } from "@/lib/catalogue";
 import { regions } from "@/lib/demo";
 import {
   availableContacts,
@@ -23,13 +20,12 @@ import {
   contactTier,
   contactTiers,
   initialNetworkFilters,
-  networkCharacters,
   type NetworkFilters,
 } from "@/lib/network";
 import { Credit } from "./ui";
 import { NextMoveMascot } from "./next-move-mascot";
-import type { ContactCharacter } from "@/lib/catalogue";
 
+const advancedKeys = ["category", "level", "channel", "tier"] as const;
 export function Network({
   acquired,
   onContact,
@@ -42,134 +38,95 @@ export function Network({
   onOpportunities: () => void;
 }) {
   const [filters, setFilters] = useState<NetworkFilters>(initialNetworkFilters);
-  const [tier, setTier] = useState<ContactTier>("premium");
-  const visible = availableContacts(filters, tier, acquired);
+  const [expanded, setExpanded] = useState(false);
+  const visible = availableContacts(filters, acquired);
+  const active = advancedKeys.filter(
+    (key) => filters[key] !== initialNetworkFilters[key],
+  );
   const change = (key: keyof NetworkFilters, value: string) =>
     setFilters((f) => ({ ...f, [key]: value }));
-  const reset = () => {
-    setFilters(initialNetworkFilters);
-    setTier("premium");
-  };
+  const reset = () => setFilters(initialNetworkFilters);
+  const filterLabel = (key: (typeof advancedKeys)[number]) =>
+    key === "tier"
+      ? contactTiers.find((t) => t.id === filters.tier)?.label
+      : key === "channel"
+        ? filters.channel === "phone"
+          ? "Téléphone"
+          : "E-mail"
+        : filters[key];
   const select = (
-    key: "region" | "category" | "level",
+    key: keyof NetworkFilters,
     label: string,
-    options: string[],
+    options: (string | { value: string; label: string })[],
   ) => (
     <label className="network-field">
       <span>{label}</span>
       <span className="network-select">
         {key === "region" && <MapPin size={16} aria-hidden="true" />}
         <select
-          aria-label={label}
           value={filters[key]}
           onChange={(e) => change(key, e.target.value)}
         >
           {options.map((o) => (
-            <option key={o}>{o}</option>
+            <option
+              key={typeof o === "string" ? o : o.value}
+              value={typeof o === "string" ? o : o.value}
+            >
+              {typeof o === "string" ? o : o.label}
+            </option>
           ))}
         </select>
-        <ChevronDown size={15} aria-hidden="true" />
+        <ChevronDown size={14} aria-hidden="true" />
       </span>
     </label>
   );
   return (
     <div className="network-page">
-      <section className="network-intro">
-        <div className="network-intro-copy">
-          <span className="eyebrow">
-            NEXT MOVE / LES CONNEXIONS QUI COMPTENT
-          </span>
+      <header className="network-header">
+        <div>
           <h1>
             Le réseau<span>.</span>
           </h1>
-          <h2>
-            Les bonnes personnes.
-            <br />
-            Ton prochain move.
-          </h2>
-          <p>
-            Un coach, un recruteur, un club. Choisis l’interlocuteur qui
-            correspond à ton projet et ouvre la discussion.
-          </p>
-          <div className="network-intro-actions">
-            <button
-              className="button primary"
-              onClick={() => {
-                const select = document.querySelector<HTMLSelectElement>(
-                  '[aria-label="Région des contacts"]',
-                );
-                select?.focus({ preventScroll: true });
-                document.getElementById("network-selection")?.scrollIntoView({
-                  behavior: matchMedia("(prefers-reduced-motion: reduce)")
-                    .matches
-                    ? "instant"
-                    : "smooth",
-                  block: "start",
-                });
-              }}
-            >
-              Composer mon réseau <ArrowDown size={16} />
-            </button>
-            <button className="network-owned" onClick={onJourney}>
-              <UsersRound size={16} />
-              Mes contacts <span>{acquired.length}</span>
-            </button>
-          </div>
+          <p>Trouve ton interlocuteur. Débloque ses coordonnées.</p>
         </div>
-        <div className="network-cast" aria-hidden="true">
-          <div className="cast-orbit" />
-          {[
-            ["director", "DIRECTION"],
-            ["coach", "COACHING"],
-            ["scout", "RECRUTEMENT"],
-          ].map(([id, label], i) => (
-            <div className={`cast-card cast-${i}`} key={id}>
-              <NextMoveMascot role={id as ContactCharacter} />
-              <span className="cast-nm">
-                NM<span>CONNECTIONS</span>
-              </span>
-              <span className="cast-label">
-                {label}
-                <ArrowUpRight size={14} />
-              </span>
-            </div>
-          ))}
-          <span className="cast-caption">
-            CHAQUE CONNEXION OUVRE UNE CONVERSATION.
-          </span>
-        </div>
-      </section>
-
-      <div className="network-route" aria-label="Les étapes du réseau">
-        <span>
-          <b>01</b>Définis ta recherche
-        </span>
-        <i />
-        <span>
-          <b>02</b>Choisis ton accès
-        </span>
-        <i />
-        <span>
-          <b>03</b>Révèle ton contact
-        </span>
-      </div>
-
-      <section
-        className="network-search"
-        id="network-selection"
-        aria-labelledby="network-search-title"
-      >
-        <div className="network-section-label">
-          <span>01 / TON TERRAIN DE JEU</span>
-          <h2 id="network-search-title">
-            Où veux-tu faire ton prochain move ?
-          </h2>
-        </div>
-        <div className="network-filters">
+        <button className="network-owned" onClick={onJourney}>
+          <UsersRound size={16} aria-hidden="true" />
+          Mes contacts <span>{acquired.length}</span>
+        </button>
+      </header>
+      <section className="network-search" aria-label="Rechercher un contact">
+        <div className="network-toolbar">
+          <label className="network-field network-query">
+            <span>Qui cherches-tu ?</span>
+            <span className="network-search-input">
+              <Search size={18} aria-hidden="true" />
+              <input
+                type="search"
+                value={filters.query}
+                onChange={(e) => change("query", e.target.value)}
+                placeholder="Coach, recruteur, secrétariat…"
+              />
+            </span>
+          </label>
           {select("region", "Région des contacts", [
             "Toutes les régions",
             ...regions,
           ])}
+          <button
+            className="network-filter-toggle"
+            aria-expanded={expanded}
+            aria-controls="network-more-filters"
+            onClick={() => setExpanded(!expanded)}
+          >
+            <SlidersHorizontal size={16} aria-hidden="true" />
+            Filtres{active.length > 0 && <span>{active.length}</span>}
+          </button>
+        </div>
+        <div
+          id="network-more-filters"
+          className="network-more-filters"
+          hidden={!expanded}
+        >
           {select("category", "Catégorie", [
             "Toutes les catégories",
             ...new Set(
@@ -182,193 +139,119 @@ export function Network({
             "Tous les niveaux",
             ...new Set(contacts.map((c) => c.level)),
           ])}
+          {select("channel", "Coordonnées", [
+            { value: "all", label: "Téléphone et e-mail" },
+            { value: "phone", label: "Téléphone" },
+            { value: "email", label: "E-mail" },
+          ])}
+          {select("tier", "Gamme", [
+            { value: "all", label: "Toutes les gammes" },
+            ...contactTiers.map((t) => ({ value: t.id, label: t.label })),
+          ])}
         </div>
-      </section>
-
-      <section
-        className="network-access"
-        aria-labelledby="network-access-title"
-      >
-        <div className="network-section-label">
-          <span>02 / TON TYPE D’ACCÈS</span>
-          <h2 id="network-access-title">La bonne porte d’entrée.</h2>
-        </div>
-        <div
-          className="network-tier-grid"
-          role="group"
-          aria-label="Type d’accès"
-        >
-          {contactTiers.map((t) => {
-            const count = availableContacts(filters, t.id, acquired).length;
-            return (
+        {active.length > 0 && (
+          <div className="network-active-filters" aria-label="Filtres actifs">
+            {active.map((key) => (
               <button
-                key={t.id}
-                className={`network-tier tier-${t.id}`}
-                aria-label={`Accès ${t.label}`}
-                aria-pressed={tier === t.id}
-                onClick={() => setTier(t.id)}
+                key={key}
+                onClick={() => change(key, initialNetworkFilters[key])}
+                aria-label={`Retirer le filtre ${filterLabel(key)}`}
               >
-                <span className="tier-top">
-                  <span className="tier-stars" aria-hidden="true">
-                    {Array.from({ length: t.stars }, (_, i) => (
-                      <Star key={i} size={13} fill="currentColor" />
-                    ))}
-                  </span>
-                  <span className="tier-radio">
-                    {tier === t.id && <Check size={12} />}
-                  </span>
-                </span>
-                <strong>{t.label}</strong>
-                <span className="tier-subtitle">{t.subtitle}</span>
-                <p>{t.description}</p>
-                <span className="tier-bottom">
-                  <b>{t.price}</b>
-                  <small>
-                    {count} disponible{count !== 1 ? "s" : ""}
-                  </small>
-                </span>
+                {filterLabel(key)}
+                <X size={12} aria-hidden="true" />
               </button>
-            );
-          })}
-        </div>
-        <p className="network-selected-description">
-          <strong>{contactTier(tier).label}</strong> ·{" "}
-          {contactTier(tier).description}
-        </p>
-        <p className="network-price-note">
-          Tarifs de démonstration. Le prix exact est indiqué sur chaque carte.
-        </p>
+            ))}
+          </div>
+        )}
       </section>
-
       <section
         className="network-results"
         aria-labelledby="network-results-title"
       >
         <div className="network-results-heading">
-          <div className="network-section-label">
-            <span>03 / TA PROCHAINE CONNEXION</span>
-            <h2 id="network-results-title">À toi de choisir.</h2>
-          </div>
-          <span role="status" aria-live="polite">
-            {visible.length} contact{visible.length !== 1 ? "s" : ""} ·{" "}
-            {contactTier(tier).label}
-          </span>
+          <h2 id="network-results-title" role="status" aria-live="polite">
+            {visible.length} contact{visible.length !== 1 ? "s" : ""} disponible
+            {visible.length !== 1 ? "s" : ""}
+          </h2>
+          <span>Catalogue de démonstration</span>
         </div>
-        <div
-          className="network-roles"
-          role="group"
-          aria-label="Fonction du contact"
-        >
-          <button
-            aria-pressed={filters.character === "all"}
-            onClick={() => change("character", "all")}
-          >
-            Tous les rôles
-          </button>
-          {networkCharacters.map((r) => (
-            <button
-              key={r.id}
-              aria-pressed={filters.character === r.id}
-              onClick={() => change("character", r.id)}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-        <p className="network-illustration-note">
-          Une mascotte NEXT MOVE, cinq rôles pour t’ouvrir les bonnes portes.
-        </p>
-        {visible.length ? (
+        {visible.length > 0 ? (
           <div className="network-contact-grid">
             {visible.map((c) => (
-              <article
-                className={`contact-card connection-card tier-${c.tier}`}
-                key={c.id}
-              >
-                <div className="connection-art">
-                  <NextMoveMascot role={c.character} />
-                  <div className="connection-art-top">
+              <article className={`connection-card tier-${c.tier}`} key={c.id}>
+                <div className="connection-summary">
+                  <div className="connection-portrait">
+                    <NextMoveMascot role={c.character} />
+                    <span className="connection-rank" aria-hidden="true">
+                      {Array.from(
+                        { length: contactTier(c.tier).stars },
+                        (_, i) => (
+                          <Star key={i} size={9} fill="currentColor" />
+                        ),
+                      )}
+                    </span>
+                  </div>
+                  <div className="connection-identity">
                     <span className="connection-access">
                       {contactTier(c.tier).label}
                     </span>
-                    <span className="connection-brand" aria-hidden="true">
-                      NM↗
+                    <h3>{c.role}</h3>
+                    <span className="connection-channel">
+                      {c.channel === "phone" ? (
+                        <Phone size={13} aria-hidden="true" />
+                      ) : (
+                        <Mail size={13} aria-hidden="true" />
+                      )}
+                      {contactChannel(c)}
                     </span>
                   </div>
-                  <span className="connection-channel">
-                    {c.channel === "phone" ? (
-                      <Phone size={13} />
-                    ) : (
-                      <Mail size={13} />
-                    )}
-                    {contactChannel(c)}
-                  </span>
-                  <span className="connection-serial" aria-hidden="true">
-                    NM / {c.id.replace("contact-", "").padStart(3, "0")}
-                  </span>
                 </div>
-                <div className="connection-body">
-                  <h3>{c.role}</h3>
+                <div className="connection-context">
                   <p>
-                    {c.category} <span>·</span> {c.level}
-                  </p>
-                  <span className="connection-region">
-                    <MapPin size={13} />
+                    <MapPin size={13} aria-hidden="true" />
                     {c.region}
-                  </span>
-                  <div className="connection-hidden">
-                    <LockKeyhole size={12} />
-                    <span>Identité et coordonnées à révéler</span>
-                  </div>
-                  <div className="connection-bottom">
-                    {c.cost === 0 ? (
-                      <strong className="connection-free">Gratuit</strong>
-                    ) : (
-                      <Credit amount={c.cost} />
-                    )}
-                    <button
-                      onClick={() => onContact(c.id)}
-                      className="connection-open"
-                    >
-                      Débloquer
-                      <ArrowUpRight size={16} />
-                    </button>
-                  </div>
+                  </p>
+                  <p>
+                    {c.category}
+                    <span aria-hidden="true"> · </span>
+                    {c.level}
+                  </p>
                 </div>
+                <footer>
+                  {c.cost === 0 ? (
+                    <strong className="connection-free">Gratuit</strong>
+                  ) : (
+                    <Credit amount={c.cost} />
+                  )}
+                  <button
+                    className="connection-open"
+                    onClick={() => onContact(c.id)}
+                  >
+                    Débloquer
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </button>
+                </footer>
               </article>
             ))}
           </div>
         ) : (
           <div className="network-empty">
-            <UsersRound size={28} />
-            <h3>Aucun nouveau contact pour cette sélection.</h3>
-            <p>
-              Essaie un autre accès ou élargis tes critères. Tes contacts
-              débloqués sont conservés dans tes démarches.
-            </p>
+            <Search size={24} aria-hidden="true" />
+            <h3>Aucun contact pour cette recherche.</h3>
+            <p>Essaie une autre fonction ou élargis tes critères.</p>
             <button className="button secondary" onClick={reset}>
-              <RotateCcw size={15} />
               Réinitialiser les filtres
             </button>
           </div>
         )}
       </section>
-      <aside className="network-note">
-        <CircleHelp size={20} />
-        <div>
-          <strong>Un contact, c’est le début de la discussion.</strong>
-          <p>
-            Les coordonnées peuvent être accessibles à d’autres joueurs. Elles
-            ne garantissent ni recrutement en cours, ni réponse. Pour un besoin
-            identifié, découvre les{" "}
-            <button onClick={onOpportunities}>
-              opportunités <ArrowRight size={12} />
-            </button>
-            .
-          </p>
-          <small>Contacts fictifs dans cet aperçu. Aucun paiement réel.</small>
-        </div>
-      </aside>
+      <p className="network-note">
+        Un contact n’est pas forcément en recrutement. Pour une recherche de
+        joueur en cours,{" "}
+        <button onClick={onOpportunities}>
+          voir les opportunités <ArrowRight size={13} aria-hidden="true" />
+        </button>
+      </p>
     </div>
   );
 }
