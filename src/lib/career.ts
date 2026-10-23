@@ -1,7 +1,9 @@
 import type { DemoState } from "./demo";
+import { contacts, opportunities } from "./catalogue";
 
 export type CardStyle = "volt" | "carbon" | "ice";
-export type MissionId = "intro" | "favorite" | "cv" | "guide";
+export type MissionId =
+  "intro" | "favorite" | "cv" | "guide" | "application" | "outreach";
 export type CareerState = {
   claimed: MissionId[];
   cvExported: boolean;
@@ -14,7 +16,7 @@ export const initialCareer: CareerState = {
   guidesRead: [],
   cardStyle: "volt",
 };
-export const missionDefinitions = [
+export const preparationMissions = [
   {
     id: "intro",
     title: "Fais les présentations",
@@ -48,6 +50,37 @@ export const missionDefinitions = [
     icon: "guide",
   },
 ] as const;
+export const actionMissions = [
+  {
+    id: "application",
+    title: "Fais entrer ton profil en jeu",
+    description:
+      "Choisis une opportunité adaptée et envoie ta première candidature.",
+    xp: 100,
+    action: "Trouver une opportunité",
+    costNote: "Candidature en Moves · tarif indiqué sur l’offre",
+    icon: "opportunity",
+  },
+  {
+    id: "outreach",
+    title: "Lance la première discussion",
+    description:
+      "Contacte un interlocuteur du réseau, puis marque-le « Contacté » dans tes démarches.",
+    xp: 150,
+    action: "Choisir un contact",
+    costNote: "Coordonnées en Moves · tes contacts acquis restent accessibles",
+    icon: "contact",
+  },
+] as const;
+export const missionDefinitions = [...preparationMissions, ...actionMissions];
+export const maxCareerXp = missionDefinitions.reduce((sum, m) => sum + m.xp, 0);
+
+export function preparationXp(career: CareerState) {
+  return preparationMissions.reduce(
+    (sum, m) => sum + (career.claimed.includes(m.id) ? m.xp : 0),
+    0,
+  );
+}
 export function careerXp(career: CareerState) {
   return missionDefinitions.reduce(
     (total, m) => total + (career.claimed.includes(m.id) ? m.xp : 0),
@@ -55,17 +88,19 @@ export function careerXp(career: CareerState) {
   );
 }
 export function careerLevel(xp: number) {
+  const bounded = Math.min(maxCareerXp, Math.max(0, xp));
+  const number = Math.floor(bounded / 100) + 1;
   return {
-    number: Math.min(4, Math.floor(xp / 100) + 1),
-    title:
-      xp >= 300
-        ? "Prêt pour la suite"
-        : xp >= 200
-          ? "En pleine préparation"
-          : xp >= 100
-            ? "En mouvement"
-            : "Le coup d’envoi",
-    next: xp >= 300 ? 300 : (Math.floor(xp / 100) + 1) * 100,
+    number,
+    title: [
+      "Le coup d’envoi",
+      "En mouvement",
+      "En pleine préparation",
+      "Sur le terrain",
+      "Le jeu s’ouvre",
+      "À toi de continuer",
+    ][number - 1],
+    next: Math.min(maxCareerXp, number * 100),
   };
 }
 export function missionReady(state: DemoState, id: MissionId) {
@@ -78,5 +113,14 @@ export function missionReady(state: DemoState, id: MissionId) {
       return state.career.cvExported;
     case "guide":
       return state.career.guidesRead.length > 0;
+    case "application":
+      return state.applications.some((id) =>
+        opportunities.some((o) => o.id === id),
+      );
+    case "outreach":
+      return state.contacted.some(
+        (id) =>
+          state.unlocked.includes(id) && contacts.some((c) => c.id === id),
+      );
   }
 }

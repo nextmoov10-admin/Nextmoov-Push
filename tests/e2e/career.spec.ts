@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test("Preparation missions unlock a card style once and survive reload without spending credits", async ({
   page,
@@ -51,7 +51,7 @@ test("Preparation missions unlock a card style once and survive reload without s
   ).toBeDisabled();
   await expect(
     page.getByRole("button", {
-      name: "Portefeuille : 80 crédits de démonstration",
+      name: "Portefeuille : 80 Moves de démonstration",
     }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Mon poste", exact: true }).click();

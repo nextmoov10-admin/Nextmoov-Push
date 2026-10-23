@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test("Logo keeps its height and proportions when the desktop menu must scroll", async ({
   page,

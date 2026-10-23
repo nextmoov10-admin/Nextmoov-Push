@@ -2,12 +2,22 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   initialState,
-  reducer,
+  reducer as reduceAtCurrentTime,
   parseSaved,
   completion,
   defaultProfile,
 } from "../src/lib/demo";
 import { createCv } from "../src/lib/cv";
+import {
+  careerXp,
+  careerLevel,
+  maxCareerXp,
+  missionReady,
+} from "../src/lib/career";
+import { opportunityTiming } from "../src/lib/opportunity-time";
+const demoNow = Date.parse("2026-10-23T12:00:00Z");
+const reducer: typeof reduceAtCurrentTime = (state, action, now = demoNow) =>
+  reduceAtCurrentTime(state, action, now);
 
 test("A repeated application debits the demo wallet exactly once", () => {
   const first = reducer(initialState, { type: "apply", id: "opp-1" });
@@ -113,4 +123,65 @@ test("Existing prototype saves migrate without losing profiles or purchases", ()
     ),
     null,
   );
+});
+
+test("An expired opportunity never debits Moves, including the exact closing instant", () => {
+  const deadline = Date.parse("2026-10-28T22:59:00.000Z");
+  assert.equal(
+    reducer(initialState, { type: "apply", id: "opp-1" }, deadline - 1).credits,
+    55,
+  );
+  for (const now of [deadline, deadline + 1, deadline + 86_400_000]) {
+    assert.deepEqual(
+      reducer(initialState, { type: "apply", id: "opp-1" }, now),
+      initialState,
+    );
+  }
+});
+
+test("Deadline labels use elapsed time and fail closed for invalid dates", () => {
+  const closesAt = "2026-10-28T22:59:00.000Z";
+  const end = Date.parse(closesAt);
+  assert.match(
+    opportunityTiming(closesAt, end - 2 * 86_400_000 - 3_600_000).label,
+    /2 j 1 h/,
+  );
+  assert.equal(opportunityTiming(closesAt, end - 2 * 86_400_000).urgent, true);
+  assert.equal(
+    opportunityTiming(closesAt, end - 59_000).label,
+    "Moins d’une minute restante",
+  );
+  assert.equal(opportunityTiming(closesAt, end).closed, true);
+  assert.equal(opportunityTiming("invalid", demoNow).closed, true);
+});
+
+test("Action missions require a submitted application or an acquired, contacted person", () => {
+  assert.equal(missionReady(initialState, "application"), false);
+  assert.equal(missionReady(initialState, "outreach"), false);
+  assert.deepEqual(
+    reducer(initialState, { type: "contacted", id: "contact-1" }),
+    initialState,
+  );
+  assert.deepEqual(
+    reducer(initialState, { type: "claim-mission", id: "outreach" }),
+    initialState,
+  );
+  let s = reducer(initialState, { type: "apply", id: "opp-1" });
+  assert.equal(careerXp(s.career), 0);
+  s = reducer(s, { type: "claim-mission", id: "application" });
+  assert.equal(careerXp(s.career), 100);
+  assert.equal(careerLevel(careerXp(s.career)).number, 2);
+  assert.deepEqual(reducer(s, { type: "claim-mission", id: "application" }), s);
+  s = reducer(s, { type: "unlock", id: "contact-1" });
+  assert.equal(missionReady(s, "outreach"), false);
+  s = reducer(s, { type: "contacted", id: "contact-1" });
+  const beforeClaim = s.credits;
+  s = reducer(s, { type: "claim-mission", id: "outreach" });
+  assert.equal(s.credits, beforeClaim);
+  assert.equal(careerXp(s.career), 250);
+  assert.deepEqual(reducer(s, { type: "claim-mission", id: "outreach" }), s);
+  assert.deepEqual(parseSaved(JSON.stringify(s)), s);
+  assert.equal(careerXp(reducer(s, { type: "topup" }).career), 250);
+  assert.equal(careerLevel(maxCareerXp).number, 6);
+  assert.equal(careerLevel(maxCareerXp).next, maxCareerXp);
 });

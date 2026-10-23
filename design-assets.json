@@ -65,5 +65,20 @@
     "motion": "Finite 6px entrance and trajectory drawing; pointer-hover arrows and shirt rotation. No looping animation. Reduced-motion preference disables entrance, drawing and hover movement.",
     "layout": "Retains the validated hero-width shortcuts, raised player card and mobile player-first order. Shared fonts and navigation also apply to the other views.",
     "imagery": "Existing illustrative photograph; no new generated image."
+  },
+  "opportunity_images_v6": {
+    "method": "Built-in image_gen, encoded to 1100px WebP using sharp for delivery. Fictional illustrative photos, not real clubs or events.",
+    "assets": [
+      {
+        "file": "public/images/opportunity-trial.webp",
+        "prompt": "Use case: photorealistic-natural. Asset type: editorial photographic cover for an amateur football trial opportunity card in NEXT MOVE, a French-speaking football career platform. Create a wide landscape photograph, 1536x1024. Subject: close ground-level view of an adult footballer's black socks and unbranded white boots controlling a scuffed white football on lush green natural grass, touchline crossing the image diagonally; out-of-focus modest French amateur football ground and a second adult player in distance. Natural fresh late-afternoon sunlight, believable candid sports photography, crisp grass and boot textures, rich natural green turf and neutral kit, subtly warm daylight. Keep key ball and boot action within central 60 percent so it crops well into landscape card covers. No words, no text, no watermark, no sponsor, no badge, no recognizable person or famous club. This is illustrative fictional imagery, not documentation of an actual trial."
+      },
+      {
+        "file": "public/images/opportunity-camp.webp",
+        "prompt": "Use case: photorealistic-natural. Asset type: photographic cover for a football training camp opportunity card in NEXT MOVE. Create a wide landscape photograph, 1536x1024. Scene: real-looking modest European football training ground on a bright clear morning. An adult coach seen from behind wearing a plain dark navy tracksuit holds a ball under one arm and watches four adult players aged 19–24 doing a cone drill across the mid-ground. Plain unbranded green and off-white training bibs. Orange cones on fresh green grass, modest metal goal and trees far behind, pale blue sky. Candid sports editorial photography, natural skin textures, energetic but believable local club atmosphere, no stadium spectacle. Frame wide and keep coach and drills central so it works as a landscape card crop. Use natural greens with warm orange cone accents, clean sunlight. No text, no watermark, no logos, no recognizable famous person, no real club attribution. This is fictional illustrative training-camp imagery."
+      }
+    ],
+    "reuse": "football-dusk.webp is reused for the defensive-profile opportunity; the trial cover is reused for the goalkeeper demo.",
+    "presentation": "Natural photo colours, solid pale card bodies, fixed-deadline countdown strips. Illustration label on covers and details."
   }
 }

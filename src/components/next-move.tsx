@@ -4,9 +4,13 @@ import { useEffect, useState } from "react";
 import { IconBadge, Credit, Badge, Modal, SectionHeading, Empty } from "./ui";
 import { ProcessSteps } from "./process-steps";
 import { CareerHub } from "./career-hub";
+import { ActionMissions } from "./action-missions";
+import { OpportunityDeadline } from "./opportunity-deadline";
+import { opportunityTiming } from "@/lib/opportunity-time";
 import {
   careerXp,
   careerLevel,
+  maxCareerXp,
   missionDefinitions,
   missionReady,
   type MissionId,
@@ -144,6 +148,19 @@ export default function NextMove() {
   const [profileTab, setProfileTab] = useState("Vue d’ensemble");
   const [pdfLoading, setPdfLoading] = useState(false);
   const [celebration, setCelebration] = useState("");
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const sync = () => setNow(Date.now());
+    sync();
+    const timer = window.setInterval(sync, 30_000);
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("focus", sync);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("focus", sync);
+    };
+  }, []);
   useEffect(() => {
     if (!celebration) return;
     const timer = setTimeout(() => setCelebration(""), 3800);
@@ -216,14 +233,17 @@ export default function NextMove() {
   const apply = (id: string) => {
     const opp = opportunities.find((o) => o.id === id);
     if (!opp) return;
+    if (opportunityTiming(opp.closesAt, Date.now()).closed) {
+      setNow(Date.now());
+      notify("Les candidatures pour cette opportunité sont closes.");
+      return;
+    }
     if (state.applications.includes(id)) {
       notify("Ta candidature de démonstration est déjà enregistrée.");
       return;
     }
     if (state.credits < opp.cost) {
-      notify(
-        "Crédits de démonstration insuffisants. Recharge ton portefeuille.",
-      );
+      notify("Moves de démonstration insuffisants. Recharge ton portefeuille.");
       return;
     }
     dispatch({ type: "apply", id });
@@ -235,13 +255,14 @@ export default function NextMove() {
     const c = contacts.find((c) => c.id === id);
     if (!c) return;
     if (state.credits < c.cost) {
-      notify("Crédits de démonstration insuffisants.");
+      notify("Moves de démonstration insuffisants.");
       return;
     }
     dispatch({ type: "unlock", id });
     notify("Contact fictif débloqué et ajouté à tes démarches.");
   };
   const xp = careerXp(state.career);
+  const level = careerLevel(xp);
   const claimMission = (id: MissionId) => {
     if (state.career.claimed.includes(id) || !missionReady(state, id)) return;
     const mission = missionDefinitions.find((m) => m.id === id)!;
@@ -259,6 +280,9 @@ export default function NextMove() {
     if (id === "intro") setModal({ type: "onboarding" });
     else if (id === "favorite") go("opportunities");
     else if (id === "cv") void exportPdf();
+    else if (id === "application") go("opportunities");
+    else if (id === "outreach")
+      go(state.unlocked.length ? "journey" : "network");
     else setModal({ type: "guide", id: "message" });
   };
   const visibleOpps = opportunities.filter(
@@ -274,6 +298,7 @@ export default function NextMove() {
     <OpportunityCard
       key={o.id}
       opp={o}
+      now={now}
       saved={state.favorites.includes(o.id)}
       applied={state.applications.includes(o.id)}
       onSave={() => dispatch({ type: "favorite", id: o.id })}
@@ -407,11 +432,11 @@ export default function NextMove() {
             <button
               className="wallet-button"
               onClick={() => setModal({ type: "wallet" })}
-              aria-label={`Portefeuille : ${state.credits} crédits de démonstration`}
+              aria-label={`Portefeuille : ${state.credits} Moves de démonstration`}
             >
               <Coins size={16} />
               <strong>{state.credits}</strong>
-              <span>crédits</span>
+              <span>Moves</span>
               <Plus size={14} />
             </button>
             <button
@@ -423,13 +448,23 @@ export default function NextMove() {
               {state.applications.length > 0 && <i />}
             </button>
             <button
-              className="avatar-button"
+              className="account-chip"
               aria-label="Ouvrir mon espace personnel"
+              title={`Niveau NEXT MOVE ${level.number} · ${xp} XP d’activité`}
               aria-haspopup="dialog"
               onClick={() => setModal({ type: "more" })}
             >
-              {p.firstName[0]}
-              {p.lastName[0]}
+              <span
+                className="account-level"
+                aria-label={`Niveau NEXT MOVE ${level.number}`}
+              >
+                <small>NIV.</small>
+                <strong>{String(level.number).padStart(2, "0")}</strong>
+              </span>
+              <span className="avatar-button">
+                {p.firstName[0]}
+                {p.lastName[0]}
+              </span>
             </button>
           </div>
         </header>
@@ -612,6 +647,11 @@ export default function NextMove() {
                   <div className="opportunity-grid dashboard-opportunities">
                     {opportunities.slice(0, 3).map(renderOpp)}
                   </div>
+                  <ActionMissions
+                    state={state}
+                    onMission={startMission}
+                    onClaim={claimMission}
+                  />
                   <div className="bottom-discovery">
                     <div className="connection-mark" aria-hidden="true">
                       <span />
@@ -750,7 +790,7 @@ export default function NextMove() {
                     {
                       title: "Candidate avec ton profil",
                       description:
-                        "Le coût en crédits est indiqué avant confirmation.",
+                        "Le coût en Moves est indiqué avant confirmation.",
                     },
                     {
                       title: "Retrouve ton dossier",
@@ -860,7 +900,7 @@ export default function NextMove() {
                   },
                   {
                     title: "Débloque ses coordonnées",
-                    description: "Un achat en crédits, un contact conservé.",
+                    description: "Un achat en Moves, un contact conservé.",
                   },
                   {
                     title: "Présente ton projet",
@@ -1424,18 +1464,16 @@ export default function NextMove() {
             (() => {
               const o = opportunities.find((o) => o.id === modal.id)!;
               const applied = state.applications.includes(o.id);
+              const closed =
+                now !== null && opportunityTiming(o.closesAt, now).closed;
               return (
                 <>
-                  <div className={`modal-art ${o.color}`}>
-                    <div className="pitch-lines">
-                      <span />
-                      <i />
-                    </div>
-                    <div className="club-crest">
-                      {o.initials}
-                      <span>FOOTBALL</span>
-                    </div>
+                  <div className="modal-art opportunity-modal-art">
+                    <img src={o.image} alt="" width={1100} height={733} />
                     <Badge color="glass">{o.type}</Badge>
+                    <span className="opportunity-image-note">
+                      Visuel d’illustration
+                    </span>
                   </div>
                   <div className="modal-content">
                     <span className="eyebrow">
@@ -1445,6 +1483,7 @@ export default function NextMove() {
                     <p className="detail-subtitle">
                       {o.club} · {o.level}
                     </p>
+                    <OpportunityDeadline closesAt={o.closesAt} now={now} />
                     <div className="detail-facts">
                       <span>
                         <MapPin size={16} />
@@ -1474,10 +1513,10 @@ export default function NextMove() {
                       <div>
                         <strong>Une candidature, un dossier examiné.</strong>
                         <p>
-                          Les crédits permettent de présenter ton profil à la
+                          Les Moves permettent de présenter ton profil à la
                           sélection. Ils ne sont pas restitués si tu n’es pas
                           retenu. En cas d’annulation par l’organisateur, ils
-                          sont recrédités.
+                          sont rendus à ton portefeuille.
                         </p>
                       </div>
                     </div>
@@ -1489,7 +1528,7 @@ export default function NextMove() {
                     <div className="modal-actions">
                       <div>
                         <Credit amount={o.cost} />
-                        <small>Solde démo : {state.credits} crédits</small>
+                        <small>Solde démo : {state.credits} Moves</small>
                       </div>
                       {applied ? (
                         <button
@@ -1502,20 +1541,24 @@ export default function NextMove() {
                       ) : (
                         <button
                           className="button primary"
-                          disabled={state.credits < o.cost}
+                          disabled={
+                            now === null || closed || state.credits < o.cost
+                          }
                           onClick={() => apply(o.id)}
                         >
-                          Tester la candidature
+                          {closed
+                            ? "Candidatures closes"
+                            : "Tester la candidature"}
                           <ArrowUpRight size={17} />
                         </button>
                       )}
                     </div>
-                    {state.credits < o.cost && !applied && (
+                    {state.credits < o.cost && !applied && !closed && (
                       <button
                         className="text-button"
                         onClick={() => setModal({ type: "wallet" })}
                       >
-                        Recharger les crédits de démonstration{" "}
+                        Recharger les Moves de démonstration{" "}
                         <ArrowRight size={15} />
                       </button>
                     )}
@@ -1581,7 +1624,7 @@ export default function NextMove() {
                       <div className="modal-actions">
                         <div>
                           <Credit amount={c.cost} />
-                          <small>Solde démo : {state.credits} crédits</small>
+                          <small>Solde démo : {state.credits} Moves</small>
                         </div>
                         <button
                           className="button primary"
@@ -1608,11 +1651,11 @@ export default function NextMove() {
           {modal.type === "wallet" && (
             <div className="modal-content">
               <span className="eyebrow">TON PORTEFEUILLE DE DÉMONSTRATION</span>
-              <h2>Un crédit. Un pas de plus.</h2>
+              <h2>Ton prochain move commence ici.</h2>
               <div className="wallet-balance">
                 <Coins size={32} />
                 <strong>{state.credits}</strong>
-                <span>crédits fictifs disponibles</span>
+                <span>Moves fictifs disponibles</span>
               </div>
               <p>
                 Explore les candidatures et les contacts avec un solde de test.
@@ -1622,13 +1665,11 @@ export default function NextMove() {
                 className="button primary full"
                 onClick={() => {
                   dispatch({ type: "topup" });
-                  notify(
-                    "50 crédits fictifs ajoutés. Aucun paiement effectué.",
-                  );
+                  notify("50 Moves fictifs ajoutés. Aucun paiement effectué.");
                 }}
               >
                 <Plus size={18} />
-                Ajouter 50 crédits de démonstration
+                Ajouter 50 Moves de démonstration
               </button>
               <h3 className="spaced">Derniers mouvements</h3>
               {state.ledger.length ? (
@@ -1801,6 +1842,24 @@ export default function NextMove() {
             <div className="modal-content">
               <span className="eyebrow">MON ESPACE NEXT MOVE</span>
               <h2>Mon espace personnel</h2>
+              <div className="account-progression">
+                <span className="account-level">
+                  <small>NIVEAU</small>
+                  <strong>{String(level.number).padStart(2, "0")}</strong>
+                </span>
+                <div>
+                  <strong>{level.title}</strong>
+                  <p>
+                    {xp} XP{" "}
+                    {xp < maxCareerXp
+                      ? `· ${level.next - xp} XP avant le prochain palier`
+                      : "· Toutes les missions sont validées"}
+                  </p>
+                  <small>
+                    Niveau d’activité NEXT MOVE, distinct du niveau sportif.
+                  </small>
+                </div>
+              </div>
               <div className="more-menu">
                 {[
                   {
@@ -1824,7 +1883,7 @@ export default function NextMove() {
                 ))}
                 <button onClick={() => setModal({ type: "wallet" })}>
                   <Wallet size={20} />
-                  Mes crédits
+                  Mes Moves
                   <ArrowUpRight size={18} />
                 </button>
                 <button onClick={() => setModal({ type: "help" })}>
@@ -1847,12 +1906,12 @@ export default function NextMove() {
               </h2>
               <p>
                 Les futures offres réuniront des conseils, des services et des
-                crédits périodiques pour tes démarches.
+                Moves périodiques pour tes démarches.
               </p>
               <ul className="check-list">
                 <li>
                   <Check size={16} />
-                  Des crédits pour les contacts et opportunités
+                  Des Moves pour les contacts et opportunités
                 </li>
                 <li>
                   <Check size={16} />
@@ -1887,7 +1946,7 @@ export default function NextMove() {
               <h2>Un aperçu pour construire la suite.</h2>
               <p>
                 Tu explores le premier prototype interactif de NEXT MOVE. Les
-                profils, clubs, coordonnées, dates et crédits sont des exemples
+                profils, clubs, coordonnées, dates et Moves sont des exemples
                 fictifs.
               </p>
               <p>

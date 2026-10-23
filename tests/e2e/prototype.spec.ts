@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test("Profile wizard saves changes and restores them after reload", async ({
   page,
@@ -43,7 +43,7 @@ test("Opportunity filters, favorite and application debit once", async ({
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await expect(
     page.getByRole("button", {
-      name: "Portefeuille : 55 crédits de démonstration",
+      name: "Portefeuille : 55 Moves de démonstration",
     }),
   ).toBeVisible();
   await page
@@ -86,7 +86,7 @@ test("Contact purchase, tracking and persistent credit balance", async ({
   ).toBeVisible();
   await expect(
     page.getByRole("button", {
-      name: "Portefeuille : 65 crédits de démonstration",
+      name: "Portefeuille : 65 Moves de démonstration",
     }),
   ).toBeVisible();
 });

@@ -1,4 +1,12 @@
 import {
+  contacts,
+  opportunities,
+  type Contact,
+  type Opportunity,
+} from "./catalogue";
+export { contacts, opportunities } from "./catalogue";
+export type { Contact, Opportunity } from "./catalogue";
+import {
   initialCareer,
   careerXp,
   missionDefinitions,
@@ -7,6 +15,7 @@ import {
   type CardStyle,
   type MissionId,
 } from "./career";
+import { opportunityTiming } from "./opportunity-time";
 export type View =
   | "dashboard"
   | "opportunities"
@@ -34,194 +43,6 @@ export type Profile = {
   assists: string;
   video: string;
 };
-export type Opportunity = {
-  id: string;
-  title: string;
-  club: string;
-  initials: string;
-  type: "Essai en club" | "Stage" | "Mise en relation";
-  region: string;
-  city: string;
-  level: string;
-  position: string;
-  cost: number;
-  spots: number;
-  date: string;
-  closing: string;
-  color: string;
-  description: string;
-  criteria: string[];
-};
-export const opportunities: Opportunity[] = [
-  {
-    id: "opp-1",
-    title: "Essai pour un milieu central",
-    club: "FC Horizon",
-    initials: "FCH",
-    type: "Essai en club",
-    region: "Île-de-France",
-    city: "Paris",
-    level: "Régional 1",
-    position: "Milieu",
-    cost: 25,
-    spots: 3,
-    date: "7 novembre",
-    closing: "Dans 5 jours",
-    color: "mint",
-    description:
-      "Une journée pour rencontrer le staff, prendre part à une séance collective et montrer tes qualités dans le jeu. Dans cet exemple, trois profils sont retenus après examen de leur dossier.",
-    criteria: [
-      "18 à 23 ans",
-      "Milieu central ou offensif",
-      "Expérience au niveau régional",
-      "Disponible pour un essai en Île-de-France",
-    ],
-  },
-  {
-    id: "opp-2",
-    title: "Stage de détection sur deux jours",
-    club: "Stage Performance",
-    initials: "SP",
-    type: "Stage",
-    region: "Auvergne-Rhône-Alpes",
-    city: "Lyon",
-    level: "Tous niveaux",
-    position: "Tous postes",
-    cost: 40,
-    spots: 12,
-    date: "14–15 novembre",
-    closing: "Dans 12 jours",
-    color: "amber",
-    description:
-      "Deux journées de travail technique, de situations de match et de retours individuels. Cet exemple illustre un stage organisé et sélectionné par l’équipe interne.",
-    criteria: [
-      "16 à 21 ans",
-      "Tous postes",
-      "Profil joueur complété",
-      "Disponible sur les deux journées",
-    ],
-  },
-  {
-    id: "opp-3",
-    title: "Recherche de profils défensifs",
-    club: "Union Atlantique",
-    initials: "UA",
-    type: "Mise en relation",
-    region: "Pays de la Loire",
-    city: "Nantes",
-    level: "Régional 2",
-    position: "Défenseur",
-    cost: 15,
-    spots: 2,
-    date: "Novembre",
-    closing: "Dans 8 jours",
-    color: "blue",
-    description:
-      "Présente ton parcours à un responsable sportif à la recherche de profils défensifs. Dans cet exemple, notre équipe organise la présentation des deux dossiers retenus.",
-    criteria: [
-      "18 ans et plus",
-      "Défenseur central ou latéral",
-      "Mobilité en Pays de la Loire",
-      "Parcours sportif renseigné",
-    ],
-  },
-  {
-    id: "opp-4",
-    title: "Détection gardien de but",
-    club: "Sporting des Alpes",
-    initials: "SA",
-    type: "Essai en club",
-    region: "Auvergne-Rhône-Alpes",
-    city: "Grenoble",
-    level: "Régional 1",
-    position: "Gardien",
-    cost: 20,
-    spots: 2,
-    date: "21 novembre",
-    closing: "Dans 15 jours",
-    color: "violet",
-    description:
-      "Une séance spécifique gardien suivie d’une opposition. Le staff examine les parcours et les disponibilités avant de retenir les participants.",
-    criteria: [
-      "17 à 22 ans",
-      "Gardien de but",
-      "Expérience en compétition",
-      "Disponible en région lyonnaise ou grenobloise",
-    ],
-  },
-];
-export type Contact = {
-  id: string;
-  role: string;
-  region: string;
-  level: string;
-  category: string;
-  cost: number;
-  initials: string;
-  color: string;
-};
-export const contacts: Contact[] = [
-  {
-    id: "contact-1",
-    role: "Entraîneur principal",
-    region: "Île-de-France",
-    level: "Régional 1",
-    category: "Seniors",
-    cost: 20,
-    initials: "EP",
-    color: "mint",
-  },
-  {
-    id: "contact-2",
-    role: "Responsable du recrutement",
-    region: "Auvergne-Rhône-Alpes",
-    level: "National U19",
-    category: "U19",
-    cost: 30,
-    initials: "RR",
-    color: "amber",
-  },
-  {
-    id: "contact-3",
-    role: "Responsable de catégorie",
-    region: "Pays de la Loire",
-    level: "Régional 1",
-    category: "U18",
-    cost: 15,
-    initials: "RC",
-    color: "blue",
-  },
-  {
-    id: "contact-4",
-    role: "Secrétariat sportif",
-    region: "Île-de-France",
-    level: "Régional 2",
-    category: "Toutes catégories",
-    cost: 5,
-    initials: "SS",
-    color: "violet",
-  },
-  {
-    id: "contact-5",
-    role: "Entraîneur adjoint",
-    region: "Bretagne",
-    level: "Régional 1",
-    category: "Seniors",
-    cost: 15,
-    initials: "EA",
-    color: "mint",
-  },
-  {
-    id: "contact-6",
-    role: "Directeur sportif",
-    region: "Occitanie",
-    level: "Régional 1",
-    category: "Seniors",
-    cost: 25,
-    initials: "DS",
-    color: "blue",
-  },
-];
 export const regions = [
   "Île-de-France",
   "Auvergne-Rhône-Alpes",
@@ -325,7 +146,11 @@ export type Action =
   | { type: "topup" }
   | { type: "contacted"; id: string }
   | { type: "reset" };
-export function reducer(state: DemoState, action: Action): DemoState {
+export function reducer(
+  state: DemoState,
+  action: Action,
+  now = Date.now(),
+): DemoState {
   if (action.type === "reset") return structuredClone(initialState);
   if (action.type === "claim-mission") {
     if (
@@ -375,13 +200,19 @@ export function reducer(state: DemoState, action: Action): DemoState {
         ? state.favorites.filter((id) => id !== action.id)
         : [...state.favorites, action.id],
     };
-  if (action.type === "contacted")
+  if (action.type === "contacted") {
+    if (
+      !state.unlocked.includes(action.id) ||
+      !contacts.some((c) => c.id === action.id)
+    )
+      return state;
     return {
       ...state,
       contacted: state.contacted.includes(action.id)
         ? state.contacted.filter((id) => id !== action.id)
         : [...state.contacted, action.id],
     };
+  }
   if (action.type === "topup")
     return {
       ...state,
@@ -402,6 +233,11 @@ export function reducer(state: DemoState, action: Action): DemoState {
       : contacts.find((c) => c.id === action.id);
   const list = action.type === "apply" ? state.applications : state.unlocked;
   if (!item || list.includes(item.id) || state.credits < item.cost)
+    return state;
+  if (
+    action.type === "apply" &&
+    opportunityTiming((item as Opportunity).closesAt, now).closed
+  )
     return state;
   return {
     ...state,

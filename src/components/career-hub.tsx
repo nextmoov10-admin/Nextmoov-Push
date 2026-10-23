@@ -13,9 +13,9 @@ import {
   Zap,
 } from "lucide-react";
 import {
-  careerLevel,
   careerXp,
-  missionDefinitions,
+  preparationXp,
+  preparationMissions,
   missionReady,
   type MissionId,
 } from "@/lib/career";
@@ -37,8 +37,11 @@ export function CareerHub({
   onClaim: (id: MissionId) => void;
   celebration: string;
 }) {
-  const xp = careerXp(state.career);
-  const level = careerLevel(xp);
+  const xp = preparationXp(state.career);
+  const totalXp = careerXp(state.career);
+  const completed = preparationMissions.filter((m) =>
+    state.career.claimed.includes(m.id),
+  ).length;
   return (
     <section className="career-hub" aria-labelledby="career-title">
       <div className="career-header">
@@ -50,23 +53,23 @@ export function CareerHub({
           </p>
         </div>
         <span className="chapter-count">
-          {state.career.claimed.length}
+          {completed}
           <span> / 04</span>
         </span>
       </div>
       <div className="career-level">
         <div
           className="level-emblem"
-          aria-label={`Niveau d’expérience ${level.number}`}
+          aria-label={`${completed} objectifs de préparation validés`}
         >
           <Shield aria-hidden="true" />
-          <strong>{level.number}</strong>
+          <strong>{completed}</strong>
         </div>
         <div className="level-track">
           <div>
-            <strong>{level.title}</strong>
+            <strong>Ton dossier prend forme</strong>
             <span data-testid="career-xp">
-              {xp} <small>/ {level.next} XP</small>
+              {xp} <small>/ 300 XP</small>
             </span>
           </div>
           <div
@@ -82,7 +85,7 @@ export function CareerHub({
           <p>
             {xp === 300
               ? "Chapitre terminé. Ta préparation continue sur le terrain."
-              : `${level.next - xp} XP avant le prochain palier.`}
+              : `${completed} objectif${completed > 1 ? "s" : ""} sur 4 validé${completed > 1 ? "s" : ""}.`}
           </p>
         </div>
       </div>
@@ -90,11 +93,11 @@ export function CareerHub({
         <summary>
           <span>Les 4 objectifs</span>
           <span>
-            {state.career.claimed.length} / 4 validés <ChevronDown size={16} />
+            {completed} / 4 validés <ChevronDown size={16} />
           </span>
         </summary>
         <div className="mission-list">
-          {missionDefinitions.map((m, i) => {
+          {preparationMissions.map((m, i) => {
             const claimed = state.career.claimed.includes(m.id);
             const ready = missionReady(state, m.id);
             const Icon = icons[m.icon];
@@ -134,16 +137,18 @@ export function CareerHub({
           })}
         </div>
       </details>
-      <div className={`career-reward ${xp >= 200 ? "unlocked" : ""}`}>
+      <div className={`career-reward ${totalXp >= 200 ? "unlocked" : ""}`}>
         <span>
-          {xp >= 200 ? <Shield size={22} /> : <LockKeyhole size={20} />}
+          {totalXp >= 200 ? <Shield size={22} /> : <LockKeyhole size={20} />}
         </span>
         <div>
           <strong>
-            {xp >= 200 ? "Style Glace débloqué" : "La prochaine récompense"}
+            {totalXp >= 200
+              ? "Style Glace débloqué"
+              : "La prochaine récompense"}
           </strong>
           <p>
-            {xp >= 200
+            {totalXp >= 200
               ? "Personnalise ta carte avec ton nouveau style."
               : "200 XP · Débloque le style Glace pour ta carte."}
           </p>
@@ -153,8 +158,7 @@ export function CareerHub({
         </span>
       </div>
       <p className="xp-explainer">
-        XP de préparation · sans valeur monétaire. Les achats ne rapportent pas
-        d’XP.
+        Les XP mesurent ton activité sur NEXT MOVE, pas ton niveau sportif.
       </p>
       <div
         className={`career-celebration ${celebration ? "visible" : ""}`}

@@ -1,0 +1,478 @@
+/* The next move: visible progress, actionable missions and dated opportunities. */
+.account-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px;
+  border-radius: 999px;
+  min-height: 44px;
+}
+.account-chip:hover .avatar-button {
+  border-color: var(--green);
+}
+.account-level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--green);
+  gap: 2px;
+  flex-shrink: 0;
+}
+.account-level small {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.account-level strong {
+  font: 600 26px/0.9 var(--display);
+}
+.account-progression {
+  display: flex;
+  gap: 19px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+.account-progression .account-level {
+  justify-content: center;
+  min-width: 52px;
+}
+.account-progression .account-level strong {
+  font-size: 48px;
+}
+.account-progression > div > strong {
+  font-size: 14px;
+}
+.account-progression > div > p {
+  font-size: 12px;
+  margin: 7px 0;
+}
+.account-progression > div > small {
+  color: #aab3a6;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.action-missions {
+  background: #dceccb;
+  color: #152112;
+  margin: 32px 0 38px;
+  padding: 26px;
+  border-radius: 6px 44px 6px 6px;
+}
+.action-missions-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.action-missions .eyebrow {
+  color: #45543c;
+  font-size: 8px;
+}
+.action-missions h2 {
+  font: 700 34px/1.02 var(--display);
+  letter-spacing: -0.4px;
+  margin-top: 9px;
+  max-width: 450px;
+}
+.action-missions-stamp {
+  font: 700 24px/0.9 var(--display);
+  transform: rotate(-8deg);
+  color: #28471e;
+}
+.action-missions-intro {
+  font-size: 11px;
+  line-height: 1.7;
+  color: #45543c;
+  max-width: 490px;
+  margin-top: 14px;
+}
+.action-missions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 26px;
+}
+.action-mission {
+  border-top: 1px solid #9daf90;
+  display: flex;
+  flex-direction: column;
+  padding-top: 18px;
+  min-width: 0;
+}
+.action-mission-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.action-mission-top > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 6px 9px;
+  border: 1px solid #a2b797;
+  border-radius: 999px;
+}
+.action-mission h3 {
+  font: 600 27px/1.05 var(--display);
+  margin: 18px 0 10px;
+}
+.action-mission p {
+  font-size: 11px;
+  line-height: 1.7;
+  color: #384731;
+  margin-bottom: 12px;
+}
+.action-mission > small {
+  font-size: 9px;
+  line-height: 1.7;
+  color: #45543c;
+  display: block;
+  margin-top: auto;
+  padding-bottom: 18px;
+}
+.action-mission > .button {
+  background: #152112;
+  color: #fff;
+  border: 0;
+  width: 100%;
+  padding-inline: 12px;
+  font-size: 10px;
+  gap: 6px;
+  justify-content: space-between;
+  white-space: normal;
+  text-align: left;
+}
+.action-mission > .button:hover {
+  background: #304629;
+}
+.action-mission.claimed > .button {
+  background: #c3d9af;
+  color: #203719;
+  opacity: 1;
+}
+.action-missions-note {
+  font-size: 9px;
+  line-height: 1.7;
+  color: #45543c;
+  margin-top: 19px;
+}
+.opportunity-card.with-cover {
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-radius: 7px 32px 7px 7px;
+  background: #f1f2ec;
+  color: #182017;
+  overflow: hidden;
+}
+.opportunity-visual {
+  position: relative;
+  height: 172px;
+  overflow: hidden;
+  background: #263726;
+  flex-shrink: 0;
+}
+.opportunity-visual > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 60%;
+}
+.opportunity-card.with-cover .opportunity-card-top {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 13px;
+  border: 0;
+  align-items: flex-start;
+}
+.opportunity-card.with-cover .opportunity-type {
+  background: #f1f2ec;
+  color: #1c2c18;
+  padding: 8px 10px;
+  font-size: 9px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.opportunity-card.with-cover .opportunity-type i {
+  background: #216d23;
+  border-radius: 50%;
+}
+.opportunity-card.with-cover .save-button {
+  background: #101910;
+  color: #fff;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+}
+.opportunity-card.with-cover .save-button.saved {
+  background: var(--green);
+  color: #122511;
+}
+.opportunity-card.with-cover .save-button:hover {
+  background: #31422c;
+  color: white;
+}
+.opportunity-image-note {
+  position: absolute;
+  bottom: 10px;
+  left: 13px;
+  padding: 4px 6px;
+  background: #162015;
+  color: white;
+  font-size: 7px;
+  line-height: 1.4;
+  letter-spacing: 0.1px;
+}
+.opportunity-deadline {
+  padding: 12px 16px;
+  background: #dceccb;
+  color: #263d1d;
+  border-bottom: 1px solid #c6d3ba;
+}
+.opportunity-deadline > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.opportunity-deadline strong {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.opportunity-deadline time {
+  display: block;
+  font-size: 8px;
+  line-height: 1.7;
+  margin-top: 4px;
+}
+.opportunity-deadline.urgent {
+  background: #fae5ab;
+  color: #5d3b08;
+  border-color: #e0c786;
+}
+.opportunity-deadline.closed {
+  background: #dee0d8;
+  color: #41493c;
+  border-color: #c4c9bd;
+}
+.opportunity-card.with-cover .opportunity-body {
+  padding: 18px 16px 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.opportunity-card.with-cover .club-monogram {
+  background: #e1e6d9;
+  border-color: #c6cfbd;
+  color: #31462b;
+  font-family: var(--font);
+}
+.opportunity-card.with-cover .opportunity-club small {
+  color: #4b5943;
+}
+.opportunity-card.with-cover .opportunity-body h3 {
+  font: 700 27px/1.05 var(--display);
+  letter-spacing: -0.15px;
+  margin: 18px 0 9px;
+  min-height: 56px;
+}
+.opportunity-card.with-cover .opportunity-body h3 button:hover {
+  color: #246b1e;
+}
+.opportunity-card.with-cover .opportunity-position {
+  color: #44583b;
+}
+.opportunity-card.with-cover .opportunity-facts {
+  gap: 9px;
+}
+.opportunity-card.with-cover .opportunity-facts > span,
+.opportunity-card.with-cover .opportunity-facts svg {
+  color: #4b5943;
+}
+.opportunity-card.with-cover .opportunity-bottom {
+  border-color: #c3cdba;
+  margin-top: auto;
+  gap: 9px;
+}
+.opportunity-card.with-cover .credit-value {
+  color: #1f3218;
+  font-size: 16px;
+}
+.opportunity-card.with-cover .credit-value svg,
+.opportunity-card.with-cover .credit-value > span {
+  color: #4b5943;
+}
+.opportunity-card.with-cover .card-cta {
+  color: #1f4118;
+  font-weight: 700;
+  font-size: 10px;
+}
+.opportunity-card.with-cover .card-cta > svg {
+  border: 0;
+  background: #182b13;
+  color: #fff;
+  border-radius: 50%;
+  height: 30px;
+  width: 30px;
+  padding: 7px;
+}
+.opportunity-card.with-cover .card-cta:hover > svg {
+  background: #287120;
+}
+.opportunity-card.with-cover:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+.opportunity-card.with-cover button:focus-visible,
+.action-missions button:focus-visible {
+  outline-color: #162a0e;
+  outline-offset: 3px;
+}
+.opportunity-card.with-cover .save-button:focus-visible {
+  outline-color: #fff;
+}
+.opportunity-modal-art {
+  height: 230px;
+  background: #20301c;
+  position: relative;
+  overflow: hidden;
+}
+.opportunity-modal-art > img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: center 60%;
+}
+.opportunity-modal-art .badge {
+  background: #f1f2ec;
+  color: #1c2c18;
+  border: 0;
+  position: absolute;
+  top: 20px;
+  left: 24px;
+}
+.modal-content > .opportunity-deadline {
+  border-radius: 5px;
+  margin: 20px 0;
+}
+.modal-content > .opportunity-deadline time {
+  font-size: 10px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .opportunity-visual > img {
+    transition: transform 0.5s var(--ease-move);
+  }
+  .opportunity-card.with-cover:hover .opportunity-visual > img {
+    transform: scale(1.035);
+  }
+}
+@media (min-width: 1051px) and (max-width: 1250px) {
+  .nm-dashboard
+    .dashboard-opportunities
+    > .opportunity-card.with-cover:last-child {
+    grid-column: auto;
+  }
+}
+@media (max-width: 760px) {
+  .topbar-actions {
+    gap: 6px;
+  }
+  .account-chip {
+    gap: 5px;
+    padding: 0;
+  }
+  .account-level strong {
+    font-size: 23px;
+  }
+  .account-level small {
+    font-size: 6px;
+  }
+  .account-chip .avatar-button {
+    height: 30px;
+    width: 30px;
+  }
+  .mobile-brand {
+    width: 116px;
+  }
+  .mobile-brand img {
+    width: 116px;
+  }
+  .action-missions {
+    padding: 22px 18px;
+    border-top-right-radius: 34px;
+  }
+  .action-missions h2 {
+    font-size: 31px;
+  }
+  .action-missions-stamp {
+    font-size: 20px;
+  }
+  .action-missions-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-top: 23px;
+  }
+  .action-mission > small {
+    padding-bottom: 15px;
+  }
+  .action-mission > .button {
+    font-size: 12px;
+  }
+  .nm-dashboard .dashboard-opportunities {
+    gap: 16px;
+  }
+  .opportunity-visual {
+    height: 180px;
+  }
+  .opportunity-card.with-cover .opportunity-body {
+    padding: 20px 18px 16px;
+  }
+  .opportunity-card.with-cover .opportunity-body h3 {
+    font-size: 29px;
+  }
+  .opportunity-deadline strong {
+    font-size: 12px;
+  }
+  .opportunity-deadline time {
+    font-size: 9px;
+  }
+  .opportunity-modal-art {
+    height: 190px;
+  }
+}
+@media (max-width: 359px) {
+  .mobile-brand {
+    width: 96px;
+  }
+  .mobile-brand img {
+    width: 96px;
+  }
+  .topbar-actions {
+    gap: 4px;
+  }
+  .account-chip .avatar-button {
+    width: 27px;
+    height: 27px;
+  }
+  .account-chip {
+    gap: 4px;
+  }
+  .account-level strong {
+    font-size: 21px;
+  }
+  .notifications-trigger {
+    width: 26px;
+  }
+  .action-missions {
+    padding: 21px 16px;
+  }
+  .action-missions h2 {
+    font-size: 28px;
+  }
+  .action-missions-stamp {
+    display: none;
+  }
+}

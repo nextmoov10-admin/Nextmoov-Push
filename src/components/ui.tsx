@@ -15,7 +15,7 @@ export function Credit({ amount }: { amount: number }) {
     <span className="credit-value">
       <Coins size={15} />
       {amount}
-      <span>crédits</span>
+      <span>Moves</span>
     </span>
   );
 }

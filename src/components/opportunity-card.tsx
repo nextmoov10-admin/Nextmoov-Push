@@ -8,36 +8,55 @@ import {
 } from "lucide-react";
 import type { Opportunity } from "@/lib/demo";
 import { Credit } from "./ui";
+import { OpportunityDeadline } from "./opportunity-deadline";
+import { opportunityTiming } from "@/lib/opportunity-time";
 
 export function OpportunityCard({
   opp,
+  now,
   saved,
   applied,
   onSave,
   onOpen,
 }: {
   opp: Opportunity;
+  now: number | null;
   saved: boolean;
   applied: boolean;
   onSave: () => void;
   onOpen: () => void;
 }) {
+  const closed = now !== null && opportunityTiming(opp.closesAt, now).closed;
   return (
-    <article className="opportunity-card">
-      <div className="opportunity-card-top">
-        <span className="opportunity-type">
-          <i />
-          {opp.type}
-        </span>
-        <button
-          className={`save-button ${saved ? "saved" : ""}`}
-          aria-label={`${saved ? "Retirer" : "Ajouter"} ${opp.club} ${saved ? "des" : "aux"} favoris`}
-          aria-pressed={saved}
-          onClick={onSave}
-        >
-          <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
-        </button>
+    <article
+      className={`opportunity-card with-cover ${closed ? "is-closed" : ""}`}
+    >
+      <div className="opportunity-visual">
+        <img
+          src={opp.image}
+          width={1100}
+          height={733}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <div className="opportunity-card-top">
+          <span className="opportunity-type">
+            <i />
+            {opp.type}
+          </span>
+          <button
+            className={`save-button ${saved ? "saved" : ""}`}
+            aria-label={`${saved ? "Retirer" : "Ajouter"} ${opp.club} ${saved ? "des" : "aux"} favoris`}
+            aria-pressed={saved}
+            onClick={onSave}
+          >
+            <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
+          </button>
+        </div>
+        <span className="opportunity-image-note">Visuel d’illustration</span>
       </div>
+      <OpportunityDeadline closesAt={opp.closesAt} now={now} />
       <div className="opportunity-body">
         <div className="opportunity-club">
           <span className="club-monogram" aria-hidden="true">
@@ -72,7 +91,11 @@ export function OpportunityCard({
             className={`card-cta ${applied ? "applied" : ""}`}
             onClick={onOpen}
           >
-            {applied ? "Candidature envoyée" : "Découvrir"}
+            {applied
+              ? "Candidature envoyée"
+              : closed
+                ? "Voir les détails"
+                : "Découvrir"}
             {applied ? <Check size={15} /> : <ArrowUpRight size={18} />}
           </button>
         </div>
