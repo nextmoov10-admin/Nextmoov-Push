@@ -434,7 +434,10 @@ export default function NextMove() {
           </div>
         </header>
 
-        <main id="main-content" className="main-content">
+        <main
+          id="main-content"
+          className={`main-content ${view === "dashboard" ? "nm-dashboard" : ""}`}
+        >
           {view === "dashboard" && (
             <>
               <div className="page-heading">
@@ -473,7 +476,9 @@ export default function NextMove() {
                     aria-label="Accès aux opportunités et aux contacts"
                   >
                     <button onClick={() => go("opportunities")}>
-                      <Target size={21} />
+                      <span className="shortcut-index" aria-hidden="true">
+                        01
+                      </span>
                       <span>
                         <strong>Répondre à une opportunité</strong>
                         <small>
@@ -483,7 +488,9 @@ export default function NextMove() {
                       <ArrowUpRight size={19} />
                     </button>
                     <button onClick={() => go("network")}>
-                      <UsersRound size={21} />
+                      <span className="shortcut-index" aria-hidden="true">
+                        02
+                      </span>
                       <span>
                         <strong>Contacter un club</strong>
                         <small>Des coordonnées pour démarcher toi-même.</small>
@@ -496,12 +503,12 @@ export default function NextMove() {
                       <span className="hero-eyebrow">
                         TA SAISON COMMENCE ICI.
                       </span>
-                      <h2>
-                        MAKE
-                        <br />
-                        YOUR
-                        <br />
-                        <span>MOVE.</span>
+                      <h2 aria-label="Make your move.">
+                        <span>MAKE</span>
+                        <span>YOUR</span>
+                        <span className="hero-move">
+                          MOVE<span className="hero-stop">.</span>
+                        </span>
                       </h2>
                       <p>
                         Le terrain t’attend.
@@ -527,23 +534,26 @@ export default function NextMove() {
                         fill="none"
                       >
                         <path
-                          d="M-40 325H65L230 100V20"
+                          className="trajectory-line"
+                          pathLength="1"
+                          d="M-20 330H55Q75 330 86 312L205 112Q216 94 236 94H270"
                           stroke="currentColor"
-                          strokeWidth="2"
+                          strokeWidth="9"
+                          strokeLinecap="round"
                         />
-                        <circle cx="65" cy="325" r="7" fill="currentColor" />
-                        <path
-                          d="m210 40 20-20 20 20"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        />
+                        <circle cx="55" cy="330" r="12" fill="currentColor" />
+                        <circle cx="270" cy="94" r="12" fill="currentColor" />
                       </svg>
                       <span className="hero-photo-caption">
                         UN JOUEUR. UNE CONNEXION.
                         <br />
                         UNE OPPORTUNITÉ.
                       </span>
-                      <span className="hero-visual-index">NM / 01</span>
+                      <span className="hero-visual-index">
+                        LE PROCHAIN MOUVEMENT
+                        <br />
+                        <strong>C’EST LE TIEN.</strong>
+                      </span>
                     </div>
                   </section>
                   <div className="stat-strip">

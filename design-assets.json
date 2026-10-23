@@ -46,5 +46,24 @@
     ],
     "statistics": "Declared profile fields; no generated football ratings.",
     "mobile": "Player card precedes preparation missions; marketing hero is hidden on phone."
+  },
+  "identity_v5": {
+    "reference": "Client N-Vector logo: round connection points and fluid ascending diagonal. Original logo files are unchanged.",
+    "fonts": {
+      "body": "Manrope 400–700, self-hosted via Fontsource",
+      "display": "Barlow Condensed 600–800, self-hosted via Fontsource",
+      "licenses": "public/fonts/licenses/"
+    },
+    "palette": [
+      "#0A0A0A",
+      "#28F041",
+      "#F1F2EC",
+      "#18201A"
+    ],
+    "surfaces": "Opaque editorial campaign, flat collectible player cards, open shortcut rows and opportunity columns. No glass effects on the career page.",
+    "geometry": "Circular action endpoints; curved campaign corner; rising SVG connection line. Decorative paths are original interface graphics, not replacement logos.",
+    "motion": "Finite 6px entrance and trajectory drawing; pointer-hover arrows and shirt rotation. No looping animation. Reduced-motion preference disables entrance, drawing and hover movement.",
+    "layout": "Retains the validated hero-width shortcuts, raised player card and mobile player-first order. Shared fonts and navigation also apply to the other views.",
+    "imagery": "Existing illustrative photograph; no new generated image."
   }
 }

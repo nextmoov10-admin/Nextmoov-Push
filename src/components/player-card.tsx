@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ArrowUpRight, Check, LockKeyhole, Shield } from "lucide-react";
+import { ArrowUpRight, Check, LockKeyhole } from "lucide-react";
 import type { Profile } from "@/lib/demo";
 import type { CardStyle } from "@/lib/career";
 
@@ -62,9 +62,19 @@ export function ProfileCard({
           <span>
             NM<span>ORIGINALS</span>
           </span>
-          <Shield size={21} />
+          <span className="card-edition">26—27</span>
         </div>
         <div className="fut-art">
+          <svg
+            className="card-connection"
+            viewBox="0 0 260 180"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M-20 164H54Q68 164 76 151L153 28Q162 14 179 14H270" />
+            <circle cx="54" cy="164" r="10" />
+            <circle cx="179" cy="14" r="10" />
+          </svg>
           {face === "card" ? (
             <>
               <div className="fut-position">

@@ -91,3 +91,13 @@ Le logo original conserve ses proportions : les éléments du menu latéral ne p
 Ajustement de la page Carrière : les deux raccourcis partagent désormais la largeur du bloc « Ta saison commence ici », ce qui remonte la colonne du profil à leur hauteur. Sur téléphone, la carte précède les raccourcis. Les barres natives du menu latéral sont masquées, le débordement horizontal est bloqué et le défilement vertical reste disponible à la molette, au pavé tactile et par navigation au clavier.
 
 Validation du 23 octobre 2026 : compilation et TypeScript réussis, 20 tests navigateur réussis. Les nouveaux contrôles couvrent le logo à 600, 768 et 900 pixels de hauteur, les cinq destinations de la barre mobile et l’accès au profil et aux favoris. Les contrôles existants de parcours, de débordement horizontal et d’accessibilité automatisée passent également. Vérification visuelle de l’accueil ordinateur/mobile, du Réseau ordinateur et des Opportunités mobile. Les essais sur appareils réels restent à réaliser.
+
+## Identité NEXT MOVE — révision 5
+
+La page Carrière reprend les points ronds et la diagonale fluide du symbole client. L’affiche blanche et noire, la trajectoire verte, les accès sans encadrement et les cartes joueur mates remplacent les panneaux uniformes. La composition validée reste en place : raccourcis à la largeur du visuel principal, profil remonté à droite, carte en premier sur téléphone. Les trois styles Volt, Carbone et Glace conservent leurs actions et leurs conditions de déblocage.
+
+Manrope remplace Inter pour la lecture ; Barlow Condensed remplace Syne pour les titres sportifs. Les fichiers sont servis localement, avec leurs licences OFL dans `public/fonts/licenses/`. Le logo client est inchangé. `src/app/identity.css` rassemble cette direction ; `design-assets.json` documente sa provenance et ses choix. Aucun nouveau visuel généré n’est ajouté.
+
+Les animations sont brèves et sans boucle : arrivée de quelques pixels, tracé de connexion et réactions au survol. Le contenu reste opaque. La préférence de réduction des mouvements désactive les mouvements décoratifs. La typographie et la navigation sont communes aux autres vues ; les changements de composition sont limités à Carrière.
+
+Validation : compilation et TypeScript réussis, 20 tests navigateur réussis. Contrôle visuel à 320, 390, 768, 1200 et 1440 pixels ; aucun débordement horizontal de page. Contrôles Axe supplémentaires réussis sur les trois styles de carte et leurs deux vues. Le mode de réduction des mouvements a été vérifié dans Chromium. Les limites des émulations navigateur décrites plus haut restent applicables.

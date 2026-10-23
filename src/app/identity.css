@@ -1,0 +1,685 @@
+/* NEXT MOVE / Connection.
+   Solid ink, sports typography, round endpoints and a rising trajectory.
+   The client logo is unchanged. Motion is finite and optional. */
+:root {
+  --paper: #f1f2ec;
+  --ink: #101310;
+  --ease-move: cubic-bezier(0.22, 1, 0.36, 1);
+}
+h1 {
+  font-family: var(--font);
+  font-weight: 700;
+  letter-spacing: -1.6px;
+}
+.button {
+  border-radius: 999px;
+}
+.sidebar .nav-item {
+  border-radius: 0 24px 24px 0;
+}
+.sidebar .nav-item.active {
+  background: #18201a;
+}
+.sidebar .nav-item.active:before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  left: 0;
+}
+.nav-copy strong {
+  font-weight: 700;
+}
+.sidebar .nav-count {
+  border-radius: 50%;
+}
+.member-card h3 {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.sidebar-footer > span:first-child {
+  font-family: var(--font);
+  font-weight: 700;
+}
+.wallet-button {
+  border-radius: 999px;
+}
+.nm-dashboard .page-heading {
+  margin-block: 8px 34px;
+}
+.nm-dashboard .page-heading .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  letter-spacing: 1.1px;
+}
+.nm-dashboard .page-heading .eyebrow:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+}
+.nm-dashboard h1 {
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 1.18;
+  margin-block: 14px 10px;
+}
+.nm-dashboard .page-heading > .button {
+  background: none;
+  border-color: #454545;
+}
+.career-shortcuts {
+  gap: 24px;
+  margin-bottom: 22px;
+}
+.career-shortcuts > button {
+  border: 0;
+  border-bottom: 1px solid #484848;
+  border-radius: 0;
+  padding: 8px 0 20px;
+  background: none;
+  gap: 13px;
+}
+.career-shortcuts > button:hover {
+  background: none;
+  border-color: var(--green);
+}
+.career-shortcuts > button > .shortcut-index {
+  flex: 0 0 auto;
+  display: block;
+  color: #929892;
+  font: 600 24px/1 var(--display);
+  letter-spacing: -0.3px;
+}
+.career-shortcuts strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+.career-shortcuts small {
+  font-size: 10px;
+  line-height: 1.6;
+}
+.career-shortcuts > button > svg:last-child {
+  width: 35px;
+  height: 35px;
+  padding: 9px;
+  border-radius: 50%;
+  background: #272b27;
+  color: #f1f2ec;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.3s var(--ease-move);
+}
+.career-shortcuts > button:hover > svg:last-child {
+  background: var(--green);
+  color: var(--ink);
+  transform: rotate(45deg);
+}
+.nm-dashboard .hero {
+  height: 440px;
+  grid-template-columns: 53% 47%;
+  background: var(--paper);
+  border: 0;
+  border-radius: 8px 8px 64px 8px;
+  color: var(--ink);
+}
+.nm-dashboard .hero-content {
+  padding: 28px 24px;
+}
+.nm-dashboard .hero-eyebrow {
+  color: #454b44;
+  font-size: 8px;
+  letter-spacing: 1.2px;
+  font-weight: 700;
+}
+.nm-dashboard .hero-eyebrow:before {
+  display: none;
+}
+.nm-dashboard .hero h2 {
+  font: 800 clamp(72px, 6.7vw, 106px)/0.8 var(--display);
+  letter-spacing: -1.8px;
+  margin: 25px 0 20px;
+}
+.nm-dashboard .hero h2 > span {
+  display: block;
+  color: var(--ink);
+}
+.nm-dashboard .hero h2 .hero-move {
+  position: relative;
+  z-index: 0;
+}
+.nm-dashboard .hero-move:before {
+  content: "";
+  position: absolute;
+  inset: 60% -5% -8% -3%;
+  background: var(--green);
+  z-index: -1;
+  transform: rotate(-3deg);
+  border-radius: 3px 14px 14px 3px;
+}
+.nm-dashboard .hero h2 .hero-stop {
+  color: var(--ink);
+}
+.nm-dashboard .hero-content > p {
+  color: #454b44;
+  font-size: 11px;
+  line-height: 1.65;
+}
+.nm-dashboard .hero .button {
+  background: var(--ink);
+  color: white;
+  font-size: 10px;
+  padding: 12px 15px;
+  gap: 8px;
+  min-height: 44px;
+  white-space: normal;
+  text-align: left;
+  justify-content: space-between;
+}
+.nm-dashboard .hero .button:hover {
+  background: #303a30;
+}
+.nm-dashboard .hero-visual {
+  border: 0;
+  border-radius: 105px 0 0 0;
+  background: #202420;
+}
+.nm-dashboard .hero-image {
+  filter: grayscale(1) contrast(1.05) brightness(0.9);
+  object-position: 72% center;
+}
+.nm-dashboard .hero-visual:after {
+  display: none;
+}
+.nm-dashboard .move-trajectory {
+  opacity: 1;
+}
+.nm-dashboard .hero-photo-caption {
+  inset: auto 20px 26px;
+  width: fit-content;
+  padding: 8px 11px;
+  color: white;
+  background: #0a0a0a;
+  border-left: 3px solid var(--green);
+  font-size: 7px;
+  letter-spacing: 0.8px;
+}
+.nm-dashboard .hero-visual-index {
+  top: 25px;
+  right: 20px;
+  font: 600 7px/1.8 var(--font);
+  letter-spacing: 1px;
+  text-align: right;
+  color: white;
+}
+.hero-visual-index strong {
+  font: 700 21px/1.1 var(--display);
+  letter-spacing: 0.2px;
+}
+.nm-dashboard .stat-strip {
+  padding-block: 27px;
+  border-bottom: 1px solid #464b46;
+}
+.nm-dashboard .stat-strip strong {
+  font-size: 44px;
+  line-height: 0.9;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+.nm-dashboard .stat-strip strong small {
+  font: 500 17px var(--display);
+}
+.nm-dashboard .stat-strip > button > svg {
+  display: none;
+}
+.nm-dashboard .career-hub {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  margin-top: 32px;
+}
+.nm-dashboard .career-header {
+  padding: 0 0 22px;
+  align-items: flex-end;
+}
+.nm-dashboard .career-header h2,
+.nm-dashboard .section-heading h2 {
+  font: 600 34px/1.05 var(--display);
+  letter-spacing: -0.3px;
+}
+.nm-dashboard .career-header .eyebrow {
+  color: #a5aca3;
+}
+.nm-dashboard .career-header .chapter-count {
+  font: 600 48px/0.9 var(--display);
+  color: var(--green);
+}
+.nm-dashboard .career-level {
+  background: #1c241d;
+  border: 0;
+  border-radius: 7px 32px 7px 7px;
+  padding: 20px;
+}
+.nm-dashboard .level-emblem {
+  border: 1px solid #71846d;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+}
+.nm-dashboard .level-emblem > svg {
+  display: none;
+}
+.nm-dashboard .level-emblem strong {
+  font-size: 28px;
+  padding: 0;
+}
+.nm-dashboard .xp-track {
+  height: 4px;
+  border-radius: 999px;
+  transform: none;
+}
+.nm-dashboard .mission-details summary {
+  padding-inline: 0;
+  min-height: 66px;
+}
+.nm-dashboard .mission-details summary:hover {
+  background: none;
+  color: var(--green);
+}
+.nm-dashboard .mission-list {
+  padding-inline: 0;
+}
+.nm-dashboard .career-reward {
+  margin: 0;
+}
+.nm-dashboard .reward-chip {
+  background: #c8e8eb;
+  font-family: var(--font);
+}
+.nm-dashboard .xp-explainer {
+  padding-inline: 0;
+}
+.nm-dashboard .dashboard-opportunities {
+  gap: 22px;
+}
+.nm-dashboard .opportunity-card {
+  border: 0;
+  border-top: 2px solid #676d65;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.nm-dashboard .opportunity-card:hover {
+  border-color: var(--green);
+}
+.nm-dashboard .opportunity-card-top {
+  padding: 12px 0;
+}
+.nm-dashboard .opportunity-type i {
+  border-radius: 50%;
+}
+.nm-dashboard .opportunity-body {
+  padding: 18px 0 0;
+}
+.nm-dashboard .opportunity-body h3 {
+  font-size: 27px;
+  letter-spacing: 0;
+}
+.nm-dashboard .card-cta svg {
+  border: 1px solid #4e594d;
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: 50%;
+}
+.nm-dashboard .club-monogram {
+  font-family: var(--font);
+}
+.nm-dashboard .guide-teaser {
+  background: #e4e8de;
+  color: #182017;
+  border: 0;
+  border-radius: 7px 32px 7px 7px;
+}
+.nm-dashboard .guide-teaser:hover {
+  background: #f4f5ee;
+}
+.nm-dashboard .guide-teaser-top,
+.nm-dashboard .guide-teaser-bottom {
+  color: #46513e;
+}
+.nm-dashboard .guide-teaser h3 {
+  font-size: 32px;
+}
+.nm-dashboard .aside-heading {
+  padding-top: 4px;
+  color: #b9c0b5;
+}
+.nm-dashboard .aside-heading:before {
+  content: "";
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  margin-right: 8px;
+}
+.nm-dashboard .aside-heading > span {
+  margin-right: auto;
+}
+.nm-dashboard .next-step h3 {
+  font-size: 29px;
+}
+/* Player cards behave like printed collectibles, not glass panels. */
+.career-player.player-card {
+  --card-paper: #e9eee5;
+  --card-ink: #172315;
+  --card-detail: #465340;
+  --card-rule: #b8c4b2;
+  --card-bg: #182b1b;
+  --card-accent: #28f041;
+}
+.career-player.skin-carbon {
+  --card-paper: #232824;
+  --card-ink: #f0f1eb;
+  --card-detail: #b9c3b5;
+  --card-rule: #4d5749;
+  --card-bg: #121a14;
+  --card-accent: #d9e1d5;
+}
+.career-player.skin-ice {
+  --card-paper: #dcecf0;
+  --card-ink: #16353c;
+  --card-detail: #3d5b62;
+  --card-rule: #a3bcc3;
+  --card-bg: #142b35;
+  --card-accent: #a2f0ff;
+}
+.career-player .fut-card {
+  background: var(--card-accent);
+  color: var(--card-ink);
+  padding: 23px 20px 28px;
+}
+.career-player .fut-card:before {
+  background: var(--card-paper);
+}
+.career-player .fut-card:after {
+  display: none;
+}
+.career-player .fut-card-header {
+  color: var(--card-ink);
+}
+.career-player .fut-card-header > span:first-child {
+  font: 800 18px/1 var(--font);
+  letter-spacing: -1px;
+}
+.career-player .fut-card-header .card-edition {
+  font: 600 10px var(--font);
+  letter-spacing: 0;
+}
+.career-player .fut-art {
+  height: 152px;
+}
+.card-connection {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--card-rule);
+}
+.card-connection path {
+  stroke: currentColor;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.card-connection circle {
+  fill: currentColor;
+}
+.career-player .fut-position strong {
+  font: 700 44px/0.9 var(--display);
+  letter-spacing: -0.5px;
+}
+.career-player .kit-art {
+  width: 145px;
+  height: 162px;
+  filter: none;
+  transform: rotate(-9deg);
+  right: -5px;
+  transition: transform 0.4s var(--ease-move);
+}
+.career-player .kit-art > span {
+  font: 700 38px/1 var(--display);
+  letter-spacing: -0.5px;
+  color: #eff5e9;
+  top: 67px;
+}
+.career-player .kit-art > img {
+  top: 38px;
+  right: 39px;
+  width: 14px;
+}
+.career-player .fut-name {
+  border-color: var(--card-rule);
+}
+.career-player .fut-name > strong {
+  font: 700 40px/0.95 var(--display);
+  letter-spacing: -0.5px;
+  color: var(--card-ink);
+}
+.career-player .fut-name > p,
+.career-player .fut-stats dt,
+.career-player .fut-data-note {
+  color: var(--card-detail);
+}
+.career-player .fut-stats dd {
+  font: 600 30px/1 var(--display);
+}
+.career-player .fut-card-bottom {
+  color: var(--card-ink);
+  font: 700 8px var(--font);
+  letter-spacing: 0.5px;
+}
+.career-player .skin-choice {
+  border-radius: 999px;
+}
+.career-player .card-view-tabs {
+  border: 0;
+  gap: 2px;
+  margin-bottom: 18px;
+}
+.career-player .card-view-tabs button {
+  border: 0;
+  border-radius: 999px;
+  padding-inline: 12px;
+}
+.career-player .card-view-tabs button[aria-pressed="true"] {
+  background: #2a3028;
+  color: #f1f2ec;
+}
+.career-player .player-pitch {
+  background: var(--card-paper);
+}
+.career-player .pitch-boundary,
+.career-player .pitch-boundary:before,
+.career-player .pitch-boundary:after,
+.career-player .pitch-boundary > i,
+.career-player .pitch-boundary > b {
+  border-color: var(--card-rule);
+  background: none;
+}
+.career-player .pitch-marker {
+  border-color: var(--card-paper);
+  box-shadow: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .career-player .fut-card:hover .kit-art {
+    transform: rotate(-3deg) translateY(-3px);
+  }
+  .hero .button > svg,
+  .card-cta > svg {
+    transition: transform 0.3s var(--ease-move);
+  }
+  .hero .button:hover > svg,
+  .card-cta:hover > svg {
+    transform: translate(2px, -2px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nm-dashboard .hero-content,
+  .nm-dashboard .dashboard-aside > .career-player,
+  .nm-dashboard .mobile-career-card {
+    animation: move-in 0.65s var(--ease-move) both;
+  }
+  .nm-dashboard .trajectory-line {
+    stroke-dasharray: 1;
+    animation: connect 1.1s 0.25s var(--ease-move) both;
+  }
+  @keyframes move-in {
+    from {
+      transform: translateY(6px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  @keyframes connect {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .career-shortcuts > button > svg:last-child,
+  .career-player .kit-art {
+    transition: none;
+  }
+  .career-shortcuts > button:hover > svg:last-child {
+    transform: none;
+  }
+}
+@media (min-width: 1051px) and (max-width: 1250px) {
+  .nm-dashboard .hero h2 {
+    font-size: 77px;
+  }
+  .nm-dashboard .hero-content {
+    padding: 28px 20px;
+  }
+  .career-shortcuts {
+    gap: 18px;
+  }
+  .career-shortcuts > button > .shortcut-index {
+    display: none;
+  }
+  .career-player .fut-name > strong {
+    font-size: 36px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1050px) {
+  .nm-dashboard .hero h2 {
+    font-size: 100px;
+  }
+  .nm-dashboard .hero-content {
+    padding: 28px;
+  }
+}
+@media (max-width: 760px) {
+  .nm-dashboard .page-heading {
+    margin: 3px 0 27px;
+  }
+  .nm-dashboard h1 {
+    font-size: 32px;
+    letter-spacing: -1.4px;
+  }
+  .nm-dashboard .page-heading > .button {
+    padding: 8px 12px;
+    min-height: 38px;
+    border: 1px solid #454545;
+  }
+  .nm-dashboard .mobile-career-card {
+    max-width: 330px;
+    margin-bottom: 30px;
+  }
+  .nm-dashboard .mobile-career-card .fut-art {
+    height: 152px;
+  }
+  .nm-dashboard .mobile-career-card .kit-art {
+    height: 162px;
+    width: 145px;
+    right: 12px;
+  }
+  .nm-dashboard .mobile-career-card .kit-art > span {
+    font-size: 38px;
+    top: 67px;
+  }
+  .nm-dashboard .mobile-career-card .kit-art > img {
+    top: 38px;
+    right: 39px;
+    width: 14px;
+  }
+  .career-shortcuts {
+    gap: 18px;
+    margin-bottom: 4px;
+  }
+  .career-shortcuts > button {
+    padding: 0 0 16px;
+    gap: 12px 8px;
+  }
+  .career-shortcuts > button > .shortcut-index {
+    display: block;
+    order: 0;
+    font-size: 25px;
+  }
+  .career-shortcuts > button > span:not(.shortcut-index) {
+    flex-basis: 100%;
+  }
+  .career-shortcuts > button > svg:last-child {
+    width: 30px;
+    height: 30px;
+    padding: 7px;
+  }
+  .career-shortcuts strong {
+    font-size: 12px;
+  }
+  .nm-dashboard .stat-strip {
+    padding-block: 24px;
+  }
+  .nm-dashboard .stat-strip strong {
+    font-size: 34px;
+  }
+  .nm-dashboard .career-header {
+    gap: 15px;
+  }
+  .nm-dashboard .career-header h2,
+  .nm-dashboard .section-heading h2 {
+    font-size: 30px;
+  }
+  .nm-dashboard .career-header .chapter-count {
+    font-size: 36px;
+  }
+  .nm-dashboard .career-level {
+    padding: 18px 15px;
+  }
+  .nm-dashboard .dashboard-opportunities {
+    gap: 28px;
+  }
+  .nm-dashboard .opportunity-body h3 {
+    min-height: 0;
+    font-size: 30px;
+  }
+  .nm-dashboard .opportunity-card-top {
+    padding-block: 10px;
+  }
+  .nm-dashboard .bottom-discovery h3 {
+    font-size: 28px;
+  }
+}
