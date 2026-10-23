@@ -88,4 +88,6 @@ Les objectifs de préparation se déplient à la demande pour alléger l’accue
 
 Le logo original conserve ses proportions : les éléments du menu latéral ne peuvent plus être comprimés verticalement par Flexbox. Sur un écran peu haut, le menu défile au lieu d’écraser le logo.
 
+Ajustement de la page Carrière : les deux raccourcis partagent désormais la largeur du bloc « Ta saison commence ici », ce qui remonte la colonne du profil à leur hauteur. Sur téléphone, la carte précède les raccourcis. Les barres natives du menu latéral sont masquées, le débordement horizontal est bloqué et le défilement vertical reste disponible à la molette, au pavé tactile et par navigation au clavier.
+
 Validation du 23 octobre 2026 : compilation et TypeScript réussis, 20 tests navigateur réussis. Les nouveaux contrôles couvrent le logo à 600, 768 et 900 pixels de hauteur, les cinq destinations de la barre mobile et l’accès au profil et aux favoris. Les contrôles existants de parcours, de débordement horizontal et d’accessibilité automatisée passent également. Vérification visuelle de l’accueil ordinateur/mobile, du Réseau ordinateur et des Opportunités mobile. Les essais sur appareils réels restent à réaliser.

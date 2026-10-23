@@ -48,13 +48,13 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  margin: -3px 0 28px;
+  margin: 0 0 20px;
 }
 .career-shortcuts > button {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 20px;
+  gap: 10px;
+  padding: 16px;
   text-align: left;
   border: 1px solid #3a3a3a;
   border-radius: 4px;
@@ -64,6 +64,9 @@
 .career-shortcuts > button:hover {
   background: #222;
   border-color: #666;
+}
+.career-shortcuts > button > svg {
+  flex-shrink: 0;
 }
 .career-shortcuts > button > svg:first-child {
   color: var(--green);
@@ -201,7 +204,7 @@
 .career-header > .chapter-count {
   font-size: 24px;
 }
-.career-shortcuts + .dashboard-grid .section-heading h2 {
+.dashboard-grid .section-heading h2 {
   font-size: 25px;
 }
 @media (max-width: 1050px) and (min-width: 761px) {
@@ -314,7 +317,7 @@
     gap: 0;
     padding-inline: 6px;
   }
-  .career-shortcuts + .dashboard-grid .section-heading h2 {
+  .dashboard-grid .section-heading h2 {
     font-size: 23px;
   }
   .section-heading .text-button {
@@ -357,7 +360,7 @@
     gap: 8px;
     padding-inline: 16px;
   }
-  .career-shortcuts + .dashboard-grid .section-heading h2 {
+  .dashboard-grid .section-heading h2 {
     font-size: 21px;
   }
 }

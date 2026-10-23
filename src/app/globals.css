@@ -135,7 +135,13 @@ select {
   display: flex;
   flex-direction: column;
   z-index: 30;
+  overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: none;
+  overscroll-behavior-y: contain;
+}
+.sidebar::-webkit-scrollbar {
+  display: none;
 }
 .sidebar > * {
   flex-shrink: 0;

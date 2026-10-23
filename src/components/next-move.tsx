@@ -474,29 +474,6 @@ export default function NextMove() {
                   {state.onboarded ? "Modifier mon profil" : "Créer mon profil"}
                 </button>
               </div>
-              <div
-                className="career-shortcuts"
-                aria-label="Accès aux opportunités et aux contacts"
-              >
-                <button onClick={() => go("opportunities")}>
-                  <Target size={21} />
-                  <span>
-                    <strong>Répondre à une opportunité</strong>
-                    <small>
-                      Un essai, un stage ou un besoin de recrutement.
-                    </small>
-                  </span>
-                  <ArrowUpRight size={19} />
-                </button>
-                <button onClick={() => go("network")}>
-                  <UsersRound size={21} />
-                  <span>
-                    <strong>Contacter un club</strong>
-                    <small>Des coordonnées pour démarcher toi-même.</small>
-                  </span>
-                  <ArrowUpRight size={19} />
-                </button>
-              </div>
               <div className="dashboard-grid">
                 <div className="dashboard-main">
                   <div className="mobile-career-card">
@@ -509,6 +486,29 @@ export default function NextMove() {
                         dispatch({ type: "card-style", style })
                       }
                     />
+                  </div>
+                  <div
+                    className="career-shortcuts"
+                    aria-label="Accès aux opportunités et aux contacts"
+                  >
+                    <button onClick={() => go("opportunities")}>
+                      <Target size={21} />
+                      <span>
+                        <strong>Répondre à une opportunité</strong>
+                        <small>
+                          Un essai, un stage ou un besoin de recrutement.
+                        </small>
+                      </span>
+                      <ArrowUpRight size={19} />
+                    </button>
+                    <button onClick={() => go("network")}>
+                      <UsersRound size={21} />
+                      <span>
+                        <strong>Contacter un club</strong>
+                        <small>Des coordonnées pour démarcher toi-même.</small>
+                      </span>
+                      <ArrowUpRight size={19} />
+                    </button>
                   </div>
                   <section className="hero" aria-label="Make your move">
                     <div className="hero-content">
