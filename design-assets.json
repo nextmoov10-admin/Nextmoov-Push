@@ -99,6 +99,14 @@
       "Direction & agents"
     ],
     "presentation": "Illustrated fictional professions with three access tiers. Dark surfaces, muted tier accents, explicit purchase criteria. No random paid draw.",
-    "motion": "A short reveal animation after confirmed acquisition; disabled for reduced motion."
+    "motion": "A short reveal animation after confirmed acquisition; disabled for reduced motion.",
+    "status": "Superseded by network_v9; human portrait delivery files removed."
+  },
+  "network_v9": {
+    "manifest": "network-art-direction.json",
+    "assets": "public/images/network-mascots/*.svg",
+    "source": "src/components/next-move-mascot.tsx",
+    "method": "Original code-native vector mascot based on the NEXT MOVE N. No newly generated raster imagery.",
+    "identity": "One non-human character in five role variants; editable shared silhouette and short accessible animations."
   }
 }

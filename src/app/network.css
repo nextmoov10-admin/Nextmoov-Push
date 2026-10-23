@@ -104,7 +104,7 @@
   overflow: hidden;
   border-radius: 5px 25px 5px 5px;
 }
-.cast-card > img {
+.cast-card > .nm-mascot {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -418,7 +418,7 @@
   background: #111511;
   overflow: hidden;
 }
-.connection-art > img {
+.connection-art > .nm-mascot {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -649,7 +649,7 @@
   overflow: hidden;
   border-radius: 4px 18px 4px 4px;
 }
-.contact-detail-portrait > img {
+.contact-detail-portrait > .nm-mascot {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -828,10 +828,10 @@
   margin-top: 16px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .connection-art > img {
+  .connection-art > .nm-mascot {
     transition: transform 0.4s var(--ease-move);
   }
-  .connection-card:hover .connection-art > img {
+  .connection-card:hover .connection-art > .nm-mascot {
     transform: scale(1.035);
   }
   .contact-unlocked.is-new .contact-reveal {

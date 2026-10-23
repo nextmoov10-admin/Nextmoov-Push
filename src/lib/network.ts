@@ -35,8 +35,6 @@ export const networkCharacters = [
 ] as const;
 export const contactTier = (tier: ContactTier) =>
   contactTiers.find((t) => t.id === tier)!;
-export const characterImage = (c: Contact) =>
-  `/images/network/${c.character}.webp`;
 export const contactChannel = (c: Contact) =>
   c.channel === "phone" ? "Téléphone" : "E-mail";
 export type NetworkFilters = {

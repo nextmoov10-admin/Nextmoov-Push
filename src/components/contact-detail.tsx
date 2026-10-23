@@ -10,8 +10,9 @@ import {
   Phone,
 } from "lucide-react";
 import type { Contact } from "@/lib/catalogue";
-import { characterImage, contactChannel, contactTier } from "@/lib/network";
+import { contactChannel, contactTier } from "@/lib/network";
 import { Credit } from "./ui";
+import { NextMoveMascot } from "./next-move-mascot";
 
 export function ContactDetail({
   contact: c,
@@ -35,7 +36,7 @@ export function ContactDetail({
     <div className={`contact-detail tier-${c.tier}`}>
       <div className="contact-detail-top">
         <div className="contact-detail-portrait">
-          <img src={characterImage(c)} alt="Personnage illustré NEXT MOVE" />
+          <NextMoveMascot role={c.character} />
           <span aria-hidden="true">NM / CONNECTIONS</span>
         </div>
         <div>
@@ -115,8 +116,8 @@ export function ContactDetail({
             </div>
             <p className="contact-detail-disclaimer">
               Ce contact peut être accessible à d’autres joueurs. Il ne garantit
-              pas un recrutement en cours ou une réponse. Le personnage est une
-              illustration du métier.
+              pas un recrutement en cours ou une réponse. La mascotte représente
+              le rôle de ton interlocuteur.
             </p>
             <div className="modal-actions">
               <div>

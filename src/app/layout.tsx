@@ -5,6 +5,7 @@ import "./clarity.css";
 import "./identity.css";
 import "./engagement.css";
 import "./network.css";
+import "./mascot.css";
 
 export const metadata: Metadata = {
   title: "NEXT MOVE — Ton prochain chapitre commence ici",

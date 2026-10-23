@@ -19,7 +19,6 @@ import { contacts, type ContactTier } from "@/lib/catalogue";
 import { regions } from "@/lib/demo";
 import {
   availableContacts,
-  characterImage,
   contactChannel,
   contactTier,
   contactTiers,
@@ -28,6 +27,8 @@ import {
   type NetworkFilters,
 } from "@/lib/network";
 import { Credit } from "./ui";
+import { NextMoveMascot } from "./next-move-mascot";
+import type { ContactCharacter } from "@/lib/catalogue";
 
 export function Network({
   acquired,
@@ -123,11 +124,7 @@ export function Network({
             ["scout", "RECRUTEMENT"],
           ].map(([id, label], i) => (
             <div className={`cast-card cast-${i}`} key={id}>
-              <img
-                src={`/images/network/${id}.webp`}
-                alt=""
-                fetchPriority={i === 1 ? "high" : "auto"}
-              />
+              <NextMoveMascot role={id as ContactCharacter} />
               <span className="cast-nm">
                 NM<span>CONNECTIONS</span>
               </span>
@@ -279,8 +276,7 @@ export function Network({
           ))}
         </div>
         <p className="network-illustration-note">
-          Personnages illustrés NEXT MOVE · ils représentent des métiers, pas
-          les personnes contactées.
+          Une mascotte NEXT MOVE, cinq rôles pour t’ouvrir les bonnes portes.
         </p>
         {visible.length ? (
           <div className="network-contact-grid">
@@ -290,7 +286,7 @@ export function Network({
                 key={c.id}
               >
                 <div className="connection-art">
-                  <img src={characterImage(c)} alt="" loading="lazy" />
+                  <NextMoveMascot role={c.character} />
                   <div className="connection-art-top">
                     <span className="connection-access">
                       {contactTier(c.tier).label}
