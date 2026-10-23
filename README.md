@@ -151,3 +151,13 @@ Chaque fiche réunit une petite mascotte N, la gamme, le canal, la région, les 
 La grille passe de trois à deux puis une colonne. Vérification visuelle de 320 à 1440 pixels, sans débordement horizontal ; le premier bouton de déblocage est visible dès l’arrivée à 320 et 390 pixels sur une hauteur de 844 pixels. Les essais sur appareils physiques restent à réaliser.
 
 Validation : compilation et TypeScript réussis, 14 tests métier et 32 scénarios navigateur réussis après adaptation des anciens sélecteurs de tests. Les contrôles couvrent la recherche, les filtres combinés et retirables, les résultats vides, l’annulation, le solde insuffisant, le Freemium à zéro Move, la persistance et l’absence de double débit. Les scans Axe passent sur les vues, les filtres ouverts et les fenêtres de déblocage. Vérification visuelle de la confirmation sur mobile et des animations désactivées en mode de réduction des mouvements.
+
+## Réseau : retour à une composition de marque — révision 11
+
+Le Réseau reprend les codes de Carrière : charbon, vert NEXT MOVE, titres affirmés et trajectoire montante du logo. L’entrée illustrée est réintroduite dans un format court, suivie directement de la recherche. Les mascottes sont beaucoup plus présentes ; les encadrements, séparateurs de fiches et couleurs de gamme kaki/bleu/or disparaissent.
+
+Les fiches utilisent cinq décors vectoriels originaux par métier : terrain tactique, repérage, préparation, progression et correspondance. La mascotte reste le personnage N existant, sans portraits humains ni nouvelles images générées. La gamme, le canal, les critères et le tarif restent lisibles avant déblocage. Le parcours de recherche et les règles d’achat de la révision 10 sont conservés.
+
+Sur téléphone, l’illustration d’entrée se concentre sur un personnage et les fiches gardent un visuel généreux. Les filtres avancés sont sur une colonne pour éviter les libellés tronqués ; les contrôles gardent une marge de défilement devant la navigation fixe. Les animations sont courtes et respectent la réduction des mouvements.
+
+Validation : compilation et TypeScript réussis. Les 8 scénarios Réseau/accessibilité passent sur ordinateur et mobile après correction d’un débordement décoratif et de la marge de défilement. Après le dernier ajustement d’espacement du personnage mobile, les 4 contrôles de responsive et d’erreurs/ressources navigateur passent sur le build final. Vérification visuelle à 320, 390, 768, 1200 et 1440 pixels ; aucune largeur de page excessive. Réduction des mouvements contrôlée à 320 pixels. Tests sur appareils physiques non réalisés.

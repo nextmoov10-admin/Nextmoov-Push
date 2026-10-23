@@ -2,6 +2,7 @@
 import { useState } from "react";
 import {
   ArrowRight,
+  ArrowUpRight,
   ChevronDown,
   Mail,
   MapPin,
@@ -24,6 +25,7 @@ import {
 } from "@/lib/network";
 import { Credit } from "./ui";
 import { NextMoveMascot } from "./next-move-mascot";
+import { NetworkScene, networkRoleTitle } from "./network-scene";
 
 const advancedKeys = ["category", "level", "channel", "tier"] as const;
 export function Network({
@@ -83,16 +85,44 @@ export function Network({
   return (
     <div className="network-page">
       <header className="network-header">
-        <div>
+        <div className="network-header-copy">
+          <span className="network-eyebrow">
+            <i /> LE RÉSEAU / NEXT MOVE
+          </span>
           <h1>
-            Le réseau<span>.</span>
+            Le bon contact.
+            <br />
+            <span>Le prochain move.</span>
           </h1>
-          <p>Trouve ton interlocuteur. Débloque ses coordonnées.</p>
+          <p>Coachs, recruteurs, clubs. À toi de créer la rencontre.</p>
+          <button className="network-owned" onClick={onJourney}>
+            <UsersRound size={15} aria-hidden="true" />
+            Mes contacts <span>{acquired.length}</span>
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </button>
         </div>
-        <button className="network-owned" onClick={onJourney}>
-          <UsersRound size={16} aria-hidden="true" />
-          Mes contacts <span>{acquired.length}</span>
-        </button>
+        <div className="network-header-art" aria-hidden="true">
+          <svg className="network-trajectory" viewBox="0 0 600 280" fill="none">
+            <path
+              d="M-30 230h160q30 0 48-30L283 42q18-30 46-30h300"
+              stroke="currentColor"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+            <circle cx="130" cy="230" r="11" fill="currentColor" />
+            <circle cx="329" cy="12" r="11" fill="currentColor" />
+          </svg>
+          <span className="network-header-word">MOVE.</span>
+          <div className="network-hero-scout">
+            <NextMoveMascot role="scout" />
+          </div>
+          <div className="network-hero-coach">
+            <NextMoveMascot role="coach" />
+          </div>
+          <span className="network-art-signature">
+            UNE CONNEXION PEUT TOUT CHANGER. <ArrowUpRight size={13} />
+          </span>
+        </div>
       </header>
       <section className="network-search" aria-label="Rechercher un contact">
         <div className="network-toolbar">
@@ -178,59 +208,71 @@ export function Network({
         {visible.length > 0 ? (
           <div className="network-contact-grid">
             {visible.map((c) => (
-              <article className={`connection-card tier-${c.tier}`} key={c.id}>
-                <div className="connection-summary">
-                  <div className="connection-portrait">
-                    <NextMoveMascot role={c.character} />
-                    <span className="connection-rank" aria-hidden="true">
-                      {Array.from(
-                        { length: contactTier(c.tier).stars },
-                        (_, i) => (
-                          <Star key={i} size={9} fill="currentColor" />
-                        ),
-                      )}
-                    </span>
-                  </div>
-                  <div className="connection-identity">
+              <article
+                className={`connection-card tier-${c.tier} role-${c.character}`}
+                key={c.id}
+              >
+                <div className="connection-art">
+                  <div className="connection-art-labels">
                     <span className="connection-access">
+                      <span className="connection-stars" aria-hidden="true">
+                        {Array.from(
+                          { length: contactTier(c.tier).stars },
+                          (_, i) => (
+                            <Star key={i} size={9} fill="currentColor" />
+                          ),
+                        )}
+                      </span>
                       {contactTier(c.tier).label}
                     </span>
-                    <h3>{c.role}</h3>
                     <span className="connection-channel">
                       {c.channel === "phone" ? (
-                        <Phone size={13} aria-hidden="true" />
+                        <Phone size={12} aria-hidden="true" />
                       ) : (
-                        <Mail size={13} aria-hidden="true" />
+                        <Mail size={12} aria-hidden="true" />
                       )}
                       {contactChannel(c)}
                     </span>
                   </div>
+                  <span className="connection-role-word" aria-hidden="true">
+                    {networkRoleTitle(c.character)}
+                  </span>
+                  <NetworkScene role={c.character} />
+                  <div className="connection-character">
+                    <NextMoveMascot role={c.character} />
+                  </div>
+                  <span className="connection-edition" aria-hidden="true">
+                    NEXT MOVE <ArrowUpRight size={11} />
+                  </span>
                 </div>
-                <div className="connection-context">
-                  <p>
+                <div className="connection-info">
+                  <h3>{c.role}</h3>
+                  <p className="connection-region">
                     <MapPin size={13} aria-hidden="true" />
                     {c.region}
                   </p>
-                  <p>
+                  <p className="connection-level">
                     {c.category}
                     <span aria-hidden="true"> · </span>
                     {c.level}
                   </p>
+                  <footer>
+                    {c.cost === 0 ? (
+                      <strong className="connection-free">Gratuit</strong>
+                    ) : (
+                      <Credit amount={c.cost} />
+                    )}
+                    <button
+                      className="connection-open"
+                      onClick={() => onContact(c.id)}
+                    >
+                      Débloquer{" "}
+                      <span>
+                        <ArrowUpRight size={17} aria-hidden="true" />
+                      </span>
+                    </button>
+                  </footer>
                 </div>
-                <footer>
-                  {c.cost === 0 ? (
-                    <strong className="connection-free">Gratuit</strong>
-                  ) : (
-                    <Credit amount={c.cost} />
-                  )}
-                  <button
-                    className="connection-open"
-                    onClick={() => onContact(c.id)}
-                  >
-                    Débloquer
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </button>
-                </footer>
               </article>
             ))}
           </div>

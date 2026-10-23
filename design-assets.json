@@ -114,5 +114,12 @@
     "cards": "Compact role mascot, tier label and star frame, channel, region, sporting criteria, explicit price and unlock action. No hero collage or separate tier-selection panels.",
     "assets": "Reuses the original editable N mascot SVG; no new imagery.",
     "responsive": "Three columns on wide screens, two on tablets, one on phones. First unlock action visible at 320 and 390 pixels in an 844-pixel-high viewport."
+  },
+  "network_v11": {
+    "direction": "Return to the Career visual language: solid charcoal, electric brand green, assertive Manrope type, a rising connection stroke. No olive tier frames or blue/gold palette.",
+    "hero": "Compact editorial composition with visible original N mascots; one coach on phones, coach and scout on wider screens. Direct search follows without a staged tier selection.",
+    "cards": "Larger unframed character art, profession-specific vector scenery and typographic backgrounds. A football field for coaches, radar for recruitment, rhythm line for staff, ascending steps for direction and correspondence for club reception.",
+    "source": "src/components/network-scene.tsx with the unchanged shared next-move-mascot.tsx character. No generated raster imagery.",
+    "interaction": "Existing query, region and optional filters preserved. Explicit prices and unlock confirmation preserved. Finite hover/focus motion respects reduced motion."
   }
 }
