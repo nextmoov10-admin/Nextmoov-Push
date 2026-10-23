@@ -408,32 +408,6 @@ select {
   margin: auto;
   padding: 24px 40px 0;
 }
-.demo-notice {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: #a1a1a1;
-  font-size: 10px;
-  margin-bottom: 28px;
-  min-height: 24px;
-}
-.demo-notice > span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.demo-notice .status-dot {
-  background: #888;
-  width: 4px;
-  height: 4px;
-}
-.demo-notice button {
-  display: grid;
-  place-items: center;
-  min-width: 28px;
-  min-height: 28px;
-  color: #aaa;
-}
 .page-heading {
   display: flex;
   align-items: center;
@@ -2828,18 +2802,6 @@ h1 > span {
   }
   .main-content {
     padding: 18px 20px 85px;
-  }
-  .demo-notice {
-    font-size: 9px;
-    margin-bottom: 23px;
-  }
-  .notice-detail {
-    display: none;
-  }
-  .demo-notice > span:after {
-    content: "· données fictives";
-    font-size: 9px;
-    color: #aaa;
   }
   .page-heading {
     margin-bottom: 25px;

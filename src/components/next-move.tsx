@@ -142,7 +142,6 @@ export default function NextMove() {
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [profileTab, setProfileTab] = useState("Vue d’ensemble");
-  const [notice, setNotice] = useState(true);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [celebration, setCelebration] = useState("");
   useEffect(() => {
@@ -436,24 +435,6 @@ export default function NextMove() {
         </header>
 
         <main id="main-content" className="main-content">
-          {notice && (
-            <div className="demo-notice">
-              <span>
-                <span className="status-dot" />
-                Aperçu interactif{" "}
-                <span className="notice-detail">
-                  — profils, clubs et crédits fictifs
-                </span>
-              </span>
-              <button
-                aria-label="Masquer l’information de démonstration"
-                onClick={() => setNotice(false)}
-              >
-                <X size={14} />
-              </button>
-            </div>
-          )}
-
           {view === "dashboard" && (
             <>
               <div className="page-heading">
