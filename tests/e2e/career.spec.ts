@@ -4,6 +4,7 @@ test("Preparation missions unlock a card style once and survive reload without s
   page,
 }) => {
   await page.goto("/");
+  await page.locator(".mission-details summary").click();
   await expect(
     page.getByRole("button", { name: "Glace, déblocage à 200 XP" }),
   ).toBeDisabled();
@@ -38,6 +39,7 @@ test("Preparation missions unlock a card style once and survive reload without s
   await expect(page.getByTestId("career-xp")).toContainText("200");
   await page.getByRole("button", { name: "Style Glace", exact: true }).click();
   await page.reload();
+  await page.locator(".mission-details summary").click();
   await expect(
     page.getByRole("button", { name: "Style Glace", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");

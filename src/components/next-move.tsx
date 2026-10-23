@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { IconBadge, Credit, Badge, Modal, SectionHeading, Empty } from "./ui";
+import { ProcessSteps } from "./process-steps";
 import { CareerHub } from "./career-hub";
 import {
   careerXp,
@@ -88,11 +89,36 @@ type ModalState =
     }
   | null;
 const navItems = [
-  { id: "dashboard", label: "Ma carrière", icon: House },
-  { id: "opportunities", label: "Opportunités", icon: Target },
-  { id: "network", label: "Le réseau", icon: Globe2 },
-  { id: "journey", label: "Mes démarches", icon: Footprints },
-  { id: "guides", label: "Le vestiaire", icon: GraduationCap },
+  {
+    id: "dashboard",
+    label: "Carrière",
+    description: "Profil et progression",
+    icon: House,
+  },
+  {
+    id: "opportunities",
+    label: "Opportunités",
+    description: "Essais, stages et recrutement",
+    icon: Target,
+  },
+  {
+    id: "network",
+    label: "Réseau",
+    description: "Contacts de clubs",
+    icon: Globe2,
+  },
+  {
+    id: "journey",
+    label: "Démarches",
+    description: "Candidatures et contacts",
+    icon: Footprints,
+  },
+  {
+    id: "guides",
+    label: "Vestiaire",
+    description: "Conseils et préparation",
+    icon: GraduationCap,
+  },
 ] as const;
 const titles: Record<View, string> = {
   dashboard: "Ma carrière",
@@ -267,14 +293,19 @@ export default function NextMove() {
           onClick={() => go("dashboard")}
           aria-label="NEXT MOVE, accueil"
         >
-          <img src="/images/brand-wordmark.png" alt="" />
+          <img
+            src="/images/brand-wordmark.png"
+            alt=""
+            width={1774}
+            height={887}
+          />
         </button>
         <div className="sidebar-season">
           <span className="status-dot" /> SAISON 2026 — 2027
         </div>
         <span className="nav-label">EXPLORER</span>
         <nav aria-label="Navigation principale">
-          {navItems.map(({ id, label, icon: Icon }) => (
+          {navItems.map(({ id, label, description, icon: Icon }) => (
             <button
               key={id}
               className={`nav-item ${view === id ? "active" : ""}`}
@@ -284,7 +315,10 @@ export default function NextMove() {
               aria-current={view === id ? "page" : undefined}
             >
               <Icon size={19} />
-              <span>{label}</span>
+              <span className="nav-copy">
+                <strong>{label}</strong>
+                <small>{description}</small>
+              </span>
               {id === "opportunities" && (
                 <span className="nav-count">{opportunities.length}</span>
               )}
@@ -296,6 +330,7 @@ export default function NextMove() {
         <button
           aria-label="Mon profil joueur"
           title="Mon profil joueur"
+          aria-current={view === "profile" ? "page" : undefined}
           className={`nav-item ${view === "profile" ? "active" : ""}`}
           onClick={() => go("profile")}
         >
@@ -305,6 +340,7 @@ export default function NextMove() {
         <button
           aria-label="Mes favoris"
           title="Mes favoris"
+          aria-current={view === "favorites" ? "page" : undefined}
           className={`nav-item ${view === "favorites" ? "active" : ""}`}
           onClick={() => go("favorites")}
         >
@@ -353,7 +389,12 @@ export default function NextMove() {
             onClick={() => go("dashboard")}
             aria-label="NEXT MOVE, accueil"
           >
-            <img src="/images/brand-wordmark.png" alt="" />
+            <img
+              src="/images/brand-wordmark.png"
+              alt=""
+              width={1774}
+              height={887}
+            />
           </button>
           <div className="topbar-actions">
             <button
@@ -384,8 +425,9 @@ export default function NextMove() {
             </button>
             <button
               className="avatar-button"
-              aria-label="Mon profil joueur"
-              onClick={() => go("profile")}
+              aria-label="Ouvrir mon espace personnel"
+              aria-haspopup="dialog"
+              onClick={() => setModal({ type: "more" })}
             >
               {p.firstName[0]}
               {p.lastName[0]}
@@ -420,7 +462,9 @@ export default function NextMove() {
                   <h1>
                     Bonjour, <span>{p.firstName}.</span>
                   </h1>
-                  <p>Ton prochain club commence par un premier contact.</p>
+                  <p>
+                    Prépare ton profil, trouve un club et suis tes démarches.
+                  </p>
                 </div>
                 <button
                   className="button secondary compact"
@@ -428,6 +472,29 @@ export default function NextMove() {
                 >
                   <UserRound size={16} />
                   {state.onboarded ? "Modifier mon profil" : "Créer mon profil"}
+                </button>
+              </div>
+              <div
+                className="career-shortcuts"
+                aria-label="Accès aux opportunités et aux contacts"
+              >
+                <button onClick={() => go("opportunities")}>
+                  <Target size={21} />
+                  <span>
+                    <strong>Répondre à une opportunité</strong>
+                    <small>
+                      Un essai, un stage ou un besoin de recrutement.
+                    </small>
+                  </span>
+                  <ArrowUpRight size={19} />
+                </button>
+                <button onClick={() => go("network")}>
+                  <UsersRound size={21} />
+                  <span>
+                    <strong>Contacter un club</strong>
+                    <small>Des coordonnées pour démarcher toi-même.</small>
+                  </span>
+                  <ArrowUpRight size={19} />
                 </button>
               </div>
               <div className="dashboard-grid">
@@ -546,8 +613,8 @@ export default function NextMove() {
                     celebration={celebration}
                   />
                   <SectionHeading
-                    eyebrow="LE MARCHÉ / À TOI DE JOUER"
-                    title="Sur le terrain."
+                    eyebrow="OPPORTUNITÉS"
+                    title="Les opportunités du moment"
                     action="Tout voir"
                     onAction={() => go("opportunities")}
                   />
@@ -665,18 +732,42 @@ export default function NextMove() {
                   <p>
                     {view === "favorites"
                       ? "Les opportunités que tu veux garder à portée de main."
-                      : "Essais en club, stages et mises en relation. À toi de choisir."}
+                      : "Candidate à des essais, des stages et des besoins de recrutement avec ton profil joueur."}
                   </p>
                 </div>
-                <div className="heading-note">
-                  <ShieldCheck size={22} />
-                  <span>
-                    Chaque dossier
-                    <br />
-                    <strong>est examiné.</strong>
-                  </span>
-                </div>
+                <button
+                  className="button secondary"
+                  onClick={() =>
+                    go(view === "favorites" ? "opportunities" : "favorites")
+                  }
+                >
+                  <Bookmark size={17} />
+                  {view === "favorites"
+                    ? "Toutes les opportunités"
+                    : `Mes favoris (${state.favorites.length})`}
+                </button>
               </div>
+              {view === "opportunities" && (
+                <ProcessSteps
+                  label="Comment candidater"
+                  steps={[
+                    {
+                      title: "Choisis une opportunité",
+                      description:
+                        "Vérifie le poste, le niveau et les conditions.",
+                    },
+                    {
+                      title: "Candidate avec ton profil",
+                      description:
+                        "Le coût en crédits est indiqué avant confirmation.",
+                    },
+                    {
+                      title: "Retrouve ton dossier",
+                      description: "Suis ta candidature dans Démarches.",
+                    },
+                  ]}
+                />
+              )}
               <div className="filter-toolbar">
                 <div
                   className="filter-tabs"
@@ -730,7 +821,7 @@ export default function NextMove() {
                   icon={<Bookmark />}
                   title={
                     view === "favorites"
-                      ? "Tes prochaines envies se gardent ici."
+                      ? "Aucune opportunité enregistrée."
                       : "Aucune opportunité pour ces filtres."
                   }
                   text={
@@ -769,17 +860,32 @@ export default function NextMove() {
                   Mes contacts ({state.unlocked.length})
                 </button>
               </div>
-              <div className="network-banner">
-                <span className="network-index">A → B</span>
-                <div>
-                  <h2>De ton profil au bon contact.</h2>
-                  <p>
-                    Choisis un interlocuteur, débloque ses coordonnées, présente
-                    ton projet.
-                  </p>
-                </div>
-                <ArrowUpRight size={42} aria-hidden="true" />
-              </div>
+              <ProcessSteps
+                label="Comment utiliser le réseau"
+                steps={[
+                  {
+                    title: "Trouve un interlocuteur",
+                    description: "Filtre par région, catégorie ou fonction.",
+                  },
+                  {
+                    title: "Débloque ses coordonnées",
+                    description: "Un achat en crédits, un contact conservé.",
+                  },
+                  {
+                    title: "Présente ton projet",
+                    description: "Tu contactes toi-même la personne.",
+                  },
+                ]}
+              />
+              <p className="catalogue-note">
+                <CircleHelp size={15} />
+                Un contact du réseau n’a pas forcément de recrutement en cours.
+                Pour un besoin identifié, consulte les{" "}
+                <button onClick={() => go("opportunities")}>
+                  opportunités <ArrowUpRight size={13} />
+                </button>
+                .
+              </p>
               <div className="filter-toolbar">
                 <label className="search-field">
                   <Search size={17} />
@@ -1100,8 +1206,8 @@ export default function NextMove() {
                   <span className="eyebrow">MON ESPACE / SUIVI</span>
                   <h1>Mes démarches.</h1>
                   <p>
-                    Garde le fil de tes candidatures et de tes prises de
-                    contact.
+                    Retrouve tes candidatures et les coordonnées achetées. Note
+                    les personnes que tu as contactées.
                   </p>
                 </div>
                 <Badge color="mint">
@@ -1123,7 +1229,7 @@ export default function NextMove() {
                 <div>
                   <MessageCircle size={22} />
                   <strong>{state.contacted.length}</strong>
-                  <span>Prises de contact notées</span>
+                  <span>Personnes contactées</span>
                 </div>
               </div>
               <SectionHeading title="Mes candidatures" />
@@ -1157,7 +1263,7 @@ export default function NextMove() {
               ) : (
                 <Empty
                   icon={<Flag />}
-                  title="Ta prochaine étape t’attend."
+                  title="Aucune candidature pour le moment."
                   text="Tes candidatures apparaîtront ici pour que tu puisses suivre chaque démarche."
                   action="Découvrir les opportunités"
                   onAction={() => go("opportunities")}
@@ -1204,7 +1310,7 @@ export default function NextMove() {
               ) : (
                 <Empty
                   icon={<UsersRound />}
-                  title="Construis ton premier cercle."
+                  title="Aucun contact débloqué pour le moment."
                   text="Les contacts débloqués seront regroupés ici, avec le suivi de tes démarches."
                   action="Explorer le réseau"
                   onAction={() => go("network")}
@@ -1222,8 +1328,8 @@ export default function NextMove() {
                   </span>
                   <h1>Le vestiaire.</h1>
                   <p>
-                    Des conseils concrets pour te présenter, contacter et
-                    avancer.
+                    Les guides pour préparer ton CV, écrire à un coach et
+                    réussir ta préparation avant un essai.
                   </p>
                 </div>
               </div>
@@ -1241,6 +1347,12 @@ export default function NextMove() {
                     <span className="eyebrow">{g.tag}</span>
                     <h2>{g.title}</h2>
                     <p>{g.intro}</p>
+                    {state.career.guidesRead.includes(g.id) && (
+                      <span className="guide-read">
+                        <Check size={13} />
+                        Guide terminé
+                      </span>
+                    )}
                     <div>
                       <span>
                         <Clock3 size={13} />
@@ -1278,7 +1390,7 @@ export default function NextMove() {
         </main>
       </div>
       <nav className="mobile-nav" aria-label="Navigation mobile">
-        {navItems.slice(0, 4).map(({ id, label, icon: Icon }) => (
+        {navItems.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             className={view === id ? "active" : ""}
@@ -1286,26 +1398,9 @@ export default function NextMove() {
             aria-current={view === id ? "page" : undefined}
           >
             <Icon size={20} />
-            <span>
-              {id === "dashboard"
-                ? "Accueil"
-                : id === "opportunities"
-                  ? "Opportunités"
-                  : id === "network"
-                    ? "Réseau"
-                    : "Démarches"}
-            </span>
+            <span>{label}</span>
           </button>
         ))}
-        <button
-          onClick={() => setModal({ type: "more" })}
-          className={
-            ["guides", "profile", "favorites"].includes(view) ? "active" : ""
-          }
-        >
-          <Menu size={20} />
-          <span>Plus</span>
-        </button>
       </nav>
 
       {modal && (
@@ -1714,7 +1809,7 @@ export default function NextMove() {
           {modal.type === "more" && (
             <div className="modal-content">
               <span className="eyebrow">MON ESPACE NEXT MOVE</span>
-              <h2>À toi de choisir.</h2>
+              <h2>Mon espace personnel</h2>
               <div className="more-menu">
                 {[
                   {
@@ -1722,7 +1817,12 @@ export default function NextMove() {
                     label: "Mon profil joueur",
                     icon: UserRound,
                   },
-                  { id: "guides", label: "Le vestiaire", icon: GraduationCap },
+                  {
+                    id: "guides",
+                    label: "Vestiaire",
+                    description: "Conseils et préparation",
+                    icon: GraduationCap,
+                  },
                   { id: "favorites", label: "Mes favoris", icon: Bookmark },
                 ].map(({ id, label, icon: Icon }) => (
                   <button key={id} onClick={() => go(id as View)}>

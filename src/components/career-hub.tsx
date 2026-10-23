@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   Bookmark,
   Check,
+  ChevronDown,
   FileText,
   Flag,
   GraduationCap,
@@ -43,7 +44,10 @@ export function CareerHub({
       <div className="career-header">
         <div>
           <span className="eyebrow">MODE CARRIÈRE / CHAPITRE 01</span>
-          <h2 id="career-title">Le coup d’envoi.</h2>
+          <h2 id="career-title">Mes objectifs de préparation</h2>
+          <p className="career-intro">
+            Prépare tes démarches et gagne des XP pour personnaliser ta carte.
+          </p>
         </div>
         <span className="chapter-count">
           {state.career.claimed.length}
@@ -82,46 +86,54 @@ export function CareerHub({
           </p>
         </div>
       </div>
-      <div className="mission-list">
-        {missionDefinitions.map((m, i) => {
-          const claimed = state.career.claimed.includes(m.id);
-          const ready = missionReady(state, m.id);
-          const Icon = icons[m.icon];
-          return (
-            <div
-              className={`mission-row ${claimed ? "claimed" : ready ? "ready" : ""}`}
-              key={m.id}
-            >
-              <span className="mission-icon">
-                {claimed ? <Check size={18} /> : <Icon size={18} />}
-              </span>
-              <div className="mission-copy">
-                <span className="mission-number">OBJECTIF 0{i + 1}</span>
-                <h3>{m.title}</h3>
-                <p>{m.description}</p>
-              </div>
-              <span className="mission-xp">
-                <Zap size={12} />+{m.xp} XP
-              </span>
-              <button
-                className={`mission-action ${ready && !claimed ? "claim" : ""}`}
-                disabled={claimed}
-                onClick={() => (ready ? onClaim(m.id) : onMission(m.id))}
-                aria-label={
-                  claimed
-                    ? `${m.title} : XP récupérés`
-                    : ready
-                      ? `Récupérer ${m.xp} XP : ${m.title}`
-                      : `${m.action} : ${m.title}`
-                }
+      <details className="mission-details">
+        <summary>
+          <span>Les 4 objectifs</span>
+          <span>
+            {state.career.claimed.length} / 4 validés <ChevronDown size={16} />
+          </span>
+        </summary>
+        <div className="mission-list">
+          {missionDefinitions.map((m, i) => {
+            const claimed = state.career.claimed.includes(m.id);
+            const ready = missionReady(state, m.id);
+            const Icon = icons[m.icon];
+            return (
+              <div
+                className={`mission-row ${claimed ? "claimed" : ready ? "ready" : ""}`}
+                key={m.id}
               >
-                {claimed ? "Validé" : ready ? "Récupérer" : m.action}
-                {claimed ? <Check size={14} /> : <ArrowUpRight size={15} />}
-              </button>
-            </div>
-          );
-        })}
-      </div>
+                <span className="mission-icon">
+                  {claimed ? <Check size={18} /> : <Icon size={18} />}
+                </span>
+                <div className="mission-copy">
+                  <span className="mission-number">OBJECTIF 0{i + 1}</span>
+                  <h3>{m.title}</h3>
+                  <p>{m.description}</p>
+                </div>
+                <span className="mission-xp">
+                  <Zap size={12} />+{m.xp} XP
+                </span>
+                <button
+                  className={`mission-action ${ready && !claimed ? "claim" : ""}`}
+                  disabled={claimed}
+                  onClick={() => (ready ? onClaim(m.id) : onMission(m.id))}
+                  aria-label={
+                    claimed
+                      ? `${m.title} : XP récupérés`
+                      : ready
+                        ? `Récupérer ${m.xp} XP : ${m.title}`
+                        : `${m.action} : ${m.title}`
+                  }
+                >
+                  {claimed ? "Validé" : ready ? "Récupérer" : m.action}
+                  {claimed ? <Check size={14} /> : <ArrowUpRight size={15} />}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </details>
       <div className={`career-reward ${xp >= 200 ? "unlocked" : ""}`}>
         <span>
           {xp >= 200 ? <Shield size={22} /> : <LockKeyhole size={20} />}

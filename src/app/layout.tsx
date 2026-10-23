@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./career.css";
+import "./clarity.css";
 
 export const metadata: Metadata = {
   title: "NEXT MOVE — Ton prochain chapitre commence ici",

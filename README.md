@@ -79,3 +79,13 @@ Le chapitre de préparation comprend quatre missions : présentation (100 XP), p
 Les sauvegardes des versions précédentes sont migrées sans perdre le profil ou les achats simulés. La réinitialisation efface aussi la progression. Les animations respectent la préférence de réduction des mouvements. `src/lib/career.ts`, `src/components/career-hub.tsx` et `src/app/career.css` regroupent cette expérience.
 
 Validation de cette révision : compilation réussie, 9 tests unitaires et 16 tests navigateur, dont le parcours complet de déblocage du style Glace sans dépense de crédits. La carte apparaît en tête de l’accueil sur téléphone.
+
+## Lisibilité des parcours — révision 4
+
+Les cinq rubriques principales ont un descriptif dans le menu ordinateur et sont toutes accessibles directement dans la barre mobile. L’avatar ouvre l’espace personnel. L’accueil distingue les deux actions principales : répondre à une opportunité et contacter un club. Chaque parcours présente trois étapes ; le Réseau rappelle qu’un contact ne correspond pas nécessairement à un recrutement en cours.
+
+Les objectifs de préparation se déplient à la demande pour alléger l’accueil, tout en conservant la carte joueur et la progression XP. Les favoris sont accessibles depuis les opportunités et les guides terminés sont identifiés.
+
+Le logo original conserve ses proportions : les éléments du menu latéral ne peuvent plus être comprimés verticalement par Flexbox. Sur un écran peu haut, le menu défile au lieu d’écraser le logo.
+
+Validation du 23 octobre 2026 : compilation et TypeScript réussis, 20 tests navigateur réussis. Les nouveaux contrôles couvrent le logo à 600, 768 et 900 pixels de hauteur, les cinq destinations de la barre mobile et l’accès au profil et aux favoris. Les contrôles existants de parcours, de débordement horizontal et d’accessibilité automatisée passent également. Vérification visuelle de l’accueil ordinateur/mobile, du Réseau ordinateur et des Opportunités mobile. Les essais sur appareils réels restent à réaliser.
