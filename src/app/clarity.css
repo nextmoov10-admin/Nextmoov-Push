@@ -1,3 +1,5 @@
+/* Compatibility layer. The active visual system is foundation.css. */
+@layer legacy {
 /* Navigation and task explanations, shared across the five main sections. */
 .nav-copy {
   display: flex;
@@ -363,4 +365,5 @@
   .dashboard-grid .section-heading h2 {
     font-size: 21px;
   }
+}
 }

@@ -121,5 +121,33 @@
     "cards": "Larger unframed character art, profession-specific vector scenery and typographic backgrounds. A football field for coaches, radar for recruitment, rhythm line for staff, ascending steps for direction and correspondence for club reception.",
     "source": "src/components/network-scene.tsx with the unchanged shared next-move-mascot.tsx character. No generated raster imagery.",
     "interaction": "Existing query, region and optional filters preserved. Explicit prices and unlock confirmation preserved. Finite hover/focus motion respects reduced motion."
+  },
+  "clubhouse_v12": {
+    "date": "2026-10-28",
+    "direction": "Football clubhouse: strong condensed display, quiet charcoal surfaces, original electric-green connection motif.",
+    "references": [
+      "https://playgoals.com/en",
+      "https://nofootballcolors.com",
+      "https://www.toulousefc.com",
+      "https://veneziafc.it",
+      "https://goalcard.me"
+    ],
+    "interpretation": "Editorial hierarchy, football typography, collectible cards and simple discovery. No reference logos, artwork or code copied.",
+    "palette": {
+      "canvas": "#101112",
+      "surface": "#191a1c",
+      "secondary": "#222426",
+      "text": "#F6F6F3",
+      "accent": "#28F041"
+    },
+    "fonts": {
+      "display": "Barlow Condensed 600/700/800",
+      "body": "Manrope 400/500/600/700",
+      "delivery": "Self-hosted Fontsource; existing OFL licenses."
+    },
+    "assets": "Original client logo and existing illustrative photos reused. Original code-native N mascots retained. No new generated images.",
+    "source": "src/app/foundation.css owns the visual system. Previous CSS is explicitly isolated in @layer legacy for feature compatibility.",
+    "layout": "One player card shared across breakpoints; wide opportunity section; grouped preparation/actions; role-led contact cards become compact horizontal cards on phone.",
+    "motion": "Brief, optional trajectory entrance, mascot gesture and hover feedback. All motion disabled by prefers-reduced-motion."
   }
 }

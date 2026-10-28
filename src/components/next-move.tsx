@@ -476,7 +476,7 @@ export default function NextMove() {
 
         <main
           id="main-content"
-          className={`main-content ${view === "dashboard" ? "nm-dashboard" : ""}`}
+          className={`main-content view-${view} ${view === "dashboard" ? "nm-dashboard" : ""}`}
         >
           {view === "dashboard" && (
             <>
@@ -500,60 +500,21 @@ export default function NextMove() {
               </div>
               <div className="dashboard-grid">
                 <div className="dashboard-main">
-                  <div className="mobile-career-card">
-                    <ProfileCard
-                      onPhoto={() => setModal({ type: "onboarding" })}
-                      profile={p}
-                      onEdit={() => go("profile")}
-                      style={state.career.cardStyle}
-                      xp={xp}
-                      onStyle={(style) =>
-                        dispatch({ type: "card-style", style })
-                      }
-                    />
-                  </div>
-                  <div
-                    className="career-shortcuts"
-                    aria-label="Accès aux opportunités et aux contacts"
-                  >
-                    <button onClick={() => go("opportunities")}>
-                      <span className="shortcut-index" aria-hidden="true">
-                        01
-                      </span>
-                      <span>
-                        <strong>Répondre à une opportunité</strong>
-                        <small>
-                          Un essai, un stage ou un besoin de recrutement.
-                        </small>
-                      </span>
-                      <ArrowUpRight size={19} />
-                    </button>
-                    <button onClick={() => go("network")}>
-                      <span className="shortcut-index" aria-hidden="true">
-                        02
-                      </span>
-                      <span>
-                        <strong>Contacter un club</strong>
-                        <small>Des coordonnées pour démarcher toi-même.</small>
-                      </span>
-                      <ArrowUpRight size={19} />
-                    </button>
-                  </div>
                   <section className="hero" aria-label="Make your move">
                     <div className="hero-content">
                       <span className="hero-eyebrow">
                         TA SAISON COMMENCE ICI.
                       </span>
                       <h2 aria-label="Make your move.">
-                        <span>MAKE</span>
-                        <span>YOUR</span>
+                        <span>MAKE YOUR</span>
                         <span className="hero-move">
                           MOVE<span className="hero-stop">.</span>
                         </span>
                       </h2>
                       <p>
-                        Le terrain t’attend.
-                        <br />À toi de provoquer la rencontre.
+                        Ton talent mérite une rencontre.
+                        <br />
+                        Provoque la prochaine.
                       </p>
                       <button
                         className="button primary"
@@ -597,6 +558,33 @@ export default function NextMove() {
                       </span>
                     </div>
                   </section>
+                  <div
+                    className="career-shortcuts"
+                    aria-label="Accès aux opportunités et aux contacts"
+                  >
+                    <button onClick={() => go("opportunities")}>
+                      <span className="shortcut-index" aria-hidden="true">
+                        01
+                      </span>
+                      <span>
+                        <strong>Répondre à une opportunité</strong>
+                        <small>
+                          Un essai, un stage ou un besoin de recrutement.
+                        </small>
+                      </span>
+                      <ArrowUpRight size={19} />
+                    </button>
+                    <button onClick={() => go("network")}>
+                      <span className="shortcut-index" aria-hidden="true">
+                        02
+                      </span>
+                      <span>
+                        <strong>Contacter un club</strong>
+                        <small>Des coordonnées pour démarcher toi-même.</small>
+                      </span>
+                      <ArrowUpRight size={19} />
+                    </button>
+                  </div>
                   <div className="stat-strip">
                     <button onClick={() => go("profile")}>
                       <span className="stat-icon">
@@ -638,48 +626,6 @@ export default function NextMove() {
                       <ArrowUpRight size={16} />
                     </button>
                   </div>
-                  <CareerHub
-                    state={state}
-                    onMission={startMission}
-                    onClaim={claimMission}
-                    celebration={celebration}
-                  />
-                  <SectionHeading
-                    eyebrow="OPPORTUNITÉS"
-                    title="Les opportunités du moment"
-                    action="Tout voir"
-                    onAction={() => go("opportunities")}
-                  />
-                  <div className="opportunity-grid dashboard-opportunities">
-                    {opportunities.slice(0, 3).map(renderOpp)}
-                  </div>
-                  <ActionMissions
-                    state={state}
-                    onMission={startMission}
-                    onClaim={claimMission}
-                  />
-                  <div className="bottom-discovery">
-                    <div className="connection-mark" aria-hidden="true">
-                      <span />
-                      <i />
-                      <span />
-                    </div>
-                    <div>
-                      <span className="eyebrow">02 / CRÉER LE CONTACT</span>
-                      <h3>Le bon interlocuteur.</h3>
-                      <p>
-                        Coachs, recruteurs, responsables sportifs. Explore le
-                        réseau.
-                      </p>
-                    </div>
-                    <button
-                      className="round-arrow"
-                      onClick={() => go("network")}
-                      aria-label="Explorer le réseau"
-                    >
-                      <ArrowUpRight size={23} />
-                    </button>
-                  </div>
                 </div>
                 <aside className="dashboard-aside">
                   <div className="aside-heading">
@@ -699,60 +645,56 @@ export default function NextMove() {
                     xp={xp}
                     onStyle={(style) => dispatch({ type: "card-style", style })}
                   />
-                  <section className="next-step panel">
-                    <div className="panel-kicker">
-                      <span className="tiny-icon">
-                        <Footprints size={15} />
-                      </span>
-                      TON DOSSIER
-                    </div>
-                    <h3>
-                      {progress === 100
-                        ? "Ton dossier est prêt."
-                        : "Prêt à candidater ?"}
-                    </h3>
-                    <p>
-                      {progress === 100
-                        ? "Garde ton parcours et tes statistiques à jour avant ta prochaine candidature."
-                        : !p.bio && !p.video
-                          ? "Ajoute ta présentation et une vidéo pour compléter ton dossier."
-                          : !p.bio
-                            ? "Présente ton parcours et tes qualités en quelques mots."
-                            : !p.video
-                              ? "Ajoute une vidéo pour montrer tes qualités sur le terrain."
-                              : "Complète les informations manquantes dans ton profil."}
-                    </p>
-                    <div className="progress-label">
-                      <span>Profil complété</span>
-                      <strong>{progress}%</strong>
-                    </div>
-                    <div className="progress-bar">
-                      <span style={{ width: `${progress}%` }} />
-                    </div>
-                    <button
-                      className="text-button"
-                      onClick={() => setModal({ type: "onboarding" })}
-                    >
-                      Compléter mon profil <ArrowRight size={15} />
-                    </button>
-                  </section>
-                  <button
-                    className="guide-teaser"
-                    onClick={() => setModal({ type: "guide", id: "message" })}
-                  >
-                    <span className="guide-teaser-top">
-                      <GraduationCap size={18} />
-                      <span>LE VESTIAIRE / GUIDE 01</span>
-                    </span>
-                    <h3>
-                      Comment écrire
-                      <br />à un coach ?
-                    </h3>
-                    <span className="guide-teaser-bottom">
-                      4 min de lecture <ArrowUpRight size={18} />
-                    </span>
-                  </button>
                 </aside>
+              </div>
+              <section
+                className="dashboard-discover"
+                aria-label="Opportunités du moment"
+              >
+                <SectionHeading
+                  eyebrow="OPPORTUNITÉS"
+                  title="Les opportunités du moment"
+                  action="Tout voir"
+                  onAction={() => go("opportunities")}
+                />
+                <div className="opportunity-grid dashboard-opportunities">
+                  {opportunities.slice(0, 3).map(renderOpp)}
+                </div>
+              </section>
+              <div className="dashboard-development">
+                <CareerHub
+                  state={state}
+                  onMission={startMission}
+                  onClaim={claimMission}
+                  celebration={celebration}
+                />
+                <ActionMissions
+                  state={state}
+                  onMission={startMission}
+                  onClaim={claimMission}
+                />
+              </div>
+              <div className="bottom-discovery">
+                <div className="connection-mark" aria-hidden="true">
+                  <span />
+                  <i />
+                  <span />
+                </div>
+                <div>
+                  <span className="eyebrow">02 / CRÉER LE CONTACT</span>
+                  <h3>Le bon interlocuteur.</h3>
+                  <p>
+                    Coachs, recruteurs, responsables sportifs. Explore le
+                    réseau.
+                  </p>
+                </div>
+                <button
+                  className="round-arrow"
+                  onClick={() => go("network")}
+                  aria-label="Explorer le réseau"
+                >
+                  <ArrowUpRight size={23} />
+                </button>
               </div>
             </>
           )}

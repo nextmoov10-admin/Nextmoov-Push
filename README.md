@@ -161,3 +161,16 @@ Les fiches utilisent cinq décors vectoriels originaux par métier : terrain tac
 Sur téléphone, l’illustration d’entrée se concentre sur un personnage et les fiches gardent un visuel généreux. Les filtres avancés sont sur une colonne pour éviter les libellés tronqués ; les contrôles gardent une marge de défilement devant la navigation fixe. Les animations sont courtes et respectent la réduction des mouvements.
 
 Validation : compilation et TypeScript réussis. Les 8 scénarios Réseau/accessibilité passent sur ordinateur et mobile après correction d’un débordement décoratif et de la marge de défilement. Après le dernier ajustement d’espacement du personnage mobile, les 4 contrôles de responsive et d’erreurs/ressources navigateur passent sur le build final. Vérification visuelle à 320, 390, 768, 1200 et 1440 pixels ; aucune largeur de page excessive. Réduction des mouvements contrôlée à 320 pixels. Tests sur appareils physiques non réalisés.
+
+
+## Clubhouse — refonte UI/UX, révision 12
+
+La direction commune est désormais définie dans `src/app/foundation.css` : titres Barlow Condensed, texte Manrope, surfaces anthracite opaques et accents vert NEXT MOVE. Les fichiers typographiques restent hébergés localement. Les anciennes feuilles sont isolées dans `@layer legacy` pour conserver les détails fonctionnels des formulaires et modales. Les imports sont ordinaires ; les blocs `@layer` sont explicites pour fonctionner avec le compilateur de production Webpack comme avec Turbopack.
+
+La Carrière possède une seule carte joueur dans le DOM, utilisable sur ordinateur, tablette et téléphone. L’affiche et les deux accès principaux ouvrent la page ; les opportunités occupent toute la largeur disponible et les missions sont regroupées. La carte reprend le monogramme original, un contour découpé et les statistiques déclarées ; les styles et le portrait restent personnalisables.
+
+Le Réseau conserve une recherche immédiate, des critères combinables et un prix affiché avant confirmation. Les illustrations métiers sont plus présentes sur ordinateur ; sur téléphone, chaque contact devient une fiche horizontale compacte avec personnage, fonction, région, canal et tarif. Les gammes ne sont pas des tirages aléatoires. Les autres rubriques, les contrôles et les dialogues partagent la même typographie et les mêmes surfaces.
+
+Les inspirations, les couleurs et la provenance des éléments sont consignées dans `design-assets.json`, entrée `clubhouse_v12`. Aucun nouveau portrait généré ni actif de marque d’un autre site n’a été ajouté. Les mouvements restent brefs et désactivables par la préférence système de réduction des animations.
+
+Validation du 28 octobre 2026 : export de production et TypeScript réussis, 14 tests métier et 32 tests navigateur réussis. Après le dernier ajustement du menu, les 8 contrôles ciblés de navigation, d’accessibilité et de responsive sont passés (6 dans la première exécution, 2 après interruption du processus). Les sept vues sont contrôlées à 320, 390, 768, 1024 et 1440 pixels sans débordement horizontal. Captures inspectées sur ordinateur, tablette et téléphone ; préférence `prefers-reduced-motion` vérifiée. Les essais physiques sur iOS/Safari et Android restent à faire. Le prototype conserve ses données locales fictives et ne réalise aucun paiement réel.

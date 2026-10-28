@@ -1,3 +1,5 @@
+/* Compatibility layer. The active visual system is foundation.css. */
+@layer legacy {
 /* The next move: visible progress, actionable missions and dated opportunities. */
 .account-chip {
   display: flex;
@@ -477,4 +479,5 @@
   .action-missions-stamp {
     display: none;
   }
+}
 }

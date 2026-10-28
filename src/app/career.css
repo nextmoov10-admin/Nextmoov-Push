@@ -1,3 +1,5 @@
+/* Compatibility layer. The active visual system is foundation.css. */
+@layer legacy {
 /* Career experience: preparation XP and original NEXT MOVE player cards. */
 .career-hub {
   position: relative;
@@ -1039,4 +1041,5 @@
   .mobile-career-card .fut-art {
     height: 170px;
   }
+}
 }

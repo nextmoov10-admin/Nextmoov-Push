@@ -1,3 +1,5 @@
+/* Compatibility layer. The active visual system is foundation.css. */
+@layer legacy {
 /* NEXT MOVE / Connection.
    Solid ink, sports typography, round endpoints and a rising trajectory.
    The client logo is unchanged. Motion is finite and optional. */
@@ -779,4 +781,5 @@ h1 {
   .nm-dashboard .bottom-discovery h3 {
     font-size: 28px;
   }
+}
 }

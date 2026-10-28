@@ -1,11 +1,5 @@
 import type { Metadata } from "next";
-import "./globals.css";
-import "./career.css";
-import "./clarity.css";
-import "./identity.css";
-import "./engagement.css";
-import "./network.css";
-import "./mascot.css";
+import "./foundation.css";
 
 export const metadata: Metadata = {
   title: "NEXT MOVE — Ton prochain chapitre commence ici",
