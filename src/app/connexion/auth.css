@@ -79,7 +79,7 @@
   width: 310px;
   height: 280px;
   left: 50%;
-  transform: translateX(-50%) rotate(-6deg);
+  transform: translateX(-50%);
   top: 0;
 }
 .auth-illustration > span {

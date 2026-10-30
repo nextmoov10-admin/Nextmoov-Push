@@ -5,6 +5,7 @@ export const networkRoleTitle = (role: ContactCharacter) =>
     coach: "COACH",
     scout: "SCOUT",
     staff: "STAFF",
+    trainer: "PERFORMANCE",
     director: "DIRECTION",
     welcome: "CLUB",
   })[role];
@@ -42,7 +43,7 @@ export function NetworkScene({ role }: { role: ContactCharacter }) {
           <circle cx="354" cy="61" r="6" fill="currentColor" />
         </g>
       )}
-      {role === "staff" && (
+      {(role === "staff" || role === "trainer") && (
         <g stroke="currentColor" strokeWidth="3">
           <path d="M-10 167h53l27-42 31 66 40-92 30 68h35M310 167h100" />
           <path d="m303 201 25-25m10 25 25-25m10 25 25-25" strokeWidth="8" />

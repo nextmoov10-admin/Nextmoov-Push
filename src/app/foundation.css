@@ -2114,3 +2114,25 @@ button.auth-entry { background:none; border:0; padding:0; cursor:pointer; font-f
 .account-dropdown .account-signout { border-top:1px solid var(--line-soft); border-radius:0; color:var(--muted); }
 .account-dropdown-error { font-size:11px; line-height:1.6; color:#ffb5bc; padding:8px 10px; margin:0; }
 @media(max-width:650px) { .account-dropdown { position:fixed; top:70px; right:12px; width:min(320px, calc(100vw - 24px)); max-height:calc(100dvh - 90px); overflow-y:auto; } }
+
+/* Anonymous contact portraits: upright editorial busts, restrained movement. */
+.connection-card .connection-character { width:246px; height:222px; left:calc(50% - 123px); bottom:-10px; transform:none; }
+.connection-card:hover .connection-character { translate:0 0; }
+.connection-role-word { opacity:.55; }
+.connection-scene { opacity:.22; }
+.network-hero-coach { width:224px; height:202px; top:0; transform:none; }
+.network-hero-scout { width:180px; height:162px; bottom:-4px; transform:none; }
+.contact-detail-portrait > .nm-mascot { padding:0; }
+.role-trainer .connection-art { background:#26332c; }
+.role-trainer .connection-role-word { font-size:43px; color:#54705e; top:60px; }
+.role-trainer .connection-scene { color:#788f7e; }
+@media(prefers-reduced-motion:no-preference) {
+  .contact-portrait-question { transition:opacity .2s ease; opacity:.75; }
+  .connection-card:hover .contact-portrait-question { opacity:1; }
+}
+@media(prefers-reduced-motion:reduce) { .nm-contact-portrait * { animation:none!important; transition:none!important; } }
+
+@media(max-width:650px) {
+  .connection-card .connection-character { width:178px; height:160px; left:calc(50% - 89px); bottom:-4px; }
+  .role-trainer .connection-role-word { top:78px; font-size:23px; }
+}

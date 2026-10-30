@@ -122,7 +122,7 @@ export const opportunities: Opportunity[] = [
 ];
 export type ContactTier = "freemium" | "classic" | "premium";
 export type ContactCharacter =
-  "welcome" | "coach" | "staff" | "scout" | "director";
+  "welcome" | "coach" | "staff" | "trainer" | "scout" | "director";
 export type Contact = {
   tier: ContactTier;
   character: ContactCharacter;
@@ -231,7 +231,7 @@ export const contacts: Contact[] = [
   {
     id: "contact-8",
     tier: "classic",
-    character: "staff",
+    character: "trainer",
     channel: "email",
     role: "Préparateur physique",
     region: "Auvergne-Rhône-Alpes",

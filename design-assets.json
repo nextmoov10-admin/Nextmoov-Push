@@ -149,5 +149,21 @@
     "source": "src/app/foundation.css owns the visual system. Previous CSS is explicitly isolated in @layer legacy for feature compatibility.",
     "layout": "One player card shared across breakpoints; wide opportunity section; grouped preparation/actions; role-led contact cards become compact horizontal cards on phone.",
     "motion": "Brief, optional trajectory entrance, mascot gesture and hover feedback. All motion disabled by prefers-reduced-motion."
+  },
+  "anonymous_contacts_v16": {
+    "date": "2026-10-30",
+    "direction": "Anonymous adult-proportioned editorial busts, featureless dark heads, quiet question mark and role-specific clothing. Original N is a small garment signature.",
+    "source": "Original editable SVG in src/components/next-move-mascot.tsx; no photographic references, real identities or generated raster portraits.",
+    "variants": {
+      "coach": "Zipped training jacket, green piping and tactical board",
+      "staff": "Collared assistant coach polo",
+      "trainer": "Performance shirt, green shoulder panels and stopwatch",
+      "scout": "Field jacket with pockets and accreditation",
+      "director": "Blazer, shirt and tie",
+      "welcome": "Club secretary shirt and lanyard"
+    },
+    "integration": "Shared by contact catalogue, contact detail dialogs, network header and signup illustration.",
+    "motion": "Upright compositions; no waving, bouncing or character gestures. Only a subtle question-mark opacity change on hover, disabled with reduced motion.",
+    "implementation": "Per-instance SVG paint IDs prevent collisions across repeated cards and dialogs. The preparation role has its own catalogue character; contact IDs, pricing and transactions are unchanged."
   }
 }

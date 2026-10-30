@@ -35,7 +35,7 @@ export function ContactDetail({
     <div className={`contact-detail tier-${c.tier}`}>
       <div className="contact-detail-top">
         <div className="contact-detail-portrait">
-          <NextMoveMascot role={c.character} />
+          <NextMoveMascot role={c.character} closeUp />
           <span aria-hidden="true">NM / CONNECTIONS</span>
         </div>
         <div>

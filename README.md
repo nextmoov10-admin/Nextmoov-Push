@@ -218,3 +218,13 @@ Une fois connecté, « Mon compte » ouvre désormais un menu dans l’en-tête 
 La page intermédiaire « Bienvenue dans le club » est retirée : connexion, confirmation e-mail et visite de `/connexion/` avec une session active ramènent à l’accueil. Les liens de récupération restent sur le formulaire jusqu’à l’enregistrement du nouveau mot de passe, y compris après rechargement. Le menu rappelle que le profil et les Moves sont encore des données de démonstration ; cette modification ne crée ni solde réel ni droit Premium.
 
 Validation : compilation et typage réussis ; 14 tests navigateur Auth/navigation réussis sur ordinateur et mobile. Le menu connecté passe les contrôles Axe, sa géométrie est vérifiée à 320, 390, 768 et 1440 pixels, et les captures ordinateur/téléphone ont été inspectées. Les requêtes Auth de ces tests sont simulées : aucun e-mail ni compte de test réel n’a été créé.
+
+## Portraits anonymes du réseau — révision 16
+
+Le personnage en N est remplacé par des bustes adultes illustrés, avec une tête sombre sans traits et un point d’interrogation discret. Six tenues différencient coach, adjoint, préparateur physique, recruteur, direction et secrétariat. Le petit N reste une signature sur les vêtements. Les mêmes portraits sont utilisés dans les cartes, les détails, l’en-tête Réseau et l’inscription ; les petites vignettes ont un cadrage rapproché.
+
+Les illustrations restent des SVG originaux modifiables dans `src/components/next-move-mascot.tsx`. Aucun portrait photographique ou visage identifiable n’est utilisé. Les dégradés et masques ont des identifiants propres à chaque instance pour éviter les conflits entre cartes et fenêtre de détail. Les poses inclinées, saluts et rebonds de la mascotte précédente sont supprimés ; seule l’opacité du « ? » réagit légèrement au survol, avec respect du mouvement réduit.
+
+Le préparateur dispose de sa propre variante `trainer`, également prise en compte par la recherche. Les identifiants des contacts, tarifs, filtres et déblocages sont conservés. Provenance et variantes consignées dans `design-assets.json`.
+
+Validation : compilation et typage réussis, 14 tests métier et 6 tests navigateur du Réseau réussis. Les six tenues, le Réseau ordinateur/téléphone, l’inscription et le détail rapproché ont été inspectés visuellement. Aucun débordement à 320, 390, 768 ou 1440 pixels ; aucun identifiant SVG dupliqué dans le catalogue. Axe WCAG A/AA passe sur le détail final et l’inscription, et `prefers-reduced-motion` désactive bien la transition des portraits.

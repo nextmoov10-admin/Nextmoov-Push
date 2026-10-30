@@ -56,6 +56,7 @@ export function networkMatches(c: Contact, filters: NetworkFilters) {
     welcome: "accueil secretaire secretariat",
     coach: "coach entraineur",
     staff: "staff",
+    trainer: "staff preparateur preparation physique performance",
     scout: "recruteur recrutement scout",
     director: "direction",
   };

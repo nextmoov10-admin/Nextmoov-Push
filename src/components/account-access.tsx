@@ -188,7 +188,7 @@ export function AccountAccess() {
             <br />À toi de faire le prochain pas.
           </p>
           <div className="auth-illustration">
-            <NextMoveMascot role="welcome" />
+            <NextMoveMascot role="coach" />
             <span>NEXT MOVE / FOOTBALL CONNECTIONS</span>
           </div>
           <div className="auth-story-footer">
