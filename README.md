@@ -244,3 +244,9 @@ La silhouette anonyme possède désormais une tenue de joueur : maillot NEXT MOV
 Le bouton de recherche générale, sa fenêtre, son état et l’écouteur Ctrl/Commande K sont supprimés. La recherche et les filtres propres au Réseau sont conservés. Le logo original garde ses proportions et son fichier ; sa composition à l’écran élimine le rectangle noir sur les surfaces sombres, sans redessiner la marque.
 
 Validation : compilation et typage réussis, 8 tests navigateur réussis sur ordinateur et mobile. Ils couvrent ajout/rechargement/retrait de photo avec restauration du joueur par défaut, navigation, proportions du logo et accessibilité des sept vues et de l’éditeur. Inspection visuelle de l’accueil, du profil, du logo et du petit avatar. Aucun débordement à 320, 390, 768 et 1440 pixels. Ctrl K et Commande K ne sont plus interceptés par l’application.
+
+## Fiche joueur remontée sur l’accueil — révision 19
+
+Le bouton Créer/Modifier mon profil placé à côté du titre de l’accueil est retiré. Le titre et son introduction sont intégrés à la colonne principale : la colonne du profil commence désormais au même niveau, sans espace réservé au-dessus. Sur téléphone, le contenu remonte avec la suppression du bouton. Le réglage « Modifier ma carte joueur » reste disponible à droite de « Ton profil », ainsi que les accès existants à la photo et à la page profil.
+
+Validation : compilation et typage réussis ; les 2 tests ordinateur/mobile confirment l’édition, l’enregistrement et la restauration du profil depuis le bouton conservé. Captures inspectées sur ordinateur et téléphone ; aucun débordement à 320, 390, 768 et 1440 pixels. Les contrôles Axe de l’accueil passent sur ordinateur et mobile.

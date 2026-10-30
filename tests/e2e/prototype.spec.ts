@@ -5,7 +5,7 @@ test("Profile wizard saves changes and restores them after reload", async ({
 }) => {
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Créer mon profil", exact: true })
+    .getByRole("button", { name: "Modifier ma carte joueur", exact: true })
     .click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Prénom *", { exact: true }).fill("Sam");

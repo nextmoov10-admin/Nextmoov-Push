@@ -426,26 +426,19 @@ export default function NextMove() {
         >
           {view === "dashboard" && (
             <>
-              <div className="page-heading">
-                <div>
-                  <span className="eyebrow">TON ESPACE / SAISON 26—27</span>
-                  <h1>
-                    Bonjour, <span>{p.firstName}.</span>
-                  </h1>
-                  <p>
-                    Prépare ton profil, trouve un club et suis tes démarches.
-                  </p>
-                </div>
-                <button
-                  className="button secondary compact"
-                  onClick={() => setModal({ type: "onboarding" })}
-                >
-                  <UserRound size={16} />
-                  {state.onboarded ? "Modifier mon profil" : "Créer mon profil"}
-                </button>
-              </div>
               <div className="dashboard-grid">
                 <div className="dashboard-main">
+                  <div className="page-heading">
+                    <div>
+                      <span className="eyebrow">TON ESPACE / SAISON 26—27</span>
+                      <h1>
+                        Bonjour, <span>{p.firstName}.</span>
+                      </h1>
+                      <p>
+                        Prépare ton profil, trouve un club et suis tes démarches.
+                      </p>
+                    </div>
+                  </div>
                   <section className="hero" aria-label="Make your move">
                     <div className="hero-content">
                       <span className="hero-eyebrow">

@@ -32,7 +32,7 @@ test("Main views and profile wizard pass automated accessibility checks", async 
   }
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Créer mon profil", exact: true })
+    .getByRole("button", { name: "Modifier ma carte joueur", exact: true })
     .click();
   const scan = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
