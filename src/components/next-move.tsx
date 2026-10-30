@@ -389,7 +389,7 @@ export default function NextMove() {
             />
           </button>
           <div className="topbar-actions">
-            <AuthEntry />
+            <AuthEntry onAction={(action) => action === "profile" ? go("profile") : setModal({ type: action })} />
             <button
               className="search-trigger"
               onClick={() => setModal({ type: "search" })}

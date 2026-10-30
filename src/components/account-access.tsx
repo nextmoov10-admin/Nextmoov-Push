@@ -2,15 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  Check,
-  Eye,
-  EyeOff,
-  LockKeyhole,
-  LogOut,
-} from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import { NextMoveMascot } from "./next-move-mascot";
 import { authError, authRedirectUrl, getSupabase } from "@/lib/supabase";
 
@@ -39,6 +31,10 @@ export function AccountAccess() {
       );
       window.history.replaceState(null, "", window.location.pathname);
       setMode("login");
+    }
+    // Keep a recovery callback on its form until the password is saved.
+    if (fragment.get("type") === "recovery" && fragment.has("access_token")) {
+      setMode("reset");
     }
     const client = getSupabase();
     if (!client) {
@@ -151,28 +147,15 @@ export function AccountAccess() {
     }
   }
 
-  async function signOut() {
-    const client = getSupabase();
-    if (!client || busy) return;
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      const { error } = await client.auth.signOut({ scope: "local" });
-      if (error) throw error;
-      sessionStorage.removeItem(recoveryKey);
-      setUser(null);
-      changeMode("login");
-    } catch (error) {
-      setError(authError(error && typeof error === "object" ? error : {}));
-    } finally {
-      setBusy(false);
+  useEffect(() => {
+    if (!loading && user && mode !== "reset" && !busy) {
+      window.location.replace("/");
     }
-  }
+  }, [loading, user, mode, busy]);
 
   const account = Boolean(user) && mode !== "reset";
   const title = account
-    ? "Bienvenue dans le club."
+    ? "À toi de jouer."
     : mode === "signup"
       ? "Ton prochain move commence ici."
       : mode === "login"
@@ -224,32 +207,7 @@ export function AccountAccess() {
           ) : (
             <>
               {account ? (
-                <>
-                  <span className="auth-plan-label">
-                    <Check size={15} /> COMPTE CRÉÉ
-                  </span>
-                  <h2>Ton espace personnel</h2>
-                  <p className="auth-email">{user?.email}</p>
-                  <div className="auth-account-note">
-                    <LockKeyhole size={19} />
-                    <p>
-                      Ton compte est réel. L’application reste en aperçu : le
-                      profil joueur et les Moves de démonstration ne sont pas
-                      rattachés à ton compte.
-                    </p>
-                  </div>
-                  <a className="button primary full" href="/">
-                    Explorer NEXT MOVE <ArrowUpRight size={17} />
-                  </a>
-                  <button
-                    className="auth-text-button"
-                    onClick={signOut}
-                    disabled={busy}
-                  >
-                    <LogOut size={16} />
-                    {busy ? "Déconnexion…" : "Se déconnecter de cet appareil"}
-                  </button>
-                </>
+                <p role="status">Ouverture de NEXT MOVE…</p>
               ) : (
                 <>
                   {(mode === "signup" || mode === "login") && (
@@ -423,7 +381,7 @@ export function AccountAccess() {
                   {notice}
                 </p>
               )}
-              {mode !== "reset" && (
+              {!account && mode !== "reset" && (
                 <div className="auth-offers">
                   <p className="eyebrow">LES FORMULES À VENIR</p>
                   <div>

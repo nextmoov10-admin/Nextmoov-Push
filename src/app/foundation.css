@@ -2097,3 +2097,20 @@ h1 {
 .auth-entry:hover { color:var(--green); }
 @media(max-width:1100px) { .auth-entry span { display:none; } }
 @media(max-width:370px) { .topbar-actions { gap:3px; } .auth-entry { min-width:36px; } }
+
+/* Signed-in account actions stay inside the app. */
+button.auth-entry { background:none; border:0; padding:0; cursor:pointer; font-family:inherit; }
+.account-disclosure { position:relative; }
+.account-dropdown { position:absolute; top:calc(100% + 14px); right:0; width:292px; padding:12px; border:1px solid #383b3e; border-radius:12px; background:#191a1c; box-shadow:0 18px 48px #0007; z-index:60; }
+.account-dropdown-identity { padding:10px 10px 16px; margin-bottom:6px; border-bottom:1px solid var(--line-soft); }
+.account-dropdown-identity .eyebrow { display:block; font-size:8px; letter-spacing:1px; margin-bottom:8px; color:var(--green); }
+.account-dropdown-identity strong { display:block; font-size:12px; font-weight:500; overflow-wrap:anywhere; }
+.account-dropdown > button { display:flex; align-items:center; gap:12px; width:100%; min-height:46px; padding:10px; background:none; border:0; border-radius:6px; font:600 12px "Manrope",sans-serif; color:var(--text); text-align:left; cursor:pointer; }
+.account-dropdown > button:hover { background:#292c2e; }
+.account-dropdown > button span { flex:1; }
+.account-dropdown > button svg { flex:none; }
+.account-dropdown > button:disabled { opacity:.6; cursor:wait; }
+.account-dropdown-note { font-size:10px; color:var(--muted); padding:0 10px; margin:8px 0 16px; }
+.account-dropdown .account-signout { border-top:1px solid var(--line-soft); border-radius:0; color:var(--muted); }
+.account-dropdown-error { font-size:11px; line-height:1.6; color:#ffb5bc; padding:8px 10px; margin:0; }
+@media(max-width:650px) { .account-dropdown { position:fixed; top:70px; right:12px; width:min(320px, calc(100vw - 24px)); max-height:calc(100dvh - 90px); overflow-y:auto; } }

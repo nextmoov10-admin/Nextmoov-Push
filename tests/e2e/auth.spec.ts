@@ -137,25 +137,58 @@ test("Login handles errors, persists session and signs out without importing dem
     .getByLabel("Mot de passe", { exact: true })
     .fill("Unique-password-123");
   await page.getByRole("button", { name: "Me connecter", exact: true }).click();
-  await expect(page.getByText(email, { exact: true })).toBeVisible();
+  await expect(page).toHaveURL("http://127.0.0.1:3100/");
+  const accountButton = page.getByRole("button", {
+    name: "Mon compte",
+    exact: true,
+  });
+  await accountButton.click();
+  const menu = page.getByRole("navigation", { name: "Actions du compte" });
+  await expect(menu.getByText(email, { exact: true })).toBeVisible();
   await expect(
-    page.getByText(/Moves de démonstration ne sont pas rattachés/),
+    menu.getByText("Profil et Moves en démonstration."),
   ).toBeVisible();
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 950 });
+    const bounds = await menu.boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
+  }
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(accountButton).toBeFocused();
+  await accountButton.click();
+  await page.getByRole("heading", { level: 1 }).click();
+  await expect(menu).toHaveCount(0);
+  await accountButton.click();
+  await menu.getByRole("button", { name: "Mon profil joueur" }).click();
+  await expect(page).toHaveURL(/\/#profile$/);
+  await expect(menu).toHaveCount(0);
+  await accountButton.click();
+  await menu.getByRole("button", { name: "Mes Moves" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await page.goto("/connexion/");
+  await expect(page).toHaveURL("http://127.0.0.1:3100/");
   await page.reload();
-  await expect(page.getByText(email, { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Explorer NEXT MOVE" }).click();
-  await expect(
-    page.getByRole("link", { name: "Gérer mon compte" }),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "Gérer mon compte" }).click();
-  await page
-    .getByRole("button", { name: "Se déconnecter de cet appareil" })
+  await accountButton.click();
+  await expect(menu.getByText(email, { exact: true })).toBeVisible();
+  await menu
+    .getByRole("button", { name: "Se déconnecter", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Me connecter", exact: true }),
+    page.getByRole("link", { name: "Se connecter ou créer un compte" }),
   ).toBeVisible();
+  await expect(page).toHaveURL("http://127.0.0.1:3100/");
   await page.reload();
-  await expect(page.getByText(email, { exact: true })).toHaveCount(0);
+  await expect(accountButton).toHaveCount(0);
   expect(calls.filter((c) => c.path.includes("/rest/")).length).toBe(0);
 });
 
@@ -196,7 +229,7 @@ test("Password recovery survives reload, validates matching passwords and clears
   await page
     .getByRole("button", { name: "Enregistrer mon mot de passe" })
     .click();
-  await expect(page.getByRole("status")).toContainText("bien été modifié");
+  await expect(page).toHaveURL("http://127.0.0.1:3100/");
   expect(
     calls.some(
       (c) => c.path.endsWith("/user") && c.body.password === "New-password-123",
@@ -204,7 +237,7 @@ test("Password recovery survives reload, validates matching passwords and clears
   ).toBe(true);
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Ton espace personnel" }),
+    page.getByRole("button", { name: "Mon compte", exact: true }),
   ).toBeVisible();
 });
 
@@ -241,7 +274,7 @@ test("Expired links and rate limits show actionable messages without exposing ra
   ).toBeEnabled();
 });
 
-test("Email confirmation opens the account and never enables password recovery", async ({
+test("Email confirmation opens the app and never enables password recovery", async ({
   page,
 }) => {
   await mockAuth(page);
@@ -249,10 +282,12 @@ test("Email confirmation opens the account and never enables password recovery",
     `/connexion/#access_token=${jwt}&refresh_token=test-refresh-token&expires_in=3600&token_type=bearer&type=signup`,
   );
   await expect(
-    page.getByRole("heading", { name: "Ton espace personnel" }),
+    page.getByRole("button", { name: "Mon compte", exact: true }),
   ).toBeVisible();
   await expect(page).not.toHaveURL(/access_token/);
   await expect(page.getByLabel("Nouveau mot de passe")).toHaveCount(0);
+  await expect(page).toHaveURL("http://127.0.0.1:3100/");
+  await page.getByRole("button", { name: "Mon compte", exact: true }).click();
   await expect(page.getByText(email, { exact: true })).toBeVisible();
   expect(
     (
