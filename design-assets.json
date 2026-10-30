@@ -165,5 +165,18 @@
     "integration": "Shared by contact catalogue, contact detail dialogs, network header and signup illustration.",
     "motion": "Upright compositions; no waving, bouncing or character gestures. Only a subtle question-mark opacity change on hover, disabled with reduced motion.",
     "implementation": "Per-instance SVG paint IDs prevent collisions across repeated cards and dialogs. The preparation role has its own catalogue character; contact IDs, pricing and transactions are unchanged."
+  },
+  "contact_portrait_finish_v17": {
+    "date": "2026-10-30",
+    "scope": "Refinement of the approved anonymous busts; silhouettes, roles, framing and clothing concepts retained.",
+    "finish": [
+      "Consistent top-left illumination, shoulder highlights and soft chest volume",
+      "Low-contrast vector weave, curved fabric folds and fine seams",
+      "Layered collars, stitched lapels and embroidered N patches",
+      "Refined zips, tactical-board clip, stopwatch bezel and accreditation hardware",
+      "Softer head edge and more precise question-mark linework"
+    ],
+    "source": "Editable SVG in src/components/next-move-mascot.tsx; no raster images, new likenesses or changes to the surrounding UI.",
+    "performance": "SVG gradients, low-opacity patterns and a body clip; no blur filters or continuous animation. Paint-server IDs remain unique per instance."
   }
 }

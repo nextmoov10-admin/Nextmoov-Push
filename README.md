@@ -228,3 +228,11 @@ Les illustrations restent des SVG originaux modifiables dans `src/components/nex
 Le préparateur dispose de sa propre variante `trainer`, également prise en compte par la recherche. Les identifiants des contacts, tarifs, filtres et déblocages sont conservés. Provenance et variantes consignées dans `design-assets.json`.
 
 Validation : compilation et typage réussis, 14 tests métier et 6 tests navigateur du Réseau réussis. Les six tenues, le Réseau ordinateur/téléphone, l’inscription et le détail rapproché ont été inspectés visuellement. Aucun débordement à 320, 390, 768 ou 1440 pixels ; aucun identifiant SVG dupliqué dans le catalogue. Axe WCAG A/AA passe sur le détail final et l’inscription, et `prefers-reduced-motion` désactive bien la transition des portraits.
+
+## Finition des portraits — révision 17
+
+Les six silhouettes validées sont conservées. La finition ajoute une lumière cohérente sur les épaules et le buste, une trame textile discrète, des plis, des coutures, du relief sur les cols et des détails sur les accessoires. La signature N est intégrée à un petit écusson cousu ou à une épingle de revers ; le contour de la tête et le tracé du « ? » sont affinés. Les cadrages, tenues, rôles et interfaces restent identiques.
+
+La finition utilise uniquement les tracés, dégradés et motifs du SVG partagé, sans filtres de flou ni animation supplémentaire. Validation : compilation et typage réussis ; comparaison visuelle des six tenues, du catalogue, des détails et de l’inscription. Aucun débordement à 320, 390, 768 et 1440 pixels ; aucune référence SVG manquante ni aucun identifiant dupliqué dans le catalogue.
+
+Les 6 tests navigateur Réseau passent sur ordinateur et mobile, y compris l’accessibilité de la fenêtre de contact et les parcours de déblocage existants.
