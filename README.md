@@ -250,3 +250,11 @@ Validation : compilation et typage réussis, 8 tests navigateur réussis sur ord
 Le bouton Créer/Modifier mon profil placé à côté du titre de l’accueil est retiré. Le titre et son introduction sont intégrés à la colonne principale : la colonne du profil commence désormais au même niveau, sans espace réservé au-dessus. Sur téléphone, le contenu remonte avec la suppression du bouton. Le réglage « Modifier ma carte joueur » reste disponible à droite de « Ton profil », ainsi que les accès existants à la photo et à la page profil.
 
 Validation : compilation et typage réussis ; les 2 tests ordinateur/mobile confirment l’édition, l’enregistrement et la restauration du profil depuis le bouton conservé. Captures inspectées sur ordinateur et téléphone ; aucun débordement à 320, 390, 768 et 1440 pixels. Les contrôles Axe de l’accueil passent sur ordinateur et mobile.
+
+## Opportunités à parcourir par gestes — révision 20
+
+La page Opportunités présente une carte à la fois. Un glissement à gauche passe à la suivante ; un glissement à droite l’ajoute aux favoris. Les boutons Passer/Garder offrent les mêmes actions et un retour arrière annule le dernier choix, sans retirer un favori enregistré auparavant. En fin de sélection, le joueur peut ouvrir ses favoris ou revoir les cartes. Changer les filtres recommence la sélection ; les cartes passées ne sont pas supprimées du catalogue.
+
+Le geste ne débite aucun Move et ne crée aucune candidature. La fiche conserve les critères, la date limite et la confirmation existante. Les favoris restent une grille et l’accueil conserve ses cartes. Sur téléphone, les filtres sont deux sélecteurs compacts ; sur ordinateur, la carte associe photo et contenu côte à côte. Le défilement vertical, les gestes annulés, les boutons au clavier et la préférence de mouvement réduit sont pris en compte.
+
+Validation : compilation et typage réussis ; 10 tests de parcours passent sur ordinateur/mobile, dont les gestes tactiles Chromium, le retour arrière, les favoris persistants, les filtres, la fin de sélection et la candidature débitée une seule fois. Les contrôles Axe des sept vues et de l’éditeur passent dans les deux formats. Aucun débordement sur les vues testées entre 320 et 1440 pixels. Captures de la nouvelle page inspectées sur téléphone et ordinateur. Données et transactions toujours de démonstration.

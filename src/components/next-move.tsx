@@ -12,6 +12,7 @@ import { opportunityTiming } from "@/lib/opportunity-time";
 import { careerXp, careerLevel, activityXp } from "@/lib/career";
 import { ProfileCard } from "./player-card";
 import { OpportunityCard } from "./opportunity-card";
+import { OpportunitySwipe } from "./opportunity-swipe";
 import { ProfileWizard } from "./profile-wizard";
 import {
   ArrowDownLeft,
@@ -376,7 +377,13 @@ export default function NextMove() {
             />
           </button>
           <div className="topbar-actions">
-            <AuthEntry onAction={(action) => action === "profile" ? go("profile") : setModal({ type: action })} />
+            <AuthEntry
+              onAction={(action) =>
+                action === "profile"
+                  ? go("profile")
+                  : setModal({ type: action })
+              }
+            />
             <button
               className="wallet-button"
               onClick={() => setModal({ type: "wallet" })}
@@ -435,7 +442,8 @@ export default function NextMove() {
                         Bonjour, <span>{p.firstName}.</span>
                       </h1>
                       <p>
-                        Prépare ton profil, trouve un club et suis tes démarches.
+                        Prépare ton profil, trouve un club et suis tes
+                        démarches.
                       </p>
                     </div>
                   </div>
@@ -638,11 +646,17 @@ export default function NextMove() {
                   <p>
                     {view === "favorites"
                       ? "Les opportunités que tu veux garder à portée de main."
-                      : "Candidate à des essais, des stages et des besoins de recrutement avec ton profil joueur."}
+                      : "Un geste pour explorer. Une opportunité pour avancer."}
                   </p>
                 </div>
                 <button
                   className="button secondary"
+                  data-count={state.favorites.length}
+                  aria-label={
+                    view === "favorites"
+                      ? "Toutes les opportunités"
+                      : `Mes favoris (${state.favorites.length})`
+                  }
                   onClick={() =>
                     go(view === "favorites" ? "opportunities" : "favorites")
                   }
@@ -653,28 +667,28 @@ export default function NextMove() {
                     : `Mes favoris (${state.favorites.length})`}
                 </button>
               </div>
-              {view === "opportunities" && (
-                <ProcessSteps
-                  label="Comment candidater"
-                  steps={[
-                    {
-                      title: "Choisis une opportunité",
-                      description:
-                        "Vérifie le poste, le niveau et les conditions.",
-                    },
-                    {
-                      title: "Candidate avec ton profil",
-                      description:
-                        "Le coût en Moves est indiqué avant confirmation.",
-                    },
-                    {
-                      title: "Retrouve ton dossier",
-                      description: "Suis ta candidature dans Démarches.",
-                    },
-                  ]}
-                />
-              )}
               <div className="filter-toolbar">
+                {view === "opportunities" && (
+                  <label className="select-wrap swipe-type-select">
+                    <select
+                      aria-label="Type d’opportunité"
+                      value={filter}
+                      onChange={(e) => setFilter(e.target.value)}
+                    >
+                      {[
+                        "Toutes",
+                        "Essai en club",
+                        "Stage",
+                        "Mise en relation",
+                      ].map((type) => (
+                        <option key={type} value={type}>
+                          {type === "Toutes" ? "Tous les types" : type}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown size={14} />
+                  </label>
+                )}
                 <div
                   className="filter-tabs"
                   role="group"
@@ -719,9 +733,24 @@ export default function NextMove() {
                 <span>Données de démonstration</span>
               </div>
               {visibleOpps.length ? (
-                <div className="opportunity-grid listing">
-                  {visibleOpps.map(renderOpp)}
-                </div>
+                view === "opportunities" ? (
+                  <OpportunitySwipe
+                    key={`${filter}:${region}`}
+                    items={visibleOpps}
+                    now={now}
+                    favorites={state.favorites}
+                    applications={state.applications}
+                    onToggleFavorite={(id) =>
+                      dispatch({ type: "favorite", id })
+                    }
+                    onOpen={openOpp}
+                    onFavorites={() => go("favorites")}
+                  />
+                ) : (
+                  <div className="opportunity-grid listing">
+                    {visibleOpps.map(renderOpp)}
+                  </div>
+                )
               ) : (
                 <Empty
                   icon={<Bookmark />}

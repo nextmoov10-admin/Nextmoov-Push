@@ -25,9 +25,17 @@ test("Opportunity filters, favorite and application debit once", async ({
   page,
 }) => {
   await page.goto("/#opportunities");
-  await page.getByRole("button", { name: "Stage", exact: true }).click();
+  if ((page.viewportSize()?.width ?? 1440) <= 700)
+    await page
+      .getByRole("combobox", { name: "Type d’opportunité", exact: true })
+      .selectOption("Stage");
+  else await page.getByRole("button", { name: "Stage", exact: true }).click();
   await expect(page.locator(".opportunity-card")).toHaveCount(1);
-  await page.getByRole("button", { name: "Toutes", exact: true }).click();
+  if ((page.viewportSize()?.width ?? 1440) <= 700)
+    await page
+      .getByRole("combobox", { name: "Type d’opportunité", exact: true })
+      .selectOption("Toutes");
+  else await page.getByRole("button", { name: "Toutes", exact: true }).click();
   await page
     .getByRole("button", { name: "Ajouter FC Horizon aux favoris" })
     .click();
