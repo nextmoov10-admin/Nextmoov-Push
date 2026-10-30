@@ -243,12 +243,13 @@ export default function NextMove() {
   const level = careerLevel(xp);
   const visibleOpps = opportunities.filter(
     (o) =>
-      (filter === "Toutes" || o.type === filter) &&
-      (region === "Toutes les régions" || o.region === region) &&
-      `${o.title} ${o.club} ${o.position} ${o.city}`
-        .toLowerCase()
-        .includes(query.toLowerCase()) &&
-      (view !== "favorites" || state.favorites.includes(o.id)),
+      view === "opportunities" ||
+      ((filter === "Toutes" || o.type === filter) &&
+        (region === "Toutes les régions" || o.region === region) &&
+        `${o.title} ${o.club} ${o.position} ${o.city}`
+          .toLowerCase()
+          .includes(query.toLowerCase()) &&
+        (view !== "favorites" || state.favorites.includes(o.id))),
   );
   const renderOpp = (o: Opportunity) => (
     <OpportunityCard
@@ -299,9 +300,6 @@ export default function NextMove() {
                 <strong>{label}</strong>
                 <small>{description}</small>
               </span>
-              {id === "opportunities" && (
-                <span className="nav-count">{opportunities.length}</span>
-              )}
             </button>
           ))}
         </nav>
@@ -667,75 +665,58 @@ export default function NextMove() {
                     : `Mes favoris (${state.favorites.length})`}
                 </button>
               </div>
-              <div className="filter-toolbar">
-                {view === "opportunities" && (
-                  <label className="select-wrap swipe-type-select">
-                    <select
+              {view === "favorites" && (
+                <>
+                  <div className="filter-toolbar">
+                    <div
+                      className="filter-tabs"
+                      role="group"
                       aria-label="Type d’opportunité"
-                      value={filter}
-                      onChange={(e) => setFilter(e.target.value)}
                     >
                       {[
                         "Toutes",
                         "Essai en club",
                         "Stage",
                         "Mise en relation",
-                      ].map((type) => (
-                        <option key={type} value={type}>
-                          {type === "Toutes" ? "Tous les types" : type}
-                        </option>
+                      ].map((t) => (
+                        <button
+                          key={t}
+                          className={filter === t ? "selected" : ""}
+                          aria-pressed={filter === t}
+                          onClick={() => setFilter(t)}
+                        >
+                          {t}
+                        </button>
                       ))}
-                    </select>
-                    <ChevronDown size={14} />
-                  </label>
-                )}
-                <div
-                  className="filter-tabs"
-                  role="group"
-                  aria-label="Type d’opportunité"
-                >
-                  {["Toutes", "Essai en club", "Stage", "Mise en relation"].map(
-                    (t) => (
-                      <button
-                        key={t}
-                        className={filter === t ? "selected" : ""}
-                        aria-pressed={filter === t}
-                        onClick={() => setFilter(t)}
+                    </div>
+                    <label className="select-wrap">
+                      <MapPin size={15} />
+                      <select
+                        aria-label="Région des opportunités"
+                        value={region}
+                        onChange={(e) => setRegion(e.target.value)}
                       >
-                        {t}
-                      </button>
-                    ),
-                  )}
-                </div>
-                <label className="select-wrap">
-                  <MapPin size={15} />
-                  <select
-                    aria-label="Région des opportunités"
-                    value={region}
-                    onChange={(e) => setRegion(e.target.value)}
-                  >
-                    <option>Toutes les régions</option>
-                    {regions.map((r) => (
-                      <option key={r}>{r}</option>
-                    ))}
-                  </select>
-                  <ChevronDown size={14} />
-                </label>
-              </div>
-              <div className="results-line">
-                <span>
-                  {visibleOpps.length} opportunité
-                  {visibleOpps.length !== 1 ? "s" : ""}{" "}
-                  {view === "favorites"
-                    ? "enregistrée" + (visibleOpps.length !== 1 ? "s" : "")
-                    : "à découvrir"}
-                </span>
-                <span>Données de démonstration</span>
-              </div>
+                        <option>Toutes les régions</option>
+                        {regions.map((r) => (
+                          <option key={r}>{r}</option>
+                        ))}
+                      </select>
+                      <ChevronDown size={14} />
+                    </label>
+                  </div>
+                  <div className="results-line">
+                    <span>
+                      {visibleOpps.length} opportunité
+                      {visibleOpps.length !== 1 ? "s" : ""} enregistrée
+                      {visibleOpps.length !== 1 ? "s" : ""}
+                    </span>
+                    <span>Données de démonstration</span>
+                  </div>
+                </>
+              )}
               {visibleOpps.length ? (
                 view === "opportunities" ? (
                   <OpportunitySwipe
-                    key={`${filter}:${region}`}
                     items={visibleOpps}
                     now={now}
                     favorites={state.favorites}
@@ -757,12 +738,12 @@ export default function NextMove() {
                   title={
                     view === "favorites"
                       ? "Aucune opportunité enregistrée."
-                      : "Aucune opportunité pour ces filtres."
+                      : "Aucune opportunité pour le moment."
                   }
                   text={
                     view === "favorites"
                       ? "Enregistre une opportunité avec le marque-page pour la retrouver plus tard."
-                      : "Essaie une autre région ou un autre type d’opportunité."
+                      : "De nouvelles opportunités seront proposées prochainement."
                   }
                   action="Explorer les opportunités"
                   onAction={() => go("opportunities")}
@@ -771,9 +752,10 @@ export default function NextMove() {
               <div className="info-banner">
                 <CircleHelp size={20} />
                 <p>
-                  <strong>Comment ça marche ?</strong> Tu candidates avec ton
-                  profil. L’organisateur examine les dossiers et sélectionne les
-                  participants. Une candidature ne garantit pas une sélection.
+                  <strong>Données de démonstration. Comment ça marche ?</strong>{" "}
+                  Tu candidates avec ton profil. L’organisateur examine les
+                  dossiers et sélectionne les participants. Une candidature ne
+                  garantit pas une sélection.
                 </p>
               </div>
             </>

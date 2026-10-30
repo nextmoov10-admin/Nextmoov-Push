@@ -124,12 +124,6 @@ export function OpportunitySwipe({
     >
       <div className="swipe-caption">
         <span>GLISSE POUR EXPLORER</span>
-        <span>
-          {current
-            ? String(history.length + 1).padStart(2, "0")
-            : String(items.length).padStart(2, "0")}{" "}
-          <i>/ {String(items.length).padStart(2, "0")}</i>
-        </span>
       </div>
       <div className={`swipe-stack ${current ? "" : "is-finished"}`}>
         {current ? (
@@ -241,9 +235,7 @@ export function OpportunitySwipe({
       </p>
       <span className="swipe-live" role="status" aria-live="polite">
         {announcement}{" "}
-        {current
-          ? `Carte ${history.length + 1} sur ${items.length} : ${current.title}.`
-          : "Fin de la sélection."}
+        {current ? `Opportunité : ${current.title}.` : "Fin de la sélection."}
       </span>
     </section>
   );

@@ -2340,15 +2340,6 @@ button.auth-entry {
   letter-spacing: 0.12em;
   color: #aeb5bc;
 }
-.swipe-caption > span:last-child {
-  font: 600 24px var(--display);
-  color: #f6f6f3;
-  letter-spacing: 0.03em;
-}
-.swipe-caption i {
-  font-style: normal;
-  color: #92999f;
-}
 .swipe-stack {
   position: relative;
   isolation: isolate;
@@ -2651,15 +2642,6 @@ button.auth-entry {
 .view-opportunities {
   overflow-x: clip;
 }
-.swipe-type-select {
-  display: none;
-}
-.view-opportunities .filter-toolbar {
-  margin: 18px 0 12px;
-}
-.view-opportunities .results-line {
-  margin: 14px 0 12px;
-}
 .swipe-surface .opportunity-card h3 {
   min-height: 0;
 }
@@ -2695,41 +2677,8 @@ button.auth-entry {
     content: attr(data-count);
     font-size: 12px;
   }
-  .view-opportunities .filter-toolbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 8px;
-    border: 0;
-    margin: 0;
-    padding: 0;
-  }
-  .view-opportunities .filter-tabs {
-    display: none;
-  }
-  .view-opportunities .select-wrap {
-    min-width: 0;
-    padding: 0 9px;
-    gap: 5px;
-  }
-  .view-opportunities .select-wrap select {
-    min-width: 0;
-    font-size: 11px;
-  }
-  .view-opportunities .select-wrap > svg {
-    flex-shrink: 0;
-  }
-  .swipe-type-select {
-    display: flex;
-  }
-  .view-opportunities .results-line {
-    margin: 12px 0 8px;
-    font-size: 10px;
-  }
   .swipe-caption {
     margin-bottom: 20px;
-  }
-  .swipe-caption > span:last-child {
-    font-size: 21px;
   }
   .swipe-surface .opportunity-visual {
     height: 125px;

@@ -70,7 +70,7 @@ test("Swipe saves without spending, undo restores, and favorites survive reload"
   await expect(page.locator(".opportunity-card")).toHaveCount(1);
 });
 
-test("Passing is reversible, filters restart the deck and the end can be replayed", async ({
+test("All opportunities can be passed, undone and replayed", async ({
   page,
 }) => {
   await page.goto("/#opportunities");
@@ -78,27 +78,24 @@ test("Passing is reversible, filters restart the deck and the end can be replaye
   await expect(page.locator(".opportunity-card")).toContainText(
     "Stage Performance",
   );
-  if ((page.viewportSize()?.width ?? 1440) <= 700)
-    await page
-      .getByRole("combobox", { name: "Type d’opportunité", exact: true })
-      .selectOption("Stage");
-  else await page.getByRole("button", { name: "Stage", exact: true }).click();
+  await page.getByRole("button", { name: "Passer", exact: true }).click();
+  await expect(page.locator(".opportunity-card")).toContainText(
+    "Union Atlantique",
+  );
+  await page.getByRole("button", { name: "Passer", exact: true }).click();
+  await expect(page.locator(".opportunity-card")).toContainText(
+    "Sporting des Alpes",
+  );
   await page.getByRole("button", { name: "Passer", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "À toi de jouer." }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Annuler le dernier choix" }).click();
   await expect(page.locator(".opportunity-card")).toContainText(
-    "Stage Performance",
+    "Sporting des Alpes",
   );
   await page.getByRole("button", { name: "Passer", exact: true }).click();
   await page.getByRole("button", { name: "Revoir les opportunités" }).click();
-  await expect(page.locator(".opportunity-card")).toBeVisible();
-  if ((page.viewportSize()?.width ?? 1440) <= 700)
-    await page
-      .getByRole("combobox", { name: "Type d’opportunité", exact: true })
-      .selectOption("Toutes");
-  else await page.getByRole("button", { name: "Toutes", exact: true }).click();
   await expect(page.locator(".opportunity-card")).toContainText("FC Horizon");
 });
 

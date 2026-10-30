@@ -258,3 +258,7 @@ La page Opportunités présente une carte à la fois. Un glissement à gauche pa
 Le geste ne débite aucun Move et ne crée aucune candidature. La fiche conserve les critères, la date limite et la confirmation existante. Les favoris restent une grille et l’accueil conserve ses cartes. Sur téléphone, les filtres sont deux sélecteurs compacts ; sur ordinateur, la carte associe photo et contenu côte à côte. Le défilement vertical, les gestes annulés, les boutons au clavier et la préférence de mouvement réduit sont pris en compte.
 
 Validation : compilation et typage réussis ; 10 tests de parcours passent sur ordinateur/mobile, dont les gestes tactiles Chromium, le retour arrière, les favoris persistants, les filtres, la fin de sélection et la candidature débitée une seule fois. Les contrôles Axe des sept vues et de l’éditeur passent dans les deux formats. Aucun débordement sur les vues testées entre 320 et 1440 pixels. Captures de la nouvelle page inspectées sur téléphone et ordinateur. Données et transactions toujours de démonstration.
+
+## Opportunités sans catégories — révision 21
+
+Toutes les opportunités sont parcourues dans un seul jeu de cartes, sans filtres de type ou de région sur la page de découverte. Le total d’offres, le compteur de position et le badge numérique du menu Opportunités sont retirés. Les favoris, le retour arrière et la confirmation de candidature restent disponibles ; la mention de démonstration figure sous les cartes.
