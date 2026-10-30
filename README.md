@@ -268,3 +268,7 @@ Toutes les opportunités sont parcourues dans un seul jeu de cartes, sans filtre
 Le bloc « Comment ça marche ? » est supprimé des Opportunités et des favoris. Nettoyage des consignes répétées sur l’accueil, le profil, les démarches, le réseau, le menu du compte et le parcours d’édition du profil. Les états vides gardent leur titre et leur action ; les titres du formulaire deviennent Identité, Parcours sportif et Présentation. Le rappel sous les boutons de swipe est retiré, la consigne initiale restant visible.
 
 Les conditions de candidature, les coûts, les limites des contacts et les mentions de simulation au moment des transactions sont conservés avec des formulations plus courtes. Les guides, les erreurs de formulaire et les informations utiles à la saisie restent disponibles.
+
+## Photos d’opportunités en couleur — révision 23
+
+Les photos retrouvent leurs couleurs et leur luminosité d’origine dans les cartes de l’accueil, le défilement des Opportunités et les favoris. Les filtres de désaturation et d’assombrissement sont retirés. Les échéances et le statut des candidatures restent la référence pour distinguer les offres ouvertes et closes.
