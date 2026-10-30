@@ -262,3 +262,9 @@ Validation : compilation et typage réussis ; 10 tests de parcours passent sur o
 ## Opportunités sans catégories — révision 21
 
 Toutes les opportunités sont parcourues dans un seul jeu de cartes, sans filtres de type ou de région sur la page de découverte. Le total d’offres, le compteur de position et le badge numérique du menu Opportunités sont retirés. Les favoris, le retour arrière et la confirmation de candidature restent disponibles ; la mention de démonstration figure sous les cartes.
+
+## Textes d’interface allégés — révision 22
+
+Le bloc « Comment ça marche ? » est supprimé des Opportunités et des favoris. Nettoyage des consignes répétées sur l’accueil, le profil, les démarches, le réseau, le menu du compte et le parcours d’édition du profil. Les états vides gardent leur titre et leur action ; les titres du formulaire deviennent Identité, Parcours sportif et Présentation. Le rappel sous les boutons de swipe est retiré, la consigne initiale restant visible.
+
+Les conditions de candidature, les coûts, les limites des contacts et les mentions de simulation au moment des transactions sont conservés avec des formulations plus courtes. Les guides, les erreurs de formulaire et les informations utiles à la saisie restent disponibles.

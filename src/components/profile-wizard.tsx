@@ -96,25 +96,7 @@ export function ProfileWizard({
   return (
     <div className="wizard">
       <div className="wizard-header">
-        <span className="eyebrow">TON HISTOIRE COMMENCE ICI</span>
-        <h2>
-          {
-            [
-              "Faisons connaissance.",
-              "Parlons football.",
-              "Fais la différence.",
-            ][step]
-          }
-        </h2>
-        <p>
-          {
-            [
-              "Quelques informations pour donner vie à ta carte joueur.",
-              "Ton poste, ton parcours et les chiffres de ta saison.",
-              "Tes ambitions et ta personnalité comptent aussi.",
-            ][step]
-          }
-        </p>
+        <h2>{["Identité", "Parcours sportif", "Présentation"][step]}</h2>
         <div className="wizard-steps">
           {["Toi", "Ton football", "Ton projet"].map((s, i) => (
             <span key={s} className={i <= step ? "current" : ""}>
@@ -147,10 +129,7 @@ export function ProfileWizard({
               </div>
               <div className="form-note">
                 <LockKeyhole size={16} />
-                <span>
-                  Profil de démonstration : aucun compte n’est créé. Utilise des
-                  informations fictives pour explorer le parcours.
-                </span>
+                <span>Profil enregistré dans ce navigateur.</span>
               </div>
             </>
           )}
@@ -211,7 +190,7 @@ export function ProfileWizard({
               )}
               <p className="form-note">
                 <Video size={16} />
-                Un lien YouTube ou Vimeo. Aucun traitement vidéo par IA.
+                Lien YouTube ou Vimeo.
               </p>
             </>
           )}

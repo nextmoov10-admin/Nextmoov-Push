@@ -117,7 +117,7 @@ export function Empty({
 }: {
   icon: ReactNode;
   title: string;
-  text: string;
+  text?: string;
   action: string;
   onAction: () => void;
 }) {
@@ -125,7 +125,7 @@ export function Empty({
     <div className="empty-state">
       <IconBadge>{icon}</IconBadge>
       <h3>{title}</h3>
-      <p>{text}</p>
+      {text && <p>{text}</p>}
       <button className="button secondary" onClick={onAction}>
         {action}
         <ArrowRight size={16} />

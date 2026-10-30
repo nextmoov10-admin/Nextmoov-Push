@@ -1,13 +1,7 @@
 "use client";
 
 import { useRef, useState, type PointerEvent } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Bookmark,
-  Check,
-  RotateCcw,
-} from "lucide-react";
+import { ArrowLeft, Bookmark, Check, RotateCcw } from "lucide-react";
 import type { Opportunity } from "@/lib/demo";
 import { OpportunityCard } from "./opportunity-card";
 
@@ -229,10 +223,6 @@ export function OpportunitySwipe({
           <Bookmark size={19} />
         </button>
       </div>
-      <p className="swipe-instruction">
-        <ArrowLeft size={13} /> Passe ou garde <ArrowRight size={13} />
-        <span>Ouvre la fiche pour candidater.</span>
-      </p>
       <span className="swipe-live" role="status" aria-live="polite">
         {announcement}{" "}
         {current ? `Opportunité : ${current.title}.` : "Fin de la sélection."}

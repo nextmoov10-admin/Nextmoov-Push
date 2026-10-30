@@ -6,7 +6,6 @@ import { Network } from "./network";
 import { AuthEntry } from "./auth-entry";
 import { NextMoveMascot } from "./next-move-mascot";
 import { ContactDetail } from "./contact-detail";
-import { ProcessSteps } from "./process-steps";
 import { OpportunityDeadline } from "./opportunity-deadline";
 import { opportunityTiming } from "@/lib/opportunity-time";
 import { careerXp, careerLevel, activityXp } from "@/lib/career";
@@ -439,10 +438,6 @@ export default function NextMove() {
                       <h1>
                         Bonjour, <span>{p.firstName}.</span>
                       </h1>
-                      <p>
-                        Prépare ton profil, trouve un club et suis tes
-                        démarches.
-                      </p>
                     </div>
                   </div>
                   <section className="hero" aria-label="Make your move">
@@ -749,15 +744,6 @@ export default function NextMove() {
                   onAction={() => go("opportunities")}
                 />
               )}
-              <div className="info-banner">
-                <CircleHelp size={20} />
-                <p>
-                  <strong>Données de démonstration. Comment ça marche ?</strong>{" "}
-                  Tu candidates avec ton profil. L’organisateur examine les
-                  dossiers et sélectionne les participants. Une candidature ne
-                  garantit pas une sélection.
-                </p>
-              </div>
             </>
           )}
 
@@ -776,10 +762,6 @@ export default function NextMove() {
                 <div>
                   <span className="eyebrow">MON ESPACE / PROFIL JOUEUR</span>
                   <h1>Mon profil.</h1>
-                  <p>
-                    Ton parcours, tes qualités et tes objectifs. Au même
-                    endroit.
-                  </p>
                 </div>
                 <div className="heading-buttons">
                   <button
@@ -811,10 +793,7 @@ export default function NextMove() {
                   />
                   <div className="profile-disclaimer">
                     <LockKeyhole size={15} />
-                    <p>
-                      Ce profil de démonstration reste dans ce navigateur. Aucun
-                      compte public n’est créé.
-                    </p>
+                    <p>Profil local · non publié.</p>
                   </div>
                 </aside>
                 <div>
@@ -858,8 +837,7 @@ export default function NextMove() {
                       <section className="panel profile-section">
                         <SectionHeading title="Présentation" />
                         <p className={p.bio ? "bio" : "muted"}>
-                          {p.bio ||
-                            "Ton parcours, tes qualités, ce qui te motive… quelques mots suffisent pour commencer à raconter ton histoire."}
+                          {p.bio || "Aucune présentation pour le moment."}
                         </p>
                         {!p.bio && (
                           <button
@@ -899,10 +877,6 @@ export default function NextMove() {
                         <div>
                           <span className="eyebrow">MON OBJECTIF</span>
                           <h3>{p.goal}</h3>
-                          <p>
-                            Prépare ton profil et explore les opportunités qui
-                            correspondent à ton projet.
-                          </p>
                         </div>
                         <button
                           className="round-arrow"
@@ -932,9 +906,6 @@ export default function NextMove() {
                           </div>
                         ))}
                       </div>
-                      <p className="muted">
-                        Statistiques déclarées pour le profil de démonstration.
-                      </p>
                       <button
                         className="text-button"
                         onClick={() => setModal({ type: "onboarding" })}
@@ -949,10 +920,6 @@ export default function NextMove() {
                         <Video size={24} />
                       </IconBadge>
                       <h2>Mes vidéos</h2>
-                      <p className="muted">
-                        Ajoute un lien YouTube ou Vimeo pour présenter tes
-                        actions sur le terrain.
-                      </p>
                       {p.video && /^https:\/\//.test(p.video) ? (
                         <a
                           className="button secondary"
@@ -983,10 +950,6 @@ export default function NextMove() {
                 <div>
                   <span className="eyebrow">MON ESPACE / SUIVI</span>
                   <h1>Mes démarches.</h1>
-                  <p>
-                    Retrouve tes candidatures et les coordonnées achetées. Note
-                    les personnes que tu as contactées.
-                  </p>
                 </div>
                 <Badge color="mint">
                   <LockKeyhole size={13} />
@@ -1042,7 +1005,6 @@ export default function NextMove() {
                 <Empty
                   icon={<Flag />}
                   title="Aucune candidature pour le moment."
-                  text="Tes candidatures apparaîtront ici pour que tu puisses suivre chaque démarche."
                   action="Découvrir les opportunités"
                   onAction={() => go("opportunities")}
                 />
@@ -1089,7 +1051,6 @@ export default function NextMove() {
                 <Empty
                   icon={<UsersRound />}
                   title="Aucun contact débloqué pour le moment."
-                  text="Les contacts débloqués seront regroupés ici, avec le suivi de tes démarches."
                   action="Explorer le réseau"
                   onAction={() => go("network")}
                 />
@@ -1105,10 +1066,7 @@ export default function NextMove() {
                     RESSOURCES / LES GUIDES NEXT MOVE
                   </span>
                   <h1>Le vestiaire.</h1>
-                  <p>
-                    Les guides pour préparer ton CV, écrire à un coach et
-                    réussir ta préparation avant un essai.
-                  </p>
+                  <p>CV, prise de contact, préparation aux essais.</p>
                 </div>
               </div>
               <div className="guides-grid">
@@ -1147,10 +1105,6 @@ export default function NextMove() {
                 </IconBadge>
                 <div>
                   <h2>Un échange avec un conseiller.</h2>
-                  <p>
-                    Les rendez-vous avec un conseiller feront partie des
-                    services à venir.
-                  </p>
                 </div>
                 <Badge>En préparation</Badge>
               </div>
@@ -1258,19 +1212,15 @@ export default function NextMove() {
                     <div className="application-explainer">
                       <ShieldCheck size={21} />
                       <div>
-                        <strong>Une candidature, un dossier examiné.</strong>
+                        <strong>Conditions de candidature</strong>
                         <p>
-                          Les Moves permettent de présenter ton profil à la
-                          sélection. Ils ne sont pas restitués si tu n’es pas
-                          retenu. En cas d’annulation par l’organisateur, ils
-                          sont rendus à ton portefeuille.
+                          Moves non remboursés en cas de non-sélection.
+                          Restitués si l’organisateur annule l’opportunité.
                         </p>
                       </div>
                     </div>
                     <p className="demo-caption">
-                      Cet exemple ne correspond pas à une offre ouverte. Aucun
-                      dossier ne sera transmis et aucun paiement réel n’est
-                      effectué.
+                      Simulation : aucun dossier envoyé, aucun paiement réel.
                     </p>
                     <div className="modal-actions">
                       <div>
@@ -1332,16 +1282,13 @@ export default function NextMove() {
           {modal.type === "wallet" && (
             <div className="modal-content">
               <span className="eyebrow">TON PORTEFEUILLE DE DÉMONSTRATION</span>
-              <h2>Ton prochain move commence ici.</h2>
+              <h2>Mes Moves.</h2>
               <div className="wallet-balance">
                 <Coins size={32} />
                 <strong>{state.credits}</strong>
                 <span>Moves fictifs disponibles</span>
               </div>
-              <p>
-                Explore les candidatures et les contacts avec un solde de test.
-                Aucun achat ni abonnement réel n’est proposé dans cet aperçu.
-              </p>
+              <p>Solde fictif. Les recharges sont gratuites dans cet aperçu.</p>
               <button
                 className="button primary full"
                 onClick={() => {
@@ -1437,10 +1384,7 @@ export default function NextMove() {
                   </div>
                 ))
               ) : (
-                <p>
-                  Aucune notification pour le moment. Les étapes de tes
-                  candidatures apparaîtront ici.
-                </p>
+                <p>Aucune notification pour le moment.</p>
               )}
               <button
                 className="button secondary"
@@ -1464,17 +1408,9 @@ export default function NextMove() {
                   <p>
                     {xp} XP {`· ${level.next - xp} XP avant le prochain niveau`}
                   </p>
-                  <small>
-                    Niveau d’activité NEXT MOVE, distinct du niveau sportif.
-                  </small>
+                  <small>Niveau d’activité NEXT MOVE</small>
                 </div>
               </div>
-              <p className="account-xp-note">
-                Tes XP s’ajoutent automatiquement : {activityXp.application} par
-                candidature, {activityXp.contact} par contact payant débloqué et{" "}
-                {activityXp.guide} par guide terminé. Chaque action compte une
-                seule fois. Les recharges de Moves ne rapportent pas d’XP.
-              </p>
               <div className="more-menu">
                 {[
                   {
@@ -1519,10 +1455,6 @@ export default function NextMove() {
                 <br />
                 Avec les bons outils.
               </h2>
-              <p>
-                Les futures offres réuniront des conseils, des services et des
-                Moves périodiques pour tes démarches.
-              </p>
               <ul className="check-list">
                 <li>
                   <Check size={16} />
@@ -1537,13 +1469,9 @@ export default function NextMove() {
                   Un espace pour suivre ta progression
                 </li>
               </ul>
-              <div className="info-banner">
-                <Clock3 size={20} />
-                <p>
-                  Les tarifs et les avantages sont en cours de définition. Aucun
-                  abonnement n’est disponible dans ce prototype.
-                </p>
-              </div>
+              <p className="demo-caption">
+                Offres en préparation. Abonnement indisponible pour le moment.
+              </p>
               <button
                 className="button primary full"
                 onClick={() => go("guides")}

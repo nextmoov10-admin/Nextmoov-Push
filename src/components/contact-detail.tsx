@@ -91,8 +91,7 @@ export function ContactDetail({
             </div>
             <p className="contact-kept">
               <Check size={14} />
-              Conservé dans tes démarches. Aucun nouveau débit pour le
-              consulter.
+              Contact débloqué · accès conservé
             </p>
             <button className="button primary full" onClick={onJourney}>
               Retrouver dans mes démarches <ArrowRight size={16} />
@@ -104,9 +103,8 @@ export function ContactDetail({
         ) : (
           <>
             <p className="contact-detail-disclaimer">
-              Débloque les coordonnées de cet interlocuteur et retrouve-les dans
-              tes démarches. Ce contact est non exclusif, sans garantie de
-              réponse ou de recrutement.
+              Contact non exclusif. Recrutement en cours et réponse non
+              garantis.
             </p>
             <div className="modal-actions">
               <div>

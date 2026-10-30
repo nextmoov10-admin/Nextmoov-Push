@@ -288,10 +288,8 @@ export function Network({
         )}
       </section>
       <p className="network-note">
-        Un contact n’est pas forcément en recrutement. Pour une recherche de
-        joueur en cours,{" "}
         <button onClick={onOpportunities}>
-          voir les opportunités <ArrowRight size={13} aria-hidden="true" />
+          Explorer les opportunités <ArrowRight size={13} aria-hidden="true" />
         </button>
       </p>
     </div>
