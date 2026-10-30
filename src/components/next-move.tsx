@@ -5,18 +5,9 @@ import { IconBadge, Credit, Badge, Modal, SectionHeading, Empty } from "./ui";
 import { Network } from "./network";
 import { ContactDetail } from "./contact-detail";
 import { ProcessSteps } from "./process-steps";
-import { CareerHub } from "./career-hub";
-import { ActionMissions } from "./action-missions";
 import { OpportunityDeadline } from "./opportunity-deadline";
 import { opportunityTiming } from "@/lib/opportunity-time";
-import {
-  careerXp,
-  careerLevel,
-  maxCareerXp,
-  missionDefinitions,
-  missionReady,
-  type MissionId,
-} from "@/lib/career";
+import { careerXp, careerLevel, activityXp } from "@/lib/career";
 import { ProfileCard } from "./player-card";
 import { OpportunityCard } from "./opportunity-card";
 import { ProfileWizard } from "./profile-wizard";
@@ -97,8 +88,8 @@ type ModalState =
 const navItems = [
   {
     id: "dashboard",
-    label: "Carrière",
-    description: "Profil et progression",
+    label: "Accueil",
+    description: "Profil et opportunités",
     icon: House,
   },
   {
@@ -127,7 +118,7 @@ const navItems = [
   },
 ] as const;
 const titles: Record<View, string> = {
-  dashboard: "Ma carrière",
+  dashboard: "Accueil",
   opportunities: "Opportunités",
   network: "Le réseau",
   profile: "Mon profil",
@@ -149,7 +140,6 @@ export default function NextMove() {
   const [search, setSearch] = useState("");
   const [profileTab, setProfileTab] = useState("Vue d’ensemble");
   const [pdfLoading, setPdfLoading] = useState(false);
-  const [celebration, setCelebration] = useState("");
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     const sync = () => setNow(Date.now());
@@ -163,11 +153,6 @@ export default function NextMove() {
       window.removeEventListener("focus", sync);
     };
   }, []);
-  useEffect(() => {
-    if (!celebration) return;
-    const timer = setTimeout(() => setCelebration(""), 3800);
-    return () => clearTimeout(timer);
-  }, [celebration]);
   const notify = (text: string) => setToast(text);
   useEffect(() => {
     try {
@@ -224,7 +209,6 @@ export default function NextMove() {
     try {
       const { downloadCv } = await import("@/lib/cv");
       await downloadCv(p);
-      dispatch({ type: "cv-exported" });
       notify("Ton CV PDF est prêt.");
     } catch {
       notify("Le PDF n’a pas pu être généré. Réessaie dans un instant.");
@@ -250,7 +234,7 @@ export default function NextMove() {
     }
     dispatch({ type: "apply", id });
     notify(
-      "Candidature de démonstration enregistrée. Aucun dossier n’a été envoyé à un club.",
+      `Candidature de démonstration enregistrée · +${activityXp.application} XP. Aucun dossier envoyé à un club.`,
     );
   };
   const unlock = (id: string) => {
@@ -260,33 +244,14 @@ export default function NextMove() {
       notify("Moves de démonstration insuffisants.");
       return;
     }
+    if (state.unlocked.includes(id)) return;
     dispatch({ type: "unlock", id });
-    notify("Contact fictif débloqué et ajouté à tes démarches.");
+    notify(
+      `Contact fictif débloqué et ajouté à tes démarches.${c.cost > 0 ? ` +${activityXp.contact} XP.` : ""}`,
+    );
   };
   const xp = careerXp(state.career);
   const level = careerLevel(xp);
-  const claimMission = (id: MissionId) => {
-    if (state.career.claimed.includes(id) || !missionReady(state, id)) return;
-    const mission = missionDefinitions.find((m) => m.id === id)!;
-    dispatch({ type: "claim-mission", id });
-    const next = xp + mission.xp;
-    setCelebration(
-      next >= 200 && xp < 200
-        ? `+${mission.xp} XP · Style Glace débloqué !`
-        : careerLevel(next).number > careerLevel(xp).number
-          ? `+${mission.xp} XP · Niveau ${careerLevel(next).number} atteint !`
-          : `Objectif validé · +${mission.xp} XP`,
-    );
-  };
-  const startMission = (id: MissionId) => {
-    if (id === "intro") setModal({ type: "onboarding" });
-    else if (id === "favorite") go("opportunities");
-    else if (id === "cv") void exportPdf();
-    else if (id === "application") go("opportunities");
-    else if (id === "outreach")
-      go(state.unlocked.length ? "journey" : "network");
-    else setModal({ type: "guide", id: "message" });
-  };
   const visibleOpps = opportunities.filter(
     (o) =>
       (filter === "Toutes" || o.type === filter) &&
@@ -482,7 +447,7 @@ export default function NextMove() {
             <>
               <div className="page-heading">
                 <div>
-                  <span className="eyebrow">MODE CARRIÈRE / SAISON 26—27</span>
+                  <span className="eyebrow">TON ESPACE / SAISON 26—27</span>
                   <h1>
                     Bonjour, <span>{p.firstName}.</span>
                   </h1>
@@ -661,19 +626,6 @@ export default function NextMove() {
                   {opportunities.slice(0, 3).map(renderOpp)}
                 </div>
               </section>
-              <div className="dashboard-development">
-                <CareerHub
-                  state={state}
-                  onMission={startMission}
-                  onClaim={claimMission}
-                  celebration={celebration}
-                />
-                <ActionMissions
-                  state={state}
-                  onMission={startMission}
-                  onClaim={claimMission}
-                />
-              </div>
               <div className="bottom-discovery">
                 <div className="connection-mark" aria-hidden="true">
                   <span />
@@ -1458,7 +1410,7 @@ export default function NextMove() {
                     onClick={() => {
                       dispatch({ type: "read-guide", id: g.id });
                       notify(
-                        "Guide terminé. Retrouve les XP de cet objectif dans ton mode carrière.",
+                        `Guide terminé · +${activityXp.guide} XP ajoutés automatiquement.`,
                       );
                     }}
                     disabled={state.career.guidesRead.includes(g.id)}
@@ -1594,16 +1546,19 @@ export default function NextMove() {
                 <div>
                   <strong>{level.title}</strong>
                   <p>
-                    {xp} XP{" "}
-                    {xp < maxCareerXp
-                      ? `· ${level.next - xp} XP avant le prochain palier`
-                      : "· Toutes les missions sont validées"}
+                    {xp} XP {`· ${level.next - xp} XP avant le prochain niveau`}
                   </p>
                   <small>
                     Niveau d’activité NEXT MOVE, distinct du niveau sportif.
                   </small>
                 </div>
               </div>
+              <p className="account-xp-note">
+                Tes XP s’ajoutent automatiquement : {activityXp.application} par
+                candidature, {activityXp.contact} par contact payant débloqué et{" "}
+                {activityXp.guide} par guide terminé. Chaque action compte une
+                seule fois. Les recharges de Moves ne rapportent pas d’XP.
+              </p>
               <div className="more-menu">
                 {[
                   {

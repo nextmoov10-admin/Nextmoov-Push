@@ -24,7 +24,7 @@ test("All five sections and the personal space are reachable directly on mobile"
   const nav = page.getByRole("navigation", { name: "Navigation mobile" });
   await expect(nav.getByRole("button")).toHaveCount(5);
   for (const [name, view] of [
-    ["Carrière", "dashboard"],
+    ["Accueil", "dashboard"],
     ["Opportunités", "opportunities"],
     ["Réseau", "network"],
     ["Démarches", "journey"],

@@ -8,12 +8,7 @@ import {
   defaultProfile,
 } from "../src/lib/demo";
 import { createCv } from "../src/lib/cv";
-import {
-  careerXp,
-  careerLevel,
-  maxCareerXp,
-  missionReady,
-} from "../src/lib/career";
+import { careerXp, careerLevel } from "../src/lib/career";
 import { opportunityTiming } from "../src/lib/opportunity-time";
 const demoNow = Date.parse("2026-10-23T12:00:00Z");
 const reducer: typeof reduceAtCurrentTime = (state, action, now = demoNow) =>
@@ -78,51 +73,130 @@ test("CV generation produces a real PDF including Unicode-safe user input", asyn
   assert.ok(bytes.length > 1500);
 });
 
-test("Career XP requires completed missions, cannot be claimed twice, and never changes credits", () => {
+test("XP is automatic, unique per completed action, and unrelated actions grant nothing", () => {
+  let s = reducer(initialState, { type: "favorite", id: "opp-1" });
+  s = reducer(s, {
+    type: "profile",
+    profile: { ...s.profile, bio: "Mon parcours" },
+  });
+  assert.equal(careerXp(s.career), 0);
+  s = reducer(s, { type: "apply", id: "opp-1" });
+  assert.equal(careerXp(s.career), 100);
+  assert.equal(s.credits, 55);
+  assert.deepEqual(reducer(s, { type: "apply", id: "opp-1" }), s);
+  s = reducer(s, { type: "unlock", id: "contact-1" });
+  assert.equal(careerXp(s.career), 150);
+  assert.equal(s.credits, 35);
+  assert.deepEqual(reducer(s, { type: "unlock", id: "contact-1" }), s);
+  s = reducer(s, { type: "read-guide", id: "message" });
+  assert.equal(careerXp(s.career), 200);
+  assert.equal(s.credits, 35);
+  assert.deepEqual(reducer(s, { type: "read-guide", id: "message" }), s);
+  s = reducer(s, { type: "read-guide", id: "cv" });
+  assert.equal(careerXp(s.career), 250);
+  s = reducer(s, { type: "contacted", id: "contact-1" });
+  s = reducer(s, { type: "topup" });
+  s = reducer(s, { type: "unlock", id: "contact-4" });
+  assert.equal(careerXp(s.career), 250);
+  s = reducer(s, { type: "unlock", id: "contact-3" });
+  assert.equal(careerXp(s.career), 300);
+  s = reducer(s, { type: "apply", id: "opp-3" });
+  assert.equal(careerXp(s.career), 400);
+  // JSON represents a free ledger entry's -0 as 0.
   assert.deepEqual(
-    reducer(initialState, { type: "claim-mission", id: "intro" }),
-    initialState,
+    parseSaved(JSON.stringify(s)),
+    JSON.parse(JSON.stringify(s)),
   );
-  const ready = reducer(initialState, { type: "favorite", id: "opp-1" });
-  const claimed = reducer(ready, { type: "claim-mission", id: "favorite" });
-  assert.deepEqual(claimed.career.claimed, ["favorite"]);
-  assert.equal(claimed.credits, 80);
-  assert.deepEqual(
-    reducer(claimed, { type: "claim-mission", id: "favorite" }),
-    claimed,
-  );
-  const paid = reducer(initialState, { type: "apply", id: "opp-1" });
-  assert.deepEqual(paid.career, initialState.career);
 });
-test("Glace card style unlocks only at 200 preparation XP", () => {
+test("Rejected actions never award XP and levels continue beyond the old mission cap", () => {
+  for (const action of [
+    { type: "unlock", id: "contact-1" },
+    { type: "apply", id: "opp-1" },
+    { type: "read-guide", id: "unknown" },
+    { type: "unlock", id: "unknown" },
+  ] as const) {
+    const empty = { ...initialState, credits: 0 };
+    assert.deepEqual(reducer(empty, action), empty);
+  }
+  assert.equal(
+    careerXp(
+      reducer(
+        initialState,
+        { type: "apply", id: "opp-1" },
+        Date.parse("2026-11-01"),
+      ).career,
+    ),
+    0,
+  );
+  assert.equal(careerLevel(600).number, 7);
+  assert.equal(careerLevel(600).next, 700);
+});
+test("Glace unlocks at 200 automatic XP and reset clears progression", () => {
   assert.deepEqual(
     reducer(initialState, { type: "card-style", style: "ice" }),
     initialState,
   );
-  let s = reducer(initialState, { type: "favorite", id: "opp-1" });
-  s = reducer(s, { type: "claim-mission", id: "favorite" });
+  let s = reducer(initialState, { type: "apply", id: "opp-1" });
   s = reducer(s, { type: "read-guide", id: "message" });
-  s = reducer(s, { type: "claim-mission", id: "guide" });
-  s = reducer(s, { type: "cv-exported" });
-  s = reducer(s, { type: "claim-mission", id: "cv" });
+  assert.deepEqual(reducer(s, { type: "card-style", style: "ice" }), s);
+  s = reducer(s, { type: "read-guide", id: "cv" });
   s = reducer(s, { type: "card-style", style: "ice" });
   assert.equal(s.career.cardStyle, "ice");
   assert.deepEqual(parseSaved(JSON.stringify(s)), s);
   assert.deepEqual(reducer(s, { type: "reset" }), initialState);
 });
-test("Existing prototype saves migrate without losing profiles or purchases", () => {
-  const saved = reducer(initialState, { type: "unlock", id: "contact-1" });
-  const { career, ...legacy } = saved;
-  assert.deepEqual(parseSaved(JSON.stringify(legacy)), saved);
+test("Legacy migration preserves acquired XP and purchases without double counting", () => {
+  const purchased = reducer(initialState, { type: "unlock", id: "contact-1" });
+  const { career, ...legacy } = purchased;
+  assert.deepEqual(parseSaved(JSON.stringify(legacy)), purchased);
+  const old = {
+    ...purchased,
+    career: {
+      claimed: ["intro", "favorite", "cv"],
+      cvExported: true,
+      guidesRead: [],
+      cardStyle: "ice",
+    },
+  };
+  const migrated = parseSaved(JSON.stringify(old))!;
+  assert.equal(migrated.career.xp, 225);
+  assert.equal(migrated.career.cardStyle, "ice");
+  assert.equal(migrated.credits, purchased.credits);
+  assert.deepEqual(migrated.unlocked, purchased.unlocked);
+  assert.deepEqual(parseSaved(JSON.stringify(migrated)), migrated);
+  assert.deepEqual(
+    reducer(migrated, { type: "unlock", id: "contact-1" }),
+    migrated,
+  );
+  assert.equal(
+    reducer(migrated, { type: "read-guide", id: "message" }).career.xp,
+    275,
+  );
+  const completed = {
+    ...old,
+    career: { ...old.career, claimed: ["guide"], guidesRead: ["message"] },
+  };
+  const updated = parseSaved(JSON.stringify(completed))!;
+  assert.equal(updated.career.xp, 100); // paid contact + guide, not another 75 XP
+  assert.deepEqual(
+    reducer(updated, { type: "read-guide", id: "message" }),
+    updated,
+  );
   assert.equal(
     parseSaved(
       JSON.stringify({
-        ...saved,
-        career: { ...career, claimed: ["favorite", "favorite"] },
+        ...old,
+        career: { ...old.career, claimed: ["favorite", "favorite"] },
       }),
     ),
     null,
   );
+  for (const xp of [-1, 1.5, "100", null]) {
+    assert.equal(
+      parseSaved(JSON.stringify({ ...purchased, career: { ...career, xp } })),
+      null,
+    );
+  }
 });
 
 test("An expired opportunity never debits Moves, including the exact closing instant", () => {
@@ -153,37 +227,6 @@ test("Deadline labels use elapsed time and fail closed for invalid dates", () =>
   );
   assert.equal(opportunityTiming(closesAt, end).closed, true);
   assert.equal(opportunityTiming("invalid", demoNow).closed, true);
-});
-
-test("Action missions require a submitted application or an acquired, contacted person", () => {
-  assert.equal(missionReady(initialState, "application"), false);
-  assert.equal(missionReady(initialState, "outreach"), false);
-  assert.deepEqual(
-    reducer(initialState, { type: "contacted", id: "contact-1" }),
-    initialState,
-  );
-  assert.deepEqual(
-    reducer(initialState, { type: "claim-mission", id: "outreach" }),
-    initialState,
-  );
-  let s = reducer(initialState, { type: "apply", id: "opp-1" });
-  assert.equal(careerXp(s.career), 0);
-  s = reducer(s, { type: "claim-mission", id: "application" });
-  assert.equal(careerXp(s.career), 100);
-  assert.equal(careerLevel(careerXp(s.career)).number, 2);
-  assert.deepEqual(reducer(s, { type: "claim-mission", id: "application" }), s);
-  s = reducer(s, { type: "unlock", id: "contact-1" });
-  assert.equal(missionReady(s, "outreach"), false);
-  s = reducer(s, { type: "contacted", id: "contact-1" });
-  const beforeClaim = s.credits;
-  s = reducer(s, { type: "claim-mission", id: "outreach" });
-  assert.equal(s.credits, beforeClaim);
-  assert.equal(careerXp(s.career), 250);
-  assert.deepEqual(reducer(s, { type: "claim-mission", id: "outreach" }), s);
-  assert.deepEqual(parseSaved(JSON.stringify(s)), s);
-  assert.equal(careerXp(reducer(s, { type: "topup" }).career), 250);
-  assert.equal(careerLevel(maxCareerXp).number, 6);
-  assert.equal(careerLevel(maxCareerXp).next, maxCareerXp);
 });
 
 test("Portrait migration preserves existing wallets and removes unsafe image sources", () => {

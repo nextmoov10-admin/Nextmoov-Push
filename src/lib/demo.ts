@@ -9,11 +9,10 @@ export type { Contact, Opportunity } from "./catalogue";
 import {
   initialCareer,
   careerXp,
-  missionDefinitions,
-  missionReady,
+  activityXp,
+  legacyMissionXp,
   type CareerState,
   type CardStyle,
-  type MissionId,
 } from "./career";
 import { opportunityTiming } from "./opportunity-time";
 export type View =
@@ -137,8 +136,6 @@ export function completion(p: Profile) {
   );
 }
 export type Action =
-  | { type: "claim-mission"; id: MissionId }
-  | { type: "cv-exported" }
   | { type: "read-guide"; id: string }
   | { type: "card-style"; style: CardStyle }
   | { type: "profile"; profile: Profile }
@@ -154,23 +151,6 @@ export function reducer(
   now = Date.now(),
 ): DemoState {
   if (action.type === "reset") return structuredClone(initialState);
-  if (action.type === "claim-mission") {
-    if (
-      !missionDefinitions.some((m) => m.id === action.id) ||
-      state.career.claimed.includes(action.id) ||
-      !missionReady(state, action.id)
-    )
-      return state;
-    return {
-      ...state,
-      career: {
-        ...state.career,
-        claimed: [...state.career.claimed, action.id],
-      },
-    };
-  }
-  if (action.type === "cv-exported")
-    return { ...state, career: { ...state.career, cvExported: true } };
   if (action.type === "read-guide") {
     if (
       !guides.some((g) => g.id === action.id) ||
@@ -182,6 +162,7 @@ export function reducer(
       career: {
         ...state.career,
         guidesRead: [...state.career.guidesRead, action.id],
+        xp: state.career.xp + activityXp.guide,
       },
     };
   }
@@ -244,6 +225,16 @@ export function reducer(
   return {
     ...state,
     credits: state.credits - item.cost,
+    career: {
+      ...state.career,
+      xp:
+        state.career.xp +
+        (action.type === "apply"
+          ? activityXp.application
+          : item.cost > 0
+            ? activityXp.contact
+            : 0),
+    },
     [action.type === "apply" ? "applications" : "unlocked"]: [...list, item.id],
     ledger: [
       {
@@ -303,22 +294,65 @@ export function parseSaved(value: string | null): DemoState | null {
       )
     )
       return null;
-    if (s.career === undefined) s.career = structuredClone(initialCareer);
     const c = s.career;
     if (
-      !c ||
-      typeof c.cvExported !== "boolean" ||
-      !Array.isArray(c.claimed) ||
-      !c.claimed.every((id: unknown) =>
-        missionDefinitions.some((m) => m.id === id),
-      ) ||
-      new Set(c.claimed).size !== c.claimed.length ||
-      !Array.isArray(c.guidesRead) ||
-      !c.guidesRead.every((id: unknown) => guides.some((g) => g.id === id)) ||
-      !["volt", "carbon", "ice"].includes(c.cardStyle)
+      c !== undefined &&
+      (!c ||
+        !Array.isArray(c.guidesRead) ||
+        !c.guidesRead.every((id: unknown) => guides.some((g) => g.id === id)) ||
+        !["volt", "carbon", "ice"].includes(c.cardStyle))
     )
       return null;
-    if (c.cardStyle === "ice" && careerXp(c) < 200) c.cardStyle = "volt";
+    if (c?.version === 2) {
+      if (!Number.isSafeInteger(c.xp) || c.xp < 0) return null;
+      s.career = {
+        version: 2,
+        xp: c.xp,
+        guidesRead: [...new Set(c.guidesRead)],
+        cardStyle: c.cardStyle,
+      };
+    } else {
+      if (
+        c &&
+        (c.version !== undefined ||
+          typeof c.cvExported !== "boolean" ||
+          !Array.isArray(c.claimed) ||
+          !c.claimed.every(
+            (id: unknown) =>
+              typeof id === "string" && Object.hasOwn(legacyMissionXp, id),
+          ) ||
+          new Set(c.claimed).size !== c.claimed.length)
+      )
+        return null;
+      const guidesRead = [...new Set<string>(c?.guidesRead ?? [])];
+      const earned =
+        new Set(
+          s.applications.filter((id: string) =>
+            opportunities.some((o) => o.id === id),
+          ),
+        ).size *
+          activityXp.application +
+        new Set(
+          s.unlocked.filter((id: string) =>
+            contacts.some((contact) => contact.id === id && contact.cost > 0),
+          ),
+        ).size *
+          activityXp.contact +
+        guidesRead.length * activityXp.guide;
+      const legacyEarned = (c?.claimed ?? []).reduce(
+        (sum: number, id: string) => sum + legacyMissionXp[id],
+        0,
+      );
+      // Preserve earned points without counting both old missions and their actions.
+      s.career = {
+        version: 2,
+        xp: Math.max(earned, legacyEarned),
+        guidesRead,
+        cardStyle: c?.cardStyle ?? "volt",
+      };
+    }
+    if (s.career.cardStyle === "ice" && careerXp(s.career) < 200)
+      s.career.cardStyle = "volt";
     return s as DemoState;
   } catch {
     return null;

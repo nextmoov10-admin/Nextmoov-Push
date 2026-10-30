@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures";
 
-test("Moves, level and action rewards stay consistent after reload", async ({
+test("Purchases award XP automatically once and survive reload", async ({
   page,
 }) => {
   await page.goto("/");
@@ -8,19 +8,17 @@ test("Moves, level and action rewards stay consistent after reload", async ({
     page.getByLabel("Niveau NEXT MOVE 1", { exact: true }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Trouver une opportunité", exact: true })
+    .getByRole("button", { name: "Explorer les opportunités", exact: true })
     .click();
   const offer = page.locator(".opportunity-card").first();
-  await expect(offer.locator("time")).toContainText("28 oct. 2026");
+  await offer.getByRole("button", { name: "Découvrir", exact: true }).click();
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await expect(
+    page.getByLabel("Niveau NEXT MOVE 1", { exact: true }),
+  ).toBeVisible();
   await offer.getByRole("button", { name: "Découvrir", exact: true }).click();
   await page.getByRole("button", { name: "Tester la candidature" }).click();
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
-  await page.goto("/#dashboard");
-  await page
-    .getByRole("button", {
-      name: "Récupérer 100 XP : Fais entrer ton profil en jeu",
-    })
-    .click();
   await expect(
     page.getByLabel("Niveau NEXT MOVE 2", { exact: true }),
   ).toBeVisible();
@@ -30,17 +28,12 @@ test("Moves, level and action rewards stay consistent after reload", async ({
     }),
   ).toBeVisible();
   await page.reload();
+  await offer.getByRole("button", { name: "Candidature envoyée" }).click();
   await expect(
-    page.getByLabel("Niveau NEXT MOVE 2", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", {
-      name: "Fais entrer ton profil en jeu : XP récupérés",
-    }),
-  ).toBeDisabled();
-  await page
-    .getByRole("button", { name: "Choisir un contact", exact: true })
-    .click();
+    page.getByRole("button", { name: "Tester la candidature" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await page.goto("/#network");
   await page
     .locator(".connection-card")
     .first()
@@ -51,15 +44,7 @@ test("Moves, level and action rewards stay consistent after reload", async ({
     .getByRole("button", { name: "Retrouver dans mes démarches" })
     .click();
   await page.getByRole("button", { name: "À contacter", exact: true }).click();
-  await page.goto("/#dashboard");
-  await page
-    .getByRole("button", {
-      name: "Récupérer 150 XP : Lance la première discussion",
-    })
-    .click();
-  await expect(
-    page.getByLabel("Niveau NEXT MOVE 3", { exact: true }),
-  ).toBeVisible();
+  await page.reload();
   await expect(
     page.getByRole("button", {
       name: "Portefeuille : 35 Moves de démonstration",
@@ -68,7 +53,8 @@ test("Moves, level and action rewards stay consistent after reload", async ({
   await page
     .getByRole("button", { name: "Ouvrir mon espace personnel" })
     .click();
-  await expect(page.getByRole("dialog")).toContainText("250 XP");
+  await expect(page.locator(".account-progression")).toContainText("150 XP");
+  await expect(page.getByRole("dialog")).not.toContainText("missions");
 });
 
 test("A deadline expiring while the detail is open blocks the application", async ({

@@ -174,3 +174,14 @@ Le Réseau conserve une recherche immédiate, des critères combinables et un pr
 Les inspirations, les couleurs et la provenance des éléments sont consignées dans `design-assets.json`, entrée `clubhouse_v12`. Aucun nouveau portrait généré ni actif de marque d’un autre site n’a été ajouté. Les mouvements restent brefs et désactivables par la préférence système de réduction des animations.
 
 Validation du 28 octobre 2026 : export de production et TypeScript réussis, 14 tests métier et 32 tests navigateur réussis. Après le dernier ajustement du menu, les 8 contrôles ciblés de navigation, d’accessibilité et de responsive sont passés (6 dans la première exécution, 2 après interruption du processus). Les sept vues sont contrôlées à 320, 390, 768, 1024 et 1440 pixels sans débordement horizontal. Captures inspectées sur ordinateur, tablette et téléphone ; préférence `prefers-reduced-motion` vérifiée. Les essais physiques sur iOS/Safari et Android restent à faire. Le prototype conserve ses données locales fictives et ne réalise aucun paiement réel.
+
+
+## Accueil simplifié et XP automatiques — révision 13
+
+L’entrée Carrière devient Accueil. Les chapitres, missions, célébrations et boutons de récupération d’XP sont retirés. Le niveau reste à côté de l’avatar ; son explication est regroupée dans l’espace personnel. Les composants `career-hub.tsx` et `action-missions.tsx` sont supprimés.
+
+Le barème provisoire est centralisé dans `src/lib/career.ts` : 100 XP par candidature acceptée par le prototype, 50 XP par contact payant débloqué, 50 XP par guide marqué terminé. Chaque contact, candidature ou guide ne compte qu’une fois. Les points sont attribués dans la même transition que l’action réussie. Favoris, CV, modifications du profil, changement de statut d’un contact, contacts gratuits, recharges et opérations refusées ne donnent pas d’XP. Les niveaux progressent tous les 100 XP sans le plafond des anciennes missions. Le style Glace reste accessible à 200 XP.
+
+Le format de progression passe en version 2, dans la même sauvegarde locale. Les anciens profils, achats et guides restent conservés. La migration retient le maximum entre les XP déjà récupérés et ceux des actions historiques éligibles, sans additionner les deux mécanismes. Elle ne se répète pas après sauvegarde. Les futurs achats réels et le suivi des cours devront être validés côté serveur ; ici, la fin d’un guide est déclarée avec le bouton existant.
+
+Validation : compilation et TypeScript réussis, 14 tests métier et 32 tests navigateur réussis. Les nouveaux cas couvrent plusieurs achats successifs, les guides terminés, les doublons, les actions refusées, la migration et le déblocage du style Glace. Contrôles d’accessibilité et de responsive sur les sept vues conservés ; accueil ordinateur et espace personnel mobile inspectés visuellement.

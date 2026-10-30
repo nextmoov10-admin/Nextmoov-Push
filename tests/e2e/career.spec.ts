@@ -1,59 +1,60 @@
 import { test, expect } from "./fixtures";
 
-test("Preparation missions unlock a card style once and survive reload without spending credits", async ({
+test("Home has no missions and completed guides automatically unlock a style", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.locator(".mission-details summary").click();
+  await expect(page.locator(".career-hub, .action-missions")).toHaveCount(0);
+  await expect(
+    page.getByText(/MODE CARRIÈRE|CHAPITRE|Récupérer.*XP/),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Glace, déblocage à 200 XP" }),
   ).toBeDisabled();
   await page
     .getByRole("button", { name: "Ajouter FC Horizon aux favoris" })
     .click();
+  await expect(
+    page.getByLabel("Niveau NEXT MOVE 1", { exact: true }),
+  ).toBeVisible();
+  for (let i = 0; i < 3; i++) {
+    await page.goto("/#guides");
+    await page.locator(".guide-card").nth(i).click();
+    await page
+      .getByRole("button", { name: "Marquer ce guide comme terminé" })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Guide terminé", exact: true }),
+    ).toBeDisabled();
+    await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  }
+  await page.goto("/#network");
   await page
-    .getByRole("button", { name: "Récupérer 50 XP : Repère ton prochain défi" })
+    .locator(".connection-card")
+    .first()
+    .getByRole("button", { name: "Débloquer", exact: true })
     .click();
-  await expect(page.getByTestId("career-xp")).toContainText("50");
-  await page
-    .getByRole("button", { name: "Lire le guide : Entre dans le vestiaire" })
-    .click();
-  await page
-    .getByRole("button", { name: "Marquer ce guide comme terminé" })
-    .click();
+  await page.getByRole("button", { name: "Tester le déblocage" }).click();
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Récupérer 75 XP : Entre dans le vestiaire" })
-    .click();
-  await expect(page.getByTestId("career-xp")).toContainText("125");
-  const download = page.waitForEvent("download");
-  await page
-    .getByRole("button", { name: "Créer mon CV : Prépare ta carte de visite" })
-    .click();
-  expect(await (await download).failure()).toBeNull();
-  await page
-    .getByRole("button", {
-      name: "Récupérer 75 XP : Prépare ta carte de visite",
-    })
-    .click();
-  await expect(page.getByTestId("career-xp")).toContainText("200");
+  await page.goto("/#dashboard");
   await page.getByRole("button", { name: "Style Glace", exact: true }).click();
   await page.reload();
-  await page.locator(".mission-details summary").click();
   await expect(
     page.getByRole("button", { name: "Style Glace", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByTestId("career-xp")).toContainText("200");
   await expect(
-    page.getByRole("button", {
-      name: "Prépare ta carte de visite : XP récupérés",
-    }),
-  ).toBeDisabled();
-  await expect(
-    page.getByRole("button", {
-      name: "Portefeuille : 80 Moves de démonstration",
-    }),
+    page.getByLabel("Niveau NEXT MOVE 3", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Mon poste", exact: true }).click();
   await expect(page.getByLabel("Poste déclaré : Milieu central")).toBeVisible();
+  await page.goto("/#guides");
+  await page.locator(".guide-card").first().click();
+  await expect(
+    page.getByRole("button", { name: "Guide terminé", exact: true }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Ouvrir mon espace personnel" })
+    .click();
+  await expect(page.locator(".account-progression")).toContainText("200 XP");
 });
