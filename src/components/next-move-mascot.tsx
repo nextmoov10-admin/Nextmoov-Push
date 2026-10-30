@@ -1,7 +1,10 @@
 import { useId } from "react";
 import type { ContactCharacter } from "@/lib/catalogue";
 
-const wardrobe: Record<ContactCharacter, { light: string; dark: string }> = {
+type PortraitRole = ContactCharacter | "player";
+
+const wardrobe: Record<PortraitRole, { light: string; dark: string }> = {
+  player: { light: "#3b4e42", dark: "#101d15" },
   coach: { light: "#404946", dark: "#141a18" },
   staff: { light: "#535d58", dark: "#252c29" },
   trainer: { light: "#303c36", dark: "#101a14" },
@@ -15,10 +18,12 @@ export function NextMoveMascot({
   role = "coach",
   className = "",
   closeUp = false,
+  avatar = false,
 }: {
-  role?: ContactCharacter;
+  role?: PortraitRole;
   className?: string;
   closeUp?: boolean;
+  avatar?: boolean;
 }) {
   // Every card owns its paint servers, including repeated roles and open dialogs.
   const id = useId().replace(/:/g, "");
@@ -34,7 +39,10 @@ export function NextMoveMascot({
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={closeUp ? "80 20 240 320" : "0 0 400 360"}
+      viewBox={
+        avatar ? "96 25 208 260" : closeUp ? "80 20 240 320" : "0 0 400 360"
+      }
+      preserveAspectRatio={avatar ? "xMidYMid slice" : "xMidYMid meet"}
       fill="none"
       className={`nm-mascot nm-contact-portrait mascot-${role} ${className}`}
       aria-hidden="true"
@@ -274,6 +282,81 @@ export function NextMoveMascot({
             opacity=".28"
           />
         </g>
+
+        {role === "player" && (
+          <>
+            <path
+              d="m164 190 14-10q22 25 44 0l14 10q-36 48-72 0Z"
+              fill={paint("collar")}
+            />
+            <path d="m178 182q22 24 44 0" stroke="#101c14" strokeWidth="5" />
+            <path
+              d="m166 192q34 43 68 0"
+              stroke="#b9d2c0"
+              strokeOpacity=".4"
+              strokeWidth=".8"
+            />
+            <path
+              d="m112 209 36 15m104 0 36-15"
+              stroke={paint("accent")}
+              strokeWidth="5"
+            />
+            <path
+              d="m112 214 35 15m106 0 35-15"
+              stroke="#b2e7bc"
+              strokeOpacity=".35"
+              strokeWidth=".8"
+            />
+            <path
+              d="m128 245 72 32 72-32"
+              stroke="#28f041"
+              strokeWidth="6"
+              strokeLinejoin="round"
+            />
+            <path
+              d="m128 252 72 32 72-32"
+              stroke="#9bbaa5"
+              strokeOpacity=".35"
+              strokeWidth=".8"
+            />
+            <path
+              d="m79 266 47 11m148 0 47-11"
+              stroke="#587663"
+              strokeWidth="6"
+            />
+            <path
+              d="m79 264 47 11m148 0 47-11"
+              stroke="#9ab8a5"
+              strokeOpacity=".5"
+              strokeWidth=".8"
+            />
+            <path
+              d="m113 217 24 31-9 30m159-61-24 31 9 30"
+              stroke="#a1b8a9"
+              strokeOpacity=".25"
+              strokeWidth=".8"
+              strokeDasharray="1 2"
+            />
+            <text
+              x="200"
+              y="306"
+              fill="#cbd8ce"
+              textAnchor="middle"
+              fontFamily="Barlow Condensed, Arial Narrow, sans-serif"
+              fontWeight="600"
+              fontSize="13"
+              letterSpacing="2"
+            >
+              NEXT MOVE
+            </text>
+            <path
+              d="M183 314h34"
+              stroke="#7a9785"
+              strokeOpacity=".45"
+              strokeWidth=".8"
+            />
+          </>
+        )}
 
         {role === "coach" && (
           <>

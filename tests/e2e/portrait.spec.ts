@@ -9,6 +9,12 @@ test("A player can save, reload and remove a local portrait", async ({
   page,
 }) => {
   await page.goto("/");
+  await expect(
+    page
+      .locator(".player-default-portrait .mascot-player")
+      .filter({ visible: true }),
+  ).toBeVisible();
+  await expect(page.locator(".avatar-button .mascot-player")).toBeVisible();
   await page
     .getByRole("button", { name: "Ajouter ma photo", exact: true })
     .filter({ visible: true })
@@ -39,6 +45,9 @@ test("A player can save, reload and remove a local portrait", async ({
   await expect(
     page.getByAltText("Portrait de Alex Martin").filter({ visible: true }),
   ).toBeVisible();
+  await expect(page.locator(".player-default-portrait")).toHaveCount(0);
+  await expect(page.locator(".avatar-button > img")).toBeVisible();
+  await expect(page.locator(".avatar-button .mascot-player")).toHaveCount(0);
   await page
     .getByRole("button", { name: "Changer ma photo", exact: true })
     .filter({ visible: true })
@@ -47,6 +56,9 @@ test("A player can save, reload and remove a local portrait", async ({
     .getByRole("button", { name: "Retirer ma photo", exact: true })
     .click();
   await expect(page.getByAltText("Aperçu de ta photo")).toHaveCount(0);
+  await expect(
+    page.locator(".photo-picker-preview .mascot-player"),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
   await page
@@ -54,6 +66,12 @@ test("A player can save, reload and remove a local portrait", async ({
     .click();
   await page.reload();
   await expect(page.getByAltText("Portrait de Alex Martin")).toHaveCount(0);
+  await expect(
+    page
+      .locator(".player-default-portrait .mascot-player")
+      .filter({ visible: true }),
+  ).toBeVisible();
+  await expect(page.locator(".avatar-button .mascot-player")).toBeVisible();
   await expect(
     page
       .getByRole("button", { name: "Ajouter ma photo", exact: true })

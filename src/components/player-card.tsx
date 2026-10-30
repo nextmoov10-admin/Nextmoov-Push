@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { NextMoveMascot } from "./next-move-mascot";
 import { ArrowUpRight, Camera, Check, LockKeyhole } from "lucide-react";
 import type { Profile } from "@/lib/demo";
 import type { CardStyle } from "@/lib/career";
@@ -88,13 +89,8 @@ export function ProfileCard({
                   alt={`Portrait de ${profile.firstName} ${profile.lastName}`}
                 />
               ) : (
-                <div className="player-identity" aria-hidden="true">
-                  <img src="/images/brand-icon.png" alt="" />
-                  <span>
-                    {profile.firstName[0]}
-                    {profile.lastName[0]}
-                  </span>
-                  <small>TON NOM. TON HISTOIRE.</small>
+                <div className="player-default-portrait" aria-hidden="true">
+                  <NextMoveMascot role="player" closeUp />
                 </div>
               )}
               <button className="portrait-edit" onClick={onPhoto}>

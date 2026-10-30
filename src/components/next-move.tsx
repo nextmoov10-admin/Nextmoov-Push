@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { IconBadge, Credit, Badge, Modal, SectionHeading, Empty } from "./ui";
 import { Network } from "./network";
 import { AuthEntry } from "./auth-entry";
+import { NextMoveMascot } from "./next-move-mascot";
 import { ContactDetail } from "./contact-detail";
 import { ProcessSteps } from "./process-steps";
 import { OpportunityDeadline } from "./opportunity-deadline";
@@ -29,7 +30,6 @@ import {
   Coins,
   Download,
   ExternalLink,
-  FileText,
   Flag,
   Footprints,
   Globe2,
@@ -41,7 +41,6 @@ import {
   Menu,
   MessageCircle,
   Plus,
-  Search,
   Settings2,
   ShieldCheck,
   Target,
@@ -79,7 +78,6 @@ type ModalState =
         | "wallet"
         | "onboarding"
         | "notifications"
-        | "search"
         | "more"
         | "plans"
         | "help"
@@ -138,7 +136,6 @@ export default function NextMove() {
   const [filter, setFilter] = useState("Toutes");
   const [region, setRegion] = useState("Toutes les régions");
   const [query, setQuery] = useState("");
-  const [search, setSearch] = useState("");
   const [profileTab, setProfileTab] = useState("Vue d’ensemble");
   const [pdfLoading, setPdfLoading] = useState(false);
   const [now, setNow] = useState<number | null>(null);
@@ -181,16 +178,6 @@ export default function NextMove() {
     const timer = setTimeout(() => setToast(""), 4500);
     return () => clearTimeout(timer);
   }, [toast]);
-  useEffect(() => {
-    const listener = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        setModal({ type: "search" });
-      }
-    };
-    window.addEventListener("keydown", listener);
-    return () => window.removeEventListener("keydown", listener);
-  }, []);
   const dispatch = (action: Parameters<typeof reducer>[1]) =>
     setState((s) => reducer(s, action));
   const go = (next: View) => {
@@ -391,14 +378,6 @@ export default function NextMove() {
           <div className="topbar-actions">
             <AuthEntry onAction={(action) => action === "profile" ? go("profile") : setModal({ type: action })} />
             <button
-              className="search-trigger"
-              onClick={() => setModal({ type: "search" })}
-            >
-              <Search size={16} />
-              <span>Rechercher</span>
-              <kbd>⌘ K</kbd>
-            </button>
-            <button
               className="wallet-button"
               onClick={() => setModal({ type: "wallet" })}
               aria-label={`Portefeuille : ${state.credits} Moves de démonstration`}
@@ -434,7 +413,7 @@ export default function NextMove() {
                 {p.photo ? (
                   <img src={p.photo} alt="" />
                 ) : (
-                  `${p.firstName[0]}${p.lastName[0]}`
+                  <NextMoveMascot role="player" avatar />
                 )}
               </span>
             </button>
@@ -1465,75 +1444,6 @@ export default function NextMove() {
               >
                 Voir mes démarches <ArrowRight size={16} />
               </button>
-            </div>
-          )}
-          {modal.type === "search" && (
-            <div className="modal-content">
-              <span className="eyebrow">TROUVE TON PROCHAIN MOUVEMENT</span>
-              <h2>Qu’est-ce qui t’intéresse ?</h2>
-              <label className="search-field full">
-                <Search size={18} />
-                <input
-                  autoFocus
-                  aria-label="Recherche globale"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Un poste, une ville, un conseil…"
-                />
-              </label>
-              <div className="search-results">
-                {opportunities
-                  .filter((o) =>
-                    `${o.title} ${o.club} ${o.position} ${o.city}`
-                      .toLowerCase()
-                      .includes(search.toLowerCase()),
-                  )
-                  .map((o) => (
-                    <button key={o.id} onClick={() => openOpp(o.id)}>
-                      <IconBadge tone={o.color}>
-                        <Flag size={17} />
-                      </IconBadge>
-                      <span>
-                        <strong>{o.club}</strong>
-                        <small>
-                          {o.type} · {o.city} · {o.position}
-                        </small>
-                      </span>
-                      <ArrowUpRight size={17} />
-                    </button>
-                  ))}
-                {guides
-                  .filter((g) =>
-                    `${g.title} ${g.tag}`
-                      .toLowerCase()
-                      .includes(search.toLowerCase()),
-                  )
-                  .map((g) => (
-                    <button
-                      key={g.id}
-                      onClick={() => setModal({ type: "guide", id: g.id })}
-                    >
-                      <IconBadge tone={g.color}>
-                        <FileText size={17} />
-                      </IconBadge>
-                      <span>
-                        <strong>{g.title}</strong>
-                        <small>Conseil · {g.duration}</small>
-                      </span>
-                      <ArrowUpRight size={17} />
-                    </button>
-                  ))}
-                {![
-                  ...opportunities.map(
-                    (o) => `${o.title} ${o.club} ${o.position} ${o.city}`,
-                  ),
-                  ...guides.map((g) => `${g.title} ${g.tag}`),
-                ].some((s) =>
-                  s.toLowerCase().includes(search.toLowerCase()),
-                ) && (
-                  <p>Aucun résultat. Essaie « milieu », « Paris » ou « CV ».</p>
-                )}
-              </div>
             </div>
           )}
           {modal.type === "more" && (

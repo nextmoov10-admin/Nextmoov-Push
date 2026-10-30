@@ -236,3 +236,11 @@ Les six silhouettes validées sont conservées. La finition ajoute une lumière 
 La finition utilise uniquement les tracés, dégradés et motifs du SVG partagé, sans filtres de flou ni animation supplémentaire. Validation : compilation et typage réussis ; comparaison visuelle des six tenues, du catalogue, des détails et de l’inscription. Aucun débordement à 320, 390, 768 et 1440 pixels ; aucune référence SVG manquante ni aucun identifiant dupliqué dans le catalogue.
 
 Les 6 tests navigateur Réseau passent sur ordinateur et mobile, y compris l’accessibilité de la fenêtre de contact et les parcours de déblocage existants.
+
+## Joueur par défaut et en-tête simplifié — révision 18
+
+La silhouette anonyme possède désormais une tenue de joueur : maillot NEXT MOVE avec accents verts. Elle remplace les initiales et l’ancien visuel N quand aucune photo n’est définie, dans la carte joueur commune à l’accueil et au profil, l’avatar supérieur et l’éditeur de photo. Une photo ajoutée prend la priorité ; son retrait rétablit la silhouette. Le cadrage de l’avatar est adapté à sa petite taille.
+
+Le bouton de recherche générale, sa fenêtre, son état et l’écouteur Ctrl/Commande K sont supprimés. La recherche et les filtres propres au Réseau sont conservés. Le logo original garde ses proportions et son fichier ; sa composition à l’écran élimine le rectangle noir sur les surfaces sombres, sans redessiner la marque.
+
+Validation : compilation et typage réussis, 8 tests navigateur réussis sur ordinateur et mobile. Ils couvrent ajout/rechargement/retrait de photo avec restauration du joueur par défaut, navigation, proportions du logo et accessibilité des sept vues et de l’éditeur. Inspection visuelle de l’accueil, du profil, du logo et du petit avatar. Aucun débordement à 320, 390, 768 et 1440 pixels. Ctrl K et Commande K ne sont plus interceptés par l’application.

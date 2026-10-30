@@ -2136,3 +2136,12 @@ button.auth-entry { background:none; border:0; padding:0; cursor:pointer; font-f
   .connection-card .connection-character { width:178px; height:160px; left:calc(50% - 89px); bottom:-4px; }
   .role-trainer .connection-role-word { top:78px; font-size:23px; }
 }
+
+/* Original wordmark: blend its black backing into each dark brand surface. */
+.brand img, .mobile-brand img, .auth-brand img, .card-wordmark { mix-blend-mode:screen; }
+/* One shared player illustration wherever a personal portrait is absent. */
+.player-default-portrait { position:absolute; inset:-4px 0 -8px 40px; pointer-events:none; mask-image:linear-gradient(#000 78%, transparent); }
+.player-default-portrait > .nm-mascot { width:100%; height:100%; }
+.avatar-button { background:#202a24; }
+.avatar-button > .nm-mascot { display:block; width:100%; height:100%; flex:none; }
+.photo-picker-preview > .nm-mascot { width:100%; height:100%; }

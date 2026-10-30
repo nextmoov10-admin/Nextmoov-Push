@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Camera } from "lucide-react";
+import { NextMoveMascot } from "./next-move-mascot";
 
 /** Decode and resize locally. Never send a prototype portrait to a server. */
 async function preparePortrait(file: File): Promise<string> {
@@ -57,7 +58,7 @@ export function PhotoPicker({
           {value ? (
             <img src={value} alt="Aperçu de ta photo" />
           ) : (
-            <Camera size={24} aria-hidden="true" />
+            <NextMoveMascot role="player" closeUp />
           )}
         </div>
         <div className="photo-picker-controls">

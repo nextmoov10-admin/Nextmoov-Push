@@ -178,5 +178,12 @@
     ],
     "source": "Editable SVG in src/components/next-move-mascot.tsx; no raster images, new likenesses or changes to the surrounding UI.",
     "performance": "SVG gradients, low-opacity patterns and a body clip; no blur filters or continuous animation. Paint-server IDs remain unique per instance."
+  },
+  "player_default_v18": {
+    "date": "2026-10-30",
+    "portrait": "Player variant of the approved anonymous bust: NEXT MOVE football jersey, green shoulder piping and chest chevron. Uses the existing refined SVG silhouette and materials.",
+    "placement": "Default portrait in the shared player card, profile-photo picker and top-right avatar; an uploaded photo always takes priority. Avatar framing is tighter than the full card.",
+    "wordmark": "Original supplied PNG preserved. Screen blending removes the visible black rectangle on dark UI surfaces, consistently across sidebar, mobile header, card and authentication.",
+    "navigation": "Global search button, modal, state and Ctrl/Command K listener removed; feature-specific catalogue search is unchanged."
   }
 }
