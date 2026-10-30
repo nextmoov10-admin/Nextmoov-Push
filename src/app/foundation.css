@@ -2091,3 +2091,9 @@ h1 {
     scroll-behavior: auto !important;
   }
 }
+
+/* Account access remains separate from the local player demonstration. */
+.auth-entry { display:flex; align-items:center; justify-content:center; gap:7px; min-width:44px; min-height:44px; color:var(--text); font-size:11px; font-weight:600; }
+.auth-entry:hover { color:var(--green); }
+@media(max-width:1100px) { .auth-entry span { display:none; } }
+@media(max-width:370px) { .topbar-actions { gap:3px; } .auth-entry { min-width:36px; } }

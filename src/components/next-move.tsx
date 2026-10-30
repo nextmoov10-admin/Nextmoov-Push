@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { IconBadge, Credit, Badge, Modal, SectionHeading, Empty } from "./ui";
 import { Network } from "./network";
+import { AuthEntry } from "./auth-entry";
 import { ContactDetail } from "./contact-detail";
 import { ProcessSteps } from "./process-steps";
 import { OpportunityDeadline } from "./opportunity-deadline";
@@ -388,6 +389,7 @@ export default function NextMove() {
             />
           </button>
           <div className="topbar-actions">
+            <AuthEntry />
             <button
               className="search-trigger"
               onClick={() => setModal({ type: "search" })}
@@ -1655,10 +1657,11 @@ export default function NextMove() {
                 navigateur.
               </p>
               <p>
-                Aucun compte réel n’est créé. Aucun paiement, e-mail ou dossier
-                de candidature n’est envoyé. L’authentification, les
-                abonnements, les commissions et l’administration seront
-                raccordés dans les prochaines étapes.
+                La page Connexion permet de créer un compte réel et envoie les
+                e-mails nécessaires à son activation. Les données de cet aperçu
+                restent séparées du compte. Aucun paiement ou dossier de
+                candidature n’est envoyé. Les abonnements et les données joueur
+                seront raccordés dans les prochaines étapes.
               </p>
               <button
                 className="button secondary full"

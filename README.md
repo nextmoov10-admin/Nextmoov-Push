@@ -1,6 +1,6 @@
 # NEXT MOVE — premier prototype
 
-Application Next.js / React / TypeScript, en français, avec export statique pour cet aperçu privé. Les données sont fictives. Aucun paiement, compte authentifié ou envoi à un club n'est activé.
+Application Next.js / React / TypeScript, en français, avec export statique pour cet aperçu privé. Le catalogue et les données joueur sont fictifs. L’authentification Supabase est réelle sur `/connexion/` ; aucun paiement ou envoi à un club n’est activé.
 
 ## Démarrage
 
@@ -18,7 +18,7 @@ npm run build
 npm run preview
 ```
 
-L'aperçu local écoute uniquement sur `127.0.0.1:3100`. La configuration `output: 'export'` est volontaire pour ce prototype. Elle devra être remplacée par un déploiement serveur lors du raccordement de l'authentification, des paiements et de la base de données.
+L'aperçu local écoute uniquement sur `127.0.0.1:3100`. La configuration `output: 'export'` est volontaire pour ce prototype. Supabase Auth fonctionne côté navigateur avec cet export. Les achats, droits Premium et soldes réels nécessiteront des opérations serveur et des politiques d’accès en base.
 
 ## Parcours disponibles
 
@@ -56,7 +56,7 @@ Validation du 22 octobre 2026 : compilation et TypeScript réussis, 6 tests unit
 
 ## Prochaines intégrations
 
-Supabase, Stripe en mode test, e-mails transactionnels, administration, affiliation et catalogue vérifié. Les paramètres commerciaux, le parcours parent et la visibilité des profils doivent être finalisés avant l'ouverture publique. L'analyse vidéo par IA est exclue du projet.
+Données joueur Supabase avec RLS, Stripe en mode test, e-mails transactionnels, administration, affiliation et catalogue vérifié. Les paramètres commerciaux, le parcours parent et la visibilité des profils doivent être finalisés avant l'ouverture publique. L'analyse vidéo par IA est exclue du projet.
 
 Le dossier `../Analyse/` conserve le cadrage métier. Les exemples du prototype ne fixent ni les prix ni les critères réels de lancement.
 
@@ -185,3 +185,28 @@ Le barème provisoire est centralisé dans `src/lib/career.ts` : 100 XP par cand
 Le format de progression passe en version 2, dans la même sauvegarde locale. Les anciens profils, achats et guides restent conservés. La migration retient le maximum entre les XP déjà récupérés et ceux des actions historiques éligibles, sans additionner les deux mécanismes. Elle ne se répète pas après sauvegarde. Les futurs achats réels et le suivi des cours devront être validés côté serveur ; ici, la fin d’un guide est déclarée avec le bouton existant.
 
 Validation : compilation et TypeScript réussis, 14 tests métier et 32 tests navigateur réussis. Les nouveaux cas couvrent plusieurs achats successifs, les guides terminés, les doublons, les actions refusées, la migration et le déblocage du style Glace. Contrôles d’accessibilité et de responsive sur les sept vues conservés ; accueil ordinateur et espace personnel mobile inspectés visuellement.
+
+
+## Comptes Supabase — révision 14
+
+La route `/connexion/` propose inscription e-mail/mot de passe, connexion, confirmation par lien, récupération et changement du mot de passe, restauration de session et déconnexion de l’appareil. Le lien Connexion / Mon compte est accessible dans l’en-tête. La DA reprend les polices, les couleurs et la mascotte existantes.
+
+Configuration locale : copier `.env.example` en `.env.local`, puis renseigner `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Seule la clé publique Publishable est utilisée. Ne jamais mettre de clé secret ou service_role dans une variable `NEXT_PUBLIC_`. `.env.local` reste ignoré par Git. Ces valeurs sont intégrées au JavaScript au moment du build : un changement exige une nouvelle compilation. Tout nouvel environnement de compilation doit recevoir ces deux variables avant le build.
+
+Le SDK `@supabase/supabase-js` est fixé en 2.99.3 pour rester compatible avec Node 20 dans cet environnement. Le flux implicite documenté par Supabase convient à cet export entièrement client ; le SDK traite les liens de confirmation/récupération et retire les jetons du fragment de l’URL. Une migration SSR devra revoir la gestion de session et le flux PKCE. Le marqueur de récupération en sessionStorage est seulement un état d’interface ; l’autorisation est toujours vérifiée par Supabase.
+
+Dans Supabase, Authentication → URL Configuration :
+
+- Site URL : `https://next-move-studio-2210.benjamindeleuze22.chatgpt.site`
+- Redirect URLs : `https://next-move-studio-2210.benjamindeleuze22.chatgpt.site/connexion/`
+- Pour tester réellement les e-mails en local, ajouter temporairement `http://127.0.0.1:3100/connexion/`.
+
+Quand le domaine final existe, ajouter son URL de retour et modifier Site URL. Cela ne recrée ni ne migre les utilisateurs. Configuration et délivrabilité des e-mails devront être validées avec un compte de test autorisé et le SMTP de lancement. Le réglage d’URL ne peut pas être modifié avec une clé publique.
+
+**Périmètre :** seuls les comptes Auth sont réels. Les profils, favoris, achats, XP et soldes du prototype restent locaux et ne sont jamais transférés dans un compte. Aucune table métier n’a été créée ou lue avec cette intégration. Les formules affichées expliquent le fonctionnement cible ; aucun abonnement ni droit Premium n’est accordé par le navigateur. Le Vestiaire du prototype reste un aperçu, pas un contenu payant sécurisé. L’étape suivante est le schéma métier avec RLS, puis les paiements et webhooks Stripe. Ne pas utiliser les données ou protections du prototype pour une vente réelle.
+
+L’aperçu Sites reste privé au propriétaire : le compte Supabase à l’intérieur ne modifie pas les permissions d’accès de l’hébergement.
+
+Vérification distante : l’endpoint Auth settings du projet répond HTTP 200 avec inscription e-mail activée et confirmation obligatoire. Aucun utilisateur de test n’a été créé et aucun e-mail réel n’a été envoyé automatiquement. Les scénarios navigateur d’authentification utilisent des réponses Supabase simulées, sans interroger les données réelles : inscription et URL de retour, erreur de connexion, session restaurée, déconnexion, récupération après rechargement, mots de passe différents, lien expiré et limite de tentatives. Le test complet par e-mail reste à réaliser après configuration des URLs.
+
+Validation du 30 octobre 2026 : compilation de production et typage réussis ; 14 tests métier, 10 tests navigateur Auth (5 scénarios sur ordinateur et mobile) et 6 contrôles existants de navigation/accessibilité réussis. Les captures ordinateur et téléphone ont été inspectées ; formulaire sans débordement horizontal à 320, 390, 768 et 1440 pixels. Le formulaire d’inscription et l’espace connecté passent Axe WCAG A/AA. Les tests Auth restent simulés ; ils ne valident pas la délivrabilité réelle des e-mails.
