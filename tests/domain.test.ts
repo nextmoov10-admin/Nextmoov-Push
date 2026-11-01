@@ -273,8 +273,22 @@ test("Only offers still open are proposed", () => {
 });
 
 test("Plans, packs and locker access follow the offer grid", () => {
-  assert.equal(plans.premium.moves, 45);
-  assert.equal(packs.pack_25.priceCents, 2500);
+  assert.deepEqual(
+    Object.entries(plans).map(([k, p]) => [k, p.priceCents, p.moves]),
+    [
+      ["starter", 999, 12],
+      ["medium", 1499, 20],
+      ["premium", 2999, 45],
+    ],
+  );
+  assert.deepEqual(
+    Object.entries(packs).map(([k, p]) => [k, p.moves, p.priceCents]),
+    [
+      ["pack_10", 10, 1000],
+      ["pack_25", 25, 2500],
+      ["pack_50", 50, 5000],
+    ],
+  );
   assert.equal(isActiveStatus("past_due"), true);
   assert.equal(hasLockerAccess("starter", "active"), false);
   assert.equal(hasLockerAccess("medium", "past_due"), true);

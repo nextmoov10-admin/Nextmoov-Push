@@ -14,21 +14,21 @@ export const plans: Record<
 > = {
   starter: {
     name: "Starter",
-    priceCents: 900,
+    priceCents: 999,
     moves: 12,
     lockerAccess: false,
     lookupKey: "nextmove_starter_monthly",
   },
   medium: {
     name: "Medium",
-    priceCents: 1900,
-    moves: 28,
+    priceCents: 1499,
+    moves: 20,
     lockerAccess: true,
     lookupKey: "nextmove_medium_monthly",
   },
   premium: {
     name: "Premium",
-    priceCents: 2900,
+    priceCents: 2999,
     moves: 45,
     lockerAccess: true,
     lookupKey: "nextmove_premium_monthly",
@@ -39,9 +39,9 @@ export const packs: Record<
   PackId,
   { moves: number; priceCents: number; lookupKey: string }
 > = {
-  pack_10: { moves: 10, priceCents: 1200, lookupKey: "nextmove_pack_10" },
+  pack_10: { moves: 10, priceCents: 1000, lookupKey: "nextmove_pack_10" },
   pack_25: { moves: 25, priceCents: 2500, lookupKey: "nextmove_pack_25" },
-  pack_50: { moves: 50, priceCents: 4500, lookupKey: "nextmove_pack_50" },
+  pack_50: { moves: 50, priceCents: 5000, lookupKey: "nextmove_pack_50" },
 };
 
 export function isActiveStatus(status: string): boolean {
