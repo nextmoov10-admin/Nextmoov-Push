@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, LockKeyhole } from "lucide-react";
 import { expireSession, storedUser } from "@/lib/account";
 import { getSupabase } from "@/lib/supabase";
@@ -26,36 +26,39 @@ export function GuideBody({
   children?: ReactNode;
 }) {
   // undefined: session not known yet; null: signed out.
-  const [token, setToken] = useState<string | null | undefined>(undefined);
+  const [userId, setUserId] = useState<string | null | undefined>(undefined);
+  // Not a dependency of the read: an hourly refresh must not reload the text.
+  const token = useRef<string | null>(null);
   const [retry, setRetry] = useState(0);
   const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
 
   useEffect(() => {
     const client = getSupabase();
     if (!client) {
-      setToken(null);
+      setUserId(null);
       return;
     }
     const { data } = client.auth.onAuthStateChange((_event, session) => {
-      setToken(session?.access_token ?? null);
+      token.current = session?.access_token ?? null;
+      setUserId(session?.user.id ?? null);
     });
     return () => data.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
-    if (token === undefined) return;
+    if (userId === undefined) return;
     let active = true;
     // A kept session without a token is a network failure, not a missing right.
     setLoaded(
-      token
+      userId
         ? { state: "loading" }
         : storedUser()
           ? { state: "error" }
           : { state: "locked" },
     );
-    if (!token) return;
+    if (!userId) return;
     fetch(`/api/guides/${encodeURIComponent(id)}`, {
-      headers: { authorization: `Bearer ${token}` },
+      headers: { authorization: `Bearer ${token.current}` },
     })
       .then(async (res) => {
         if (!active) return;
@@ -74,7 +77,7 @@ export function GuideBody({
     return () => {
       active = false;
     };
-  }, [id, token, retry]);
+  }, [id, userId, retry]);
 
   if (loaded.state === "loading") return <p className="muted">Chargement…</p>;
   if (loaded.state === "error")

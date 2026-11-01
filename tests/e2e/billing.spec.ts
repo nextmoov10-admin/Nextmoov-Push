@@ -778,6 +778,124 @@ test("Vestiaire: Medium reads the guide", async ({ page }) => {
   await expect(page.getByRole("dialog")).toContainText("Texte du guide.");
 });
 
+const AUTH_KEY = "sb-iqxgpzbeycamdhizapcg-auth-token";
+
+/** What another tab's Supabase client sends: the app's real auth listeners receive it. */
+async function authEvent(
+  page: Page,
+  event: string,
+  session: { access_token: string; userId?: string } | null,
+) {
+  await page.evaluate(
+    ([key, event, session]) => {
+      const kept = JSON.parse(localStorage.getItem(key as string) ?? "null");
+      const next = session as { access_token: string; userId?: string } | null;
+      const channel = new BroadcastChannel(key as string);
+      channel.postMessage({
+        event,
+        session: next && {
+          ...kept,
+          access_token: next.access_token,
+          user: { ...kept.user, id: next.userId ?? kept.user.id },
+        },
+      });
+      channel.close();
+    },
+    [AUTH_KEY, event, session] as const,
+  );
+  // A refetch, when one is due, has started by then.
+  await page.waitForTimeout(400);
+}
+
+/** Answers guide reads and records the bearer token of each. */
+async function recordGuideReads(page: Page, reply = () => 200) {
+  const tokens: (string | undefined)[] = [];
+  await page.route("**/api/guides/*", (route) => {
+    tokens.push(route.request().headers().authorization?.replace("Bearer ", ""));
+    const status = reply();
+    return status === 200
+      ? route.fulfill({ json: { paragraphs: ["Texte du guide."] } })
+      : route.fulfill({ status, json: { error: "mock" } });
+  });
+  return tokens;
+}
+
+test("A token refresh leaves the guide being read on screen", async ({ page }) => {
+  await mockBilling(page, subscriber("medium"));
+  const tokens = await recordGuideReads(page);
+  await page.goto("/#guides");
+  await page.locator(".guide-card").first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Texte du guide.");
+  expect(tokens).toHaveLength(1);
+  await dialog.evaluate((node) => {
+    new MutationObserver(() => {
+      if (node.textContent?.includes("Chargement"))
+        node.setAttribute("data-reloaded", "yes");
+    }).observe(node, { childList: true, subtree: true, characterData: true });
+  });
+
+  await authEvent(page, "TOKEN_REFRESHED", { access_token: "refreshed-token" });
+  await authEvent(page, "SIGNED_IN", { access_token: "focus-token" });
+
+  await expect(dialog).toContainText("Texte du guide.");
+  await expect(dialog).not.toHaveAttribute("data-reloaded", "yes");
+  expect(tokens).toHaveLength(1);
+});
+
+test("A retry after a token refresh uses the new token", async ({ page }) => {
+  await mockBilling(page, subscriber("medium"));
+  let status = 500;
+  const tokens = await recordGuideReads(page, () => status);
+  await page.goto("/#guides");
+  await page.locator(".guide-card").first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("n’a pas pu être chargé");
+
+  await authEvent(page, "TOKEN_REFRESHED", { access_token: "refreshed-token" });
+  expect(tokens).toHaveLength(1);
+
+  status = 200;
+  await dialog.getByRole("button", { name: "Réessayer" }).click();
+  await expect(dialog).toContainText("Texte du guide.");
+  expect(tokens[1]).toBe("refreshed-token");
+});
+
+test("The guide follows sign-out and a change of player", async ({ page }) => {
+  await mockBilling(page, subscriber("medium"));
+  const tokens = await recordGuideReads(page);
+  await page.goto("/#guides");
+  await page.locator(".guide-card").first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Texte du guide.");
+
+  await authEvent(page, "SIGNED_IN", {
+    access_token: "other-player-token",
+    userId: "33333333-3333-4333-8333-333333333333",
+  });
+  await expect.poll(() => tokens.at(-1)).toBe("other-player-token");
+  expect(tokens).toHaveLength(2);
+
+  const kept = await page.evaluate((key) => {
+    const value = localStorage.getItem(key);
+    localStorage.removeItem(key);
+    return value;
+  }, AUTH_KEY);
+  await authEvent(page, "SIGNED_OUT", null);
+  await expect(dialog.locator(".guide-lock")).toBeVisible();
+  await expect(dialog).not.toContainText("Texte du guide.");
+  expect(tokens).toHaveLength(2);
+
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [
+    AUTH_KEY,
+    kept!,
+  ] as const);
+  await authEvent(page, "SIGNED_IN", { access_token: "back-token" });
+  await expect(dialog).toContainText("Texte du guide.");
+  expect(tokens.at(-1)).toBe("back-token");
+  expect(tokens).toHaveLength(3);
+});
+
 test("The account access page no longer announces future offers", async ({
   page,
 }) => {
