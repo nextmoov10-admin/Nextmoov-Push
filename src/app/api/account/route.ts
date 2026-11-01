@@ -1,5 +1,6 @@
 import { getAdmin } from "@/lib/server/admin";
 import { requireUser } from "@/lib/server/auth";
+import { readSubscription } from "@/lib/server/billing";
 
 /** The player's account state: balance, offer, recent movements, purchases. */
 export async function GET(request: Request) {
@@ -15,11 +16,7 @@ export async function GET(request: Request) {
       .order("created_at", { ascending: false })
       .limit(20),
     admin.from("purchases").select("item_type, item_id").eq("user_id", user.id),
-    admin
-      .from("subscriptions")
-      .select("plan, status, current_period_end, cancel_at_period_end")
-      .eq("user_id", user.id)
-      .maybeSingle(),
+    readSubscription(user.id),
   ]);
   const failed = [balance, ledger, purchases, subscription].find((r) => r.error);
   if (failed?.error) {

@@ -10,7 +10,7 @@ import { POST as portal } from "../src/app/api/portal/route";
 import { GET as account } from "../src/app/api/account/route";
 import { POST as spend } from "../src/app/api/spend/route";
 import { GET as guide } from "../src/app/api/guides/[id]/route";
-import { getStripe } from "../src/lib/server/stripe";
+import { getStripe, priceIdFor } from "../src/lib/server/stripe";
 import { packs, plans } from "../src/lib/plans";
 
 process.loadEnvFile(".env.local");
@@ -469,5 +469,116 @@ test("guides: Medium and Premium read, others do not, status rules apply", async
     await grant(p.id, "premium", "active");
     assert.equal((await guide(guideReq(p.token), ctx("unknown"))).status, 404);
     assert.equal((await guide(guideReq(p.token), ctx("constructor"))).status, 404);
+  });
+});
+
+// Access must not outlive a subscription whose end event never arrived.
+async function realSubscription(p: Player, cleanup: (fn: () => Promise<void>) => void) {
+  const customer = await stripe().customers.create({
+    payment_method: "pm_card_visa",
+    invoice_settings: { default_payment_method: "pm_card_visa" },
+  });
+  cleanup(async () => void (await stripe().customers.del(customer.id)));
+  const sub = await stripe().subscriptions.create({
+    customer: customer.id,
+    items: [{ price: await priceIdFor(plans.medium.lookupKey) }],
+    metadata: { user_id: p.id },
+  });
+  return sub;
+}
+async function storeOverdue(id: string, sub: { id: string; customer: unknown }, daysAgo = 3) {
+  const { error } = await service.from("subscriptions").upsert({
+    user_id: id, plan: "medium", status: "active",
+    stripe_customer_id: sub.customer as string, stripe_subscription_id: sub.id,
+    current_period_end: new Date(Date.now() - daysAgo * 864e5).toISOString(),
+    cancel_at_period_end: false,
+  });
+  assert.ifError(error);
+}
+/** Replaces subscriptions.retrieve for one run, and counts the calls. */
+async function withRetrieve(
+  fake: (original: (...a: any[]) => any, ...a: any[]) => any,
+  run: (calls: () => number) => Promise<void>,
+) {
+  const s = stripe();
+  const original = s.subscriptions.retrieve.bind(s.subscriptions);
+  let calls = 0;
+  (s.subscriptions as any).retrieve = (...a: any[]) => {
+    calls++;
+    return fake(original, ...a);
+  };
+  try {
+    await run(() => calls);
+  } finally {
+    (s.subscriptions as any).retrieve = original;
+  }
+}
+
+test("overdue row, subscription ended at Stripe: guide and account use the fresh state", async () => {
+  await withPlayer(async (p, cleanup) => {
+    const sub = await realSubscription(p, cleanup);
+    await stripe().subscriptions.cancel(sub.id);
+    await storeOverdue(p.id, sub);
+    assert.equal((await guide(guideReq(p.token), ctx("message"))).status, 403);
+    await storeOverdue(p.id, sub);
+    const body = await (await account(get(p.token))).json();
+    assert.equal(body.status, "canceled");
+    assert.equal(body.plan, "medium");
+    assert.ok(!("stripe_subscription_id" in body));
+  });
+});
+
+test("overdue row, subscription still live: the read returns the new period and access stays", async () => {
+  await withPlayer(async (p, cleanup) => {
+    const sub = await realSubscription(p, cleanup);
+    await storeOverdue(p.id, sub);
+    const body = await (await account(get(p.token))).json();
+    assert.equal(body.status, "active");
+    assert.ok(new Date(body.currentPeriodEnd).getTime() > Date.now());
+    await storeOverdue(p.id, sub);
+    assert.equal((await guide(guideReq(p.token), ctx("message"))).status, 200);
+    const { data } = await service.from("subscriptions").select("current_period_end").eq("user_id", p.id).single();
+    assert.ok(new Date(data!.current_period_end!).getTime() > Date.now());
+  });
+});
+
+test("a row that is not overdue, or not active, never calls Stripe", async () => {
+  await withPlayer(async (p) => {
+    const sub = { id: `sub_${p.id}`, customer: "cus_fake" };
+    await withRetrieve(
+      () => assert.fail("Stripe must not be called"),
+      async (calls) => {
+        await storeOverdue(p.id, sub, 1.9);
+        assert.equal((await account(get(p.token))).status, 200);
+        assert.equal((await guide(guideReq(p.token), ctx("message"))).status, 200);
+        await storeOverdue(p.id, sub, 30);
+        const { error } = await service.from("subscriptions")
+          .update({ status: "canceled" }).eq("user_id", p.id);
+        assert.ifError(error);
+        assert.equal((await account(get(p.token))).status, 200);
+        assert.equal((await guide(guideReq(p.token), ctx("message"))).status, 403);
+        assert.equal(calls(), 0);
+      },
+    );
+  });
+});
+
+test("a Stripe failure or hang during the check does not break the read", async () => {
+  await withPlayer(async (p) => {
+    const sub = { id: `sub_${p.id}`, customer: "cus_fake" };
+    await storeOverdue(p.id, sub);
+    const check = async (calls: () => number) => {
+      const started = Date.now();
+      const res = await account(get(p.token));
+      assert.equal(res.status, 200);
+      assert.equal((await res.json()).status, "active");
+      assert.equal((await guide(guideReq(p.token), ctx("message"))).status, 200);
+      // Under the browser's 8 s read timeout, for each of the two reads.
+      assert.ok(Date.now() - started < 12_000);
+      assert.equal(calls(), 2);
+    };
+    await withRetrieve(() => Promise.reject(new Error("stripe down")), check);
+    await withRetrieve(() => new Promise(() => {}), check);
+    await withRetrieve(() => { throw new Error("sync throw"); }, check);
   });
 });

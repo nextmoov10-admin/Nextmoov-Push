@@ -1,5 +1,5 @@
-import { getAdmin } from "@/lib/server/admin";
 import { requireUser } from "@/lib/server/auth";
+import { readSubscription } from "@/lib/server/billing";
 import { guideParagraphs } from "@/lib/server/guides";
 import { hasLockerAccess, type PlanId } from "@/lib/plans";
 
@@ -14,11 +14,7 @@ export async function GET(
   const paragraphs = guideParagraphs(id);
   if (!paragraphs)
     return Response.json({ error: "not_found" }, { status: 404 });
-  const { data, error } = await getAdmin()
-    .from("subscriptions")
-    .select("plan, status")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const { data, error } = await readSubscription(user.id);
   if (error) {
     console.error(`guides: ${error.code}`);
     return Response.json({ error: "service_unavailable" }, { status: 503 });

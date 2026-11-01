@@ -10,6 +10,9 @@ const UUID =
 const ENDED_STATUSES = new Set(["canceled", "unpaid", "incomplete_expired"]);
 const FOREIGN_KEY_VIOLATION = "23503";
 const UNIQUE_VIOLATION = "23505";
+const OVERDUE_MS = 2 * 24 * 60 * 60 * 1000;
+// Well under the browser's 8 s read timeout (src/lib/account.ts).
+const READ_SYNC_TIMEOUT_MS = 3000;
 
 const refused = (what: string, stripeId: string) =>
   console.error(`stripe webhook: ${what} (${stripeId})`);
@@ -230,6 +233,52 @@ export async function syncSubscription(subscriptionId: string): Promise<void> {
     { onConflict: "user_id", ignoreDuplicates: true },
   );
   written(inserted.error, "subscriptions write", subscriptionId);
+}
+
+/** False when Stripe failed or was too slow: the read goes on with what it has. */
+async function syncedForRead(subscriptionId: string): Promise<boolean> {
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("timeout")), READ_SYNC_TIMEOUT_MS);
+  });
+  try {
+    await Promise.race([syncSubscription(subscriptionId), timeout]);
+    return true;
+  } catch (error) {
+    const reason =
+      error instanceof Error
+        ? ((error as { code?: string }).code ?? error.name)
+        : "unknown";
+    console.error(`subscription read: sync failed, ${reason} (${subscriptionId})`);
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * The player's subscription row. An end event may never be delivered, so an
+ * active row well past its period is checked with Stripe first.
+ */
+export async function readSubscription(userId: string) {
+  const read = () =>
+    getAdmin()
+      .from("subscriptions")
+      .select(
+        "plan, status, current_period_end, cancel_at_period_end, stripe_subscription_id",
+      )
+      .eq("user_id", userId)
+      .maybeSingle();
+  const stored = await read();
+  const row = stored.data;
+  const overdue =
+    row?.current_period_end &&
+    isActiveStatus(row.status) &&
+    Date.now() - new Date(row.current_period_end).getTime() > OVERDUE_MS;
+  if (!overdue || !(await syncedForRead(row.stripe_subscription_id)))
+    return stored;
+  const fresh = await read();
+  return fresh.error ? stored : fresh;
 }
 
 export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
