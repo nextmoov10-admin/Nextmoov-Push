@@ -385,6 +385,82 @@ test("upgrade invoice credits nothing, the next cycle credits the new plan and i
   }
 });
 
+test("a portal downgrade (schedule) credits the lower plan when its phase starts, once", async (t) => {
+  const now = Math.floor(Date.now() / 1000);
+  const clock = await stripe().testHelpers.testClocks.create({
+    frozen_time: now,
+  });
+  const created = await admin().auth.admin.createUser({
+    email: `webhook-${randomUUID()}@example.com`,
+    password: `Pw-${randomUUID()}`,
+    email_confirm: true,
+  });
+  assert.ifError(created.error);
+  const user = created.data.user!.id;
+  try {
+    const customer = await newCustomer({ test_clock: clock.id });
+    const premium = await priceIdFor(plans.premium.lookupKey);
+    const starter = await priceIdFor(plans.starter.lookupKey);
+    const sub = await newSubscription(customer.id, plans.premium.lookupKey, {
+      user_id: user,
+    });
+    const first = await latestInvoice(sub);
+    await delivered("invoice.paid", first);
+    assert.equal(await balance(user), plans.premium.moves);
+
+    // What the portal does with schedule_at_period_end.
+    const schedule = await stripe().subscriptionSchedules.create({
+      from_subscription: sub.id,
+    });
+    const current = schedule.phases[0];
+    await stripe().subscriptionSchedules.update(schedule.id, {
+      end_behavior: "release",
+      phases: [
+        {
+          items: [{ price: premium, quantity: 1 }],
+          start_date: current.start_date,
+          end_date: current.end_date,
+        },
+        {
+          items: [{ price: starter, quantity: 1 }],
+          duration: { interval: "month", interval_count: 1 },
+        },
+      ],
+    });
+
+    await stripe().testHelpers.testClocks.advance(clock.id, {
+      frozen_time: current.end_date + 3 * 24 * 3600,
+    });
+    await clockReady(clock.id);
+
+    const live = await stripe().subscriptions.retrieve(sub.id);
+    assert.equal(live.items.data[0].price.id, starter);
+    const { data: invoices } = await stripe().invoices.list({
+      subscription: sub.id,
+    });
+    const flipped = invoices.filter((i) => i.id !== first.id);
+    assert.equal(flipped.length, 1, "one invoice when the phase starts");
+    const invoice = flipped[0];
+    assert.equal(invoice.status, "paid");
+    assert.equal(invoice.amount_paid, plans.starter.priceCents);
+    t.diagnostic(`billing_reason at the phase flip: ${invoice.billing_reason}`);
+    // Pinned: creditPlan gates on this reason, so a change here would mean a paid
+    // month without Moves.
+    assert.equal(invoice.billing_reason, "subscription_cycle");
+
+    await delivered("invoice.paid", invoice);
+    assert.equal(await balance(user), plans.premium.moves + plans.starter.moves);
+    await delivered("invoice.paid", invoice);
+    assert.equal(await balance(user), plans.premium.moves + plans.starter.moves);
+  } finally {
+    try {
+      await stripe().testHelpers.testClocks.del(clock.id);
+    } finally {
+      await admin().auth.admin.deleteUser(user);
+    }
+  }
+});
+
 test("updated before created stores what Stripe says, not the event payload", async () => {
   await withPlayer(async ({ user, customer }) => {
     const sub = await newSubscription(customer, plans.medium.lookupKey, {
