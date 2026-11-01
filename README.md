@@ -307,6 +307,4 @@ Essai réel : `npm run test:live` (`tests/e2e/stripe-live.spec.ts`, configuratio
 
 **Échec de paiement :** les droits restent pendant les relances et un bandeau invite à changer de carte. Mesuré en mode test sur horloge : 9 tentatives en 14 jours, puis abonnement `canceled`, Vestiaire fermé, Moves conservés. L'API Stripe n'expose pas ce réglage et il peut différer en mode live : à vérifier avant l'ouverture dans le tableau de bord Stripe, Billing → Revenue recovery → Retries, « If all retries for a payment fail » sur « Cancel the subscription ».
 
-**Défaut connu au moment de cette révision :** le portail programme la résiliation avec `cancel_at`, et laisse `cancel_at_period_end` à `false`. Le webhook ne lit que ce dernier : après résiliation, l'interface affiche encore « Prochain prélèvement » au lieu de « Fin le ». Aucun prélèvement n'a lieu et les droits sont conservés. `npm run test:live` reste rouge sur ce point jusqu'à la correction.
-
 **Bloquant avant le mode live :** CGV/CGU, renonciation au droit de rétractation pour un contenu livré immédiatement, déclaration de majorité ou accord parental à l'achat, mentions sur le catalogue réel (à régler avec l'avocat) ; activation du compte Stripe live, qui n'accepte pas encore de paiements ; clés et webhook live ; réglage des relances ci-dessus ; domaine définitif à la place de l'adresse de préversion.

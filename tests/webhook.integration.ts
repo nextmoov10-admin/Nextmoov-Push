@@ -413,6 +413,62 @@ test("updated before created stores what Stripe says, not the event payload", as
   });
 });
 
+test("an end set with cancel_at counts as a cancellation, with its date, until resumed", async () => {
+  await withPlayer(async ({ user, customer }) => {
+    const sub = await newSubscription(customer, plans.medium.lookupKey, {
+      user_id: user,
+    });
+    const periodEnd = sub.items.data[0].current_period_end;
+    const stored = async () => {
+      await delivered("customer.subscription.updated", sub);
+      const row = await subscriptionRow(user);
+      return {
+        status: row?.status,
+        ending: row?.cancel_at_period_end,
+        end: new Date(row?.current_period_end).getTime() / 1000,
+      };
+    };
+    assert.deepEqual(await stored(), {
+      status: "active",
+      ending: false,
+      end: periodEnd,
+    });
+
+    // What the customer portal does: cancel_at_period_end stays false.
+    const atEnd = await stripe().subscriptions.update(sub.id, {
+      cancel_at: periodEnd,
+    });
+    assert.equal(atEnd.cancel_at_period_end, false);
+    assert.deepEqual(await stored(), {
+      status: "active",
+      ending: true,
+      end: periodEnd,
+    });
+
+    // Another date than the end of the period: this one is what the player must read.
+    const earlier = periodEnd - 5 * 86_400;
+    await stripe().subscriptions.update(sub.id, {
+      cancel_at: earlier,
+      proration_behavior: "none",
+    });
+    assert.deepEqual(await stored(), {
+      status: "active",
+      ending: true,
+      end: earlier,
+    });
+
+    // Resumed in the portal: the next renewal is announced again.
+    const resumed = await stripe().subscriptions.update(sub.id, {
+      cancel_at: null,
+    });
+    assert.deepEqual(await stored(), {
+      status: "active",
+      ending: false,
+      end: resumed.items.data[0].current_period_end,
+    });
+  });
+});
+
 test("deleted, then created replayed, stays canceled", async () => {
   await withPlayer(async ({ user, customer }) => {
     const sub = await newSubscription(customer, plans.starter.lookupKey, {

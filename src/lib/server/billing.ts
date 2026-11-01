@@ -192,14 +192,15 @@ export async function syncSubscription(subscriptionId: string): Promise<void> {
   if (!plan && !ENDED_STATUSES.has(subscription.status))
     return refused("subscription with an unknown item", subscriptionId);
 
+  const endsAt = subscription.cancel_at ?? item?.current_period_end;
   const state = {
     stripe_customer_id: customerId,
     stripe_subscription_id: subscription.id,
     status: subscription.status,
-    current_period_end: item
-      ? new Date(item.current_period_end * 1000).toISOString()
-      : null,
-    cancel_at_period_end: subscription.cancel_at_period_end,
+    current_period_end: endsAt ? new Date(endsAt * 1000).toISOString() : null,
+    // The customer portal sets cancel_at and leaves cancel_at_period_end false.
+    cancel_at_period_end:
+      subscription.cancel_at_period_end || subscription.cancel_at !== null,
   };
   const table = getAdmin().from("subscriptions");
 
