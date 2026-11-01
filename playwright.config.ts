@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "./tests/e2e",
+  // Real Stripe journey on the preview: npm run test:live.
+  testIgnore: "**/stripe-live.spec.ts",
   fullyParallel: false,
   webServer: {
     command: "npm run preview",
