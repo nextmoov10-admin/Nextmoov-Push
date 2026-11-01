@@ -104,7 +104,10 @@ async function credit(
 
 async function creditPack(session: Stripe.Checkout.Session) {
   if (session.mode !== "payment") return;
-  // Packs are card-only: anything else here is money we would never credit.
+  // Delayed payment methods complete the session unpaid; the money arrives with
+  // checkout.session.async_payment_succeeded, which comes back here.
+  if (session.payment_status === "unpaid")
+    return void console.info(`stripe webhook: pack awaiting payment (${session.id})`);
   if (session.payment_status !== "paid")
     return refused(
       `pack session completed ${session.payment_status}`,
@@ -231,7 +234,10 @@ export async function syncSubscription(subscriptionId: string): Promise<void> {
 export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
   switch (event.type) {
     case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded":
       return creditPack(event.data.object);
+    case "checkout.session.async_payment_failed":
+      return; // Nothing was credited; nothing to undo.
     case "invoice.paid":
       return creditPlan(event.data.object);
     case "customer.subscription.created":

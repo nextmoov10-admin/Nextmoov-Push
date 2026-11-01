@@ -214,39 +214,37 @@ test("a pack bought twice in one session credits both", async () => {
   });
 });
 
-test("a payment session completed but not paid logs an error and credits nothing", async (t) => {
+test("an unpaid payment session waits quietly; async success credits once, even replayed", async (t) => {
   await withPlayer(async ({ user, customer }) => {
     const session = await packSession(
       customer,
       { price: await priceIdFor(packs.pack_10.lookupKey), quantity: 1 },
       { user_id: user },
     );
-    const log = t.mock.method(console, "error", () => {});
+    const err = t.mock.method(console, "error", () => {});
+    const info = t.mock.method(console, "info", () => {});
+    const unpaid = { ...session, status: "complete", payment_status: "unpaid" };
 
-    await delivered("checkout.session.completed", {
-      ...session,
-      status: "complete",
-      payment_status: "unpaid",
-    });
-    assert.equal(log.mock.callCount(), 1);
-    const message = String(log.mock.calls[0].arguments[0]);
-    assert.match(message, /unpaid/);
-    assert.ok(message.includes(session.id));
-    assert.ok(!message.includes(user));
+    await delivered("checkout.session.completed", unpaid);
+    assert.equal(err.mock.callCount(), 0);
+    assert.equal(info.mock.callCount(), 1);
+    assert.ok(String(info.mock.calls[0].arguments[0]).includes(session.id));
+    assert.ok(!String(info.mock.calls[0].arguments[0]).includes(user));
+    assert.equal(await balance(user), 0);
+
+    await delivered("checkout.session.async_payment_failed", unpaid);
+    assert.equal(await balance(user), 0);
+
+    await delivered("checkout.session.async_payment_succeeded", paid(session));
+    assert.equal(await balance(user), 10);
+    await delivered("checkout.session.async_payment_succeeded", paid(session));
+    await delivered("checkout.session.completed", paid(session));
+    assert.equal(await balance(user), 10);
+    assert.equal(err.mock.callCount(), 0);
 
     // A subscription session is not a pack: nothing to report.
-    await delivered("checkout.session.completed", {
-      ...paid(session),
-      mode: "subscription",
-    });
-    await delivered("checkout.session.completed", {
-      ...session,
-      mode: "subscription",
-      status: "complete",
-      payment_status: "unpaid",
-    });
-    assert.equal(log.mock.callCount(), 1);
-    assert.equal(await balance(user), 0);
+    await delivered("checkout.session.completed", { ...unpaid, mode: "subscription" });
+    assert.equal(info.mock.callCount(), 1);
     await stripe().checkout.sessions.expire(session.id);
   });
 });

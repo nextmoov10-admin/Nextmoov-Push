@@ -10,6 +10,8 @@ const SITE = "https://nextmove.82-29-170-102.sslip.io";
 const WEBHOOK_URL = `${SITE}/api/stripe/webhook`;
 const EVENTS: Stripe.WebhookEndpointCreateParams.EnabledEvent[] = [
   "checkout.session.completed",
+  "checkout.session.async_payment_succeeded",
+  "checkout.session.async_payment_failed",
   "invoice.paid",
   "customer.subscription.created",
   "customer.subscription.updated",
@@ -156,7 +158,14 @@ async function ensureWebhook() {
   const list = await stripe.webhookEndpoints.list({ limit: 100 });
   const same = list.data.filter((w) => w.url === WEBHOOK_URL);
   if (same.length === 1 && hasEnv("STRIPE_WEBHOOK_SECRET")) {
-    console.log("= webhook");
+    // Same endpoint and secret; only the enabled events may change.
+    const have = new Set(same[0].enabled_events);
+    if (EVENTS.every((e) => have.has(e)) && have.size === EVENTS.length) {
+      console.log("= webhook");
+    } else {
+      await stripe.webhookEndpoints.update(same[0].id, { enabled_events: EVENTS });
+      console.log("~ webhook (événements mis à jour)");
+    }
     return;
   }
   for (const w of same) await stripe.webhookEndpoints.del(w.id);
