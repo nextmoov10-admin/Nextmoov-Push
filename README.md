@@ -1,6 +1,6 @@
 # NEXT MOVE — premier prototype
 
-Application Next.js / React / TypeScript, en français, servie par Node sur le VPS. Le catalogue et les données joueur sont fictifs. L’authentification Supabase est réelle sur `/connexion/` ; aucun paiement ou envoi à un club n’est activé.
+Application Next.js / React / TypeScript, en français, servie par Node sur le VPS. Le catalogue et le profil joueur sont fictifs. L’authentification Supabase est réelle sur `/connexion/`, comme les paiements Stripe en mode test (révision 25) ; aucun paiement réel ni envoi à un club n’est activé.
 
 ## Démarrage
 
@@ -18,19 +18,20 @@ npm run build
 npm run preview
 ```
 
-L'aperçu local écoute uniquement sur `127.0.0.1:3100`. Supabase Auth fonctionne côté navigateur. Les achats, droits Premium et soldes réels nécessiteront des opérations serveur et des politiques d’accès en base.
+L'aperçu local écoute uniquement sur `127.0.0.1:3100`. Supabase Auth fonctionne côté navigateur. Les achats, droits et soldes d’un joueur connecté passent par les routes serveur et le journal en base (révision 25).
 
 ## Parcours disponibles
 
 - Tableau de bord, création et édition d'un profil en trois étapes.
-- Opportunités fictives : filtres, détails, favoris et candidature simulée.
-- Contacts fictifs : filtres, déblocage et suivi des démarches.
-- Portefeuille de démonstration avec historique et protection contre les doubles dépenses pour une même action.
+- Opportunités fictives : filtres, détails, favoris ; candidature simulée pour un visiteur, débitée en Moves pour un joueur connecté.
+- Contacts fictifs : filtres, déblocage et suivi des démarches, avec le même partage.
+- Joueur connecté : offres, packs, solde réel, historique et résiliation, en mode test Stripe (révision 25). Vestiaire réservé à Medium et Premium.
+- Visiteur : portefeuille de démonstration avec historique et protection contre les doubles dépenses pour une même action.
 - CV PDF généré côté navigateur depuis le profil.
 - Conseils de préparation, recherche, notifications locales et réinitialisation.
 - Conservation des changements dans `localStorage`, avec validation du format lors de la restauration.
 
-Les règles du portefeuille côté navigateur servent uniquement à valider l'expérience. Elles ne constituent pas un contrôle de sécurité utilisable pour de vrais crédits. En production, soldes, achats, droits d'accès, remboursements et commissions seront vérifiés et enregistrés côté serveur.
+Les règles du portefeuille de démonstration servent uniquement à valider l'expérience du visiteur. Pour un joueur connecté, soldes, achats et droits d'accès sont vérifiés et enregistrés côté serveur. XP et styles de carte restent locaux.
 
 ## Organisation
 
@@ -48,6 +49,8 @@ Les règles du portefeuille côté navigateur servent uniquement à valider l'ex
 npm run typecheck
 npm test
 npm run test:e2e
+npm run test:integration
+npm run test:live
 ```
 
 Les tests E2E nécessitent un build à jour (`npm run build`) ; Playwright démarre le serveur sur le port 3100. La configuration utilise Chromium installé à `/usr/bin/chromium` dans cet environnement ; adapter `executablePath` pour une autre machine. Les tests mobiles sont des émulations Chromium, pas une certification Safari/iOS sur appareil réel.
@@ -56,7 +59,7 @@ Validation du 22 octobre 2026 : compilation et TypeScript réussis, 6 tests unit
 
 ## Prochaines intégrations
 
-Données joueur Supabase avec RLS, Stripe en mode test, e-mails transactionnels, administration, affiliation et catalogue vérifié. Les paramètres commerciaux, le parcours parent et la visibilité des profils doivent être finalisés avant l'ouverture publique. L'analyse vidéo par IA est exclue du projet.
+Profils joueur en base, e-mails transactionnels, administration, affiliation et catalogue vérifié. Les paramètres commerciaux, le parcours parent et la visibilité des profils doivent être finalisés avant l'ouverture publique. L'analyse vidéo par IA est exclue du projet.
 
 Le dossier `../Analyse/` conserve le cadrage métier. Les exemples du prototype ne fixent ni les prix ni les critères réels de lancement.
 
@@ -278,3 +281,32 @@ Les photos retrouvent leurs couleurs et leur luminosité d’origine dans les ca
 L'export statique est abandonné : les webhooks Stripe et les opérations serveur à venir exigent un serveur Node. L'application écoute sur `127.0.0.1:3310` (`npm start`) derrière Caddy, sur `https://nextmove.82-29-170-102.sslip.io`, protégée par mot de passe et hors index, en attendant le domaine. Configuration : `/etc/caddy/sites/nextmove.caddy`. Identifiants : `/root/NextMove/preview-acces.txt`. Après une modification : `npm run build`, puis redémarrer le serveur. Le lien de retour de cette adresse doit être ajouté dans Supabase (Authentication → URL Configuration) : `https://nextmove.82-29-170-102.sslip.io/connexion/`.
 
 Corrections : le retour navigateur ramène à l'accueil et ferme une fenêtre ouverte ; une adresse inconnue ouvre l'accueil ; les offres closes quittent le jeu de cartes et l'accueil, et restent dans les favoris et les démarches ; les dates fictives sont repoussées à mars 2027 ; « places disponibles » et « places retenues » deviennent « joueurs retenus » ; numéro des guides sans chevauchement sur téléphone ; espacement des démarches ; favicon généré depuis le logo ; filtres masqués quand aucun favori n'existe.
+
+## Paiements Stripe en mode test — révision 25
+
+Un joueur connecté s'abonne, recharge, débloque, lit et résilie pour de vrai, en mode test Stripe. Le solde est la somme du journal `moves_ledger` (migration `supabase/migrations/20261101120000_moves.sql`) ; le navigateur n'envoie jamais un prix ni un nombre de Moves.
+
+Routes, toutes avec le jeton Supabase du joueur (`Authorization: Bearer`) sauf le webhook :
+
+- `GET /api/account` : solde, offre, mouvements et achats.
+- `POST /api/checkout` : adresse Stripe Checkout d'une offre ou d'un pack ; un abonné actif est renvoyé vers le portail.
+- `POST /api/portal` : adresse du portail client Stripe (résiliation, carte, factures, changement d'offre).
+- `POST /api/spend` : dépense sur un contact ou une candidature, au prix du catalogue serveur.
+- `GET /api/guides/[id]` : texte d'un guide, 403 sans offre Medium ou Premium active.
+- `POST /api/stripe/webhook/` : signature vérifiée sur le corps brut. Seule cette route crédite les Moves et synchronise l'abonnement ; une erreur renvoie 500 pour que Stripe réessaie.
+
+`trailingSlash: true` répond 308 sans la barre finale. Stripe ne suit pas les redirections : l'adresse du webhook se termine donc par `/`. Le navigateur, lui, suit le 308 avec sa méthode, son corps et son en-tête `Authorization` (vérifié sur `/api/checkout`, `/api/spend` et `/api/portal`).
+
+Variables de `.env.local`, sans `NEXT_PUBLIC_` donc jamais lues par le code client : `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. Plus `NEXT_PUBLIC_SITE_URL` pour les retours de paiement. Caddy n'applique plus le mot de passe de préversion à `/api/*`.
+
+Mise en place : `node --import tsx scripts/stripe-setup.ts`. Le script refuse une clé autre que `sk_test_`, et se relance sans risque : produits, prix par `lookup_key`, portail, webhook. Il corrige l'adresse d'un webhook existant sans changer son secret.
+
+Essai réel : `npm run test:live` (`tests/e2e/stripe-live.spec.ts`, configuration `playwright.live.config.ts`, hors `npm run test:e2e`). Il vise l'adresse de préversion, sur téléphone et ordinateur, avec la page Stripe hébergée et les vraies livraisons du webhook : Premium +45, pack +10, contact débité, guide lu, résiliation au portail, puis renouvellement refusé sur horloge de test Stripe. Comptes, clients et horloges de test sont supprimés à la fin. Aucun e-mail réel n'est envoyé. La carte `4000 0000 0000 0341` y est représentée par son jeton Stripe `pm_card_chargeCustomerFail`.
+
+**Reste simulé :** catalogue de contacts et d'opportunités, coordonnées, candidatures (rien n'est envoyé à un club), profil joueur. Le remboursement d'une opportunité annulée reste un appel manuel à `refund_purchase`, et un remboursement Stripe ne retire pas les Moves.
+
+**Échec de paiement :** les droits restent pendant les relances et un bandeau invite à changer de carte. Mesuré en mode test sur horloge : 9 tentatives en 14 jours, puis abonnement `canceled`, Vestiaire fermé, Moves conservés. L'API Stripe n'expose pas ce réglage et il peut différer en mode live : à vérifier avant l'ouverture dans le tableau de bord Stripe, Billing → Revenue recovery → Retries, « If all retries for a payment fail » sur « Cancel the subscription ».
+
+**Défaut connu au moment de cette révision :** le portail programme la résiliation avec `cancel_at`, et laisse `cancel_at_period_end` à `false`. Le webhook ne lit que ce dernier : après résiliation, l'interface affiche encore « Prochain prélèvement » au lieu de « Fin le ». Aucun prélèvement n'a lieu et les droits sont conservés. `npm run test:live` reste rouge sur ce point jusqu'à la correction.
+
+**Bloquant avant le mode live :** CGV/CGU, renonciation au droit de rétractation pour un contenu livré immédiatement, déclaration de majorité ou accord parental à l'achat, mentions sur le catalogue réel (à régler avec l'avocat) ; activation du compte Stripe live, qui n'accepte pas encore de paiements ; clés et webhook live ; réglage des relances ci-dessus ; domaine définitif à la place de l'adresse de préversion.
