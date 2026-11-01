@@ -7,7 +7,9 @@ import { packs, plans } from "../src/lib/plans";
 
 const ENV_FILE = ".env.local";
 const SITE = "https://nextmove.82-29-170-102.sslip.io";
-const WEBHOOK_URL = `${SITE}/api/stripe/webhook`;
+// trailingSlash: true answers 308 without the slash, and Stripe does not follow redirects.
+const WEBHOOK_URL = `${SITE}/api/stripe/webhook/`;
+const OLD_WEBHOOK_URL = `${SITE}/api/stripe/webhook`;
 const EVENTS: Stripe.WebhookEndpointCreateParams.EnabledEvent[] = [
   "checkout.session.completed",
   "checkout.session.async_payment_succeeded",
@@ -156,15 +158,21 @@ async function ensurePortal(planPrices: Stripe.Price[]) {
 
 async function ensureWebhook() {
   const list = await stripe.webhookEndpoints.list({ limit: 100 });
-  const same = list.data.filter((w) => w.url === WEBHOOK_URL);
+  const same = list.data.filter(
+    (w) => w.url === WEBHOOK_URL || w.url === OLD_WEBHOOK_URL,
+  );
   if (same.length === 1 && hasEnv("STRIPE_WEBHOOK_SECRET")) {
-    // Same endpoint and secret; only the enabled events may change.
+    // Same endpoint and secret; only the address and the enabled events may change.
     const have = new Set(same[0].enabled_events);
-    if (EVENTS.every((e) => have.has(e)) && have.size === EVENTS.length) {
+    const eventsOk = EVENTS.every((e) => have.has(e)) && have.size === EVENTS.length;
+    if (eventsOk && same[0].url === WEBHOOK_URL) {
       console.log("= webhook");
     } else {
-      await stripe.webhookEndpoints.update(same[0].id, { enabled_events: EVENTS });
-      console.log("~ webhook (événements mis à jour)");
+      await stripe.webhookEndpoints.update(same[0].id, {
+        url: WEBHOOK_URL,
+        enabled_events: EVENTS,
+      });
+      console.log("~ webhook (adresse ou événements mis à jour, secret conservé)");
     }
     return;
   }
