@@ -256,3 +256,92 @@ test("Stripe failure gives a 502 without details", async () => {
     }
   });
 });
+
+const idOfUrl = (url: string) => /(cs_test_[A-Za-z0-9]+)/.exec(url)![1];
+const statusOf = async (url: string) =>
+  (await stripe().checkout.sessions.retrieve(idOfUrl(url))).status;
+
+test("asking for another plan expires the open session of the first", async () => {
+  await withPlayer(async (p, cleanup) => {
+    const a = await (await checkout(post("/api/checkout", p.token, { product: "starter" }))).json();
+    cleanup(expire(a.url));
+    assert.equal(await statusOf(a.url), "open");
+    const b = await (await checkout(post("/api/checkout", p.token, { product: "premium" }))).json();
+    cleanup(expire(b.url));
+    assert.equal(await statusOf(a.url), "expired");
+    assert.equal(await statusOf(b.url), "open");
+    const open = await stripe().checkout.sessions.list({
+      customer: (await customerOf(p.id))!, status: "open",
+    });
+    assert.equal(open.data.length, 1);
+  });
+});
+
+test("a live Stripe subscription sends a plan request to the portal before any webhook", async () => {
+  await withPlayer(async (p, cleanup) => {
+    const first = await (await checkout(post("/api/checkout", p.token, { product: "pack_10" }))).json();
+    cleanup(expire(first.url));
+    const customer = (await customerOf(p.id))!;
+    const pm = await stripe().paymentMethods.attach("pm_card_visa", { customer });
+    await stripe().customers.update(customer, { invoice_settings: { default_payment_method: pm.id } });
+    const sub = await stripe().subscriptions.create({
+      customer, items: [{ price: await (await import("../src/lib/server/stripe")).priceIdFor(plans.starter.lookupKey) }],
+    });
+    cleanup(async () => void (await stripe().subscriptions.cancel(sub.id)));
+    assert.deepEqual(await (await checkout(post("/api/checkout", p.token, { product: "premium" }))).json(), { portal: true });
+  });
+});
+
+test("double click gives one open session; a click after expiry gives a live url", async () => {
+  await withPlayer(async (p, cleanup) => {
+    const [a, b] = await Promise.all(
+      [0, 1].map(async () => (await checkout(post("/api/checkout", p.token, { product: "pack_25" }))).json()),
+    );
+    assert.ok(a.url && b.url);
+    cleanup(expire(a.url));
+    assert.equal(idOfUrl(a.url), idOfUrl(b.url));
+    const list = await stripe().checkout.sessions.list({ customer: (await customerOf(p.id))!, status: "open" });
+    assert.equal(list.data.length, 1);
+    const again = await (await checkout(post("/api/checkout", p.token, { product: "pack_25" }))).json();
+    assert.equal(again.url, a.url);
+
+    await stripe().checkout.sessions.expire(idOfUrl(a.url));
+    const after = await (await checkout(post("/api/checkout", p.token, { product: "pack_25" }))).json();
+    cleanup(expire(after.url));
+    assert.notEqual(idOfUrl(after.url), idOfUrl(a.url));
+    assert.equal(await statusOf(after.url), "open");
+  });
+});
+
+test("a customer deleted in Stripe is replaced at checkout and cleared at the portal", async () => {
+  await withPlayer(async (p, cleanup) => {
+    const old = await stripe().customers.create({ metadata: { user_id: p.id } });
+    await service.from("stripe_customers").upsert({ user_id: p.id, stripe_customer_id: old.id }, { onConflict: "user_id" });
+    await stripe().customers.del(old.id);
+    const res = await checkout(post("/api/checkout", p.token, { product: "pack_10" }));
+    assert.equal(res.status, 200);
+    const { url } = await res.json();
+    cleanup(expire(url));
+    const fresh = await customerOf(p.id);
+    assert.ok(fresh && fresh !== old.id);
+    assert.equal((await sessionOf(url)).customer, fresh);
+
+    await stripe().customers.del(fresh);
+    assert.equal((await portal(post("/api/portal", p.token))).status, 404);
+    assert.equal(await customerOf(p.id), null);
+  });
+});
+
+test("a missing NEXT_PUBLIC_SITE_URL fails clearly, without building undefined links", async () => {
+  await withPlayer(async (p) => {
+    const saved = process.env.NEXT_PUBLIC_SITE_URL;
+    delete process.env.NEXT_PUBLIC_SITE_URL;
+    try {
+      const res = await checkout(post("/api/checkout", p.token, { product: "pack_10" }));
+      assert.equal(res.status, 502);
+      assert.equal((await portal(post("/api/portal", p.token))).status, 502);
+    } finally {
+      process.env.NEXT_PUBLIC_SITE_URL = saved;
+    }
+  });
+});

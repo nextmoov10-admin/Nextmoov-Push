@@ -1,7 +1,10 @@
+import { createHash } from "node:crypto";
+import type Stripe from "stripe";
 import { isActiveStatus, packs, plans, type PackId, type PlanId } from "@/lib/plans";
 import { getAdmin } from "@/lib/server/admin";
 import { requireUser } from "@/lib/server/auth";
 import { ensureCustomer } from "@/lib/server/customers";
+import { siteUrl } from "@/lib/server/site";
 import { getStripe, priceIdFor } from "@/lib/server/stripe";
 
 const fail = (status: number, error: string) =>
@@ -42,31 +45,88 @@ export async function POST(request: Request) {
     const lookupKey = isPlan
       ? plans[product as PlanId].lookupKey
       : packs[product as PackId].lookupKey;
+    const site = siteUrl();
     const [customer, price] = await Promise.all([
       ensureCustomer(user.id, user.email),
       priceIdFor(lookupKey),
     ]);
-    const site = process.env.NEXT_PUBLIC_SITE_URL;
-    // No payment_method_types: this Stripe API version refuses it. Payment
-    // methods come from the account's configuration (see task report).
-    const metadata = { user_id: user.id };
-    const session = await getStripe().checkout.sessions.create(
-      {
-        mode: isPlan ? "subscription" : "payment",
+    const stripe = getStripe();
+
+    // The webhook may not have recorded a subscription yet: ask Stripe too.
+    if (isPlan) {
+      const subs = await stripe.subscriptions.list({
         customer,
-        line_items: [{ price, quantity: 1 }],
-        locale: "fr",
-        metadata,
-        ...(isPlan
-          ? { subscription_data: { metadata } }
-          : { payment_intent_data: { metadata } }),
-        success_url: `${site}/?paiement=ok#dashboard`,
-        cancel_url: `${site}/?paiement=annule#dashboard`,
-      },
-      {
-        idempotencyKey: `${user.id}:${product}:${Math.floor(Date.now() / 60000)}`,
-      },
-    );
+        status: "all",
+        limit: 100,
+      });
+      if (subs.data.some((s) => isActiveStatus(s.status)))
+        return Response.json({ portal: true });
+    }
+
+    const recent = await stripe.checkout.sessions.list({ customer, limit: 100 });
+    const open = recent.data.filter((s) => s.status === "open");
+    // Two different plans must not both get paid.
+    if (isPlan)
+      for (const other of open)
+        if (other.mode === "subscription" && other.metadata?.product !== product)
+          await stripe.checkout.sessions.expire(other.id).catch(() => {});
+
+    const reusable = async () => {
+      const list = await stripe.checkout.sessions.list({
+        customer,
+        status: "open",
+        limit: 100,
+      });
+      for (const s of list.data) {
+        if (s.metadata?.product !== product || !s.url) continue;
+        const lines = await stripe.checkout.sessions.listLineItems(s.id, {
+          limit: 10,
+        });
+        if (lines.data.length === 1 && lines.data[0].price?.id === price) return s;
+      }
+      return undefined;
+    };
+    const existing = await reusable();
+    if (existing) return Response.json({ url: existing.url });
+
+    const metadata = { user_id: user.id, product };
+    const params: Stripe.Checkout.SessionCreateParams = {
+      mode: isPlan ? "subscription" : "payment",
+      customer,
+      line_items: [{ price, quantity: 1 }],
+      locale: "fr",
+      metadata,
+      ...(isPlan
+        ? { subscription_data: { metadata } }
+        : { payment_intent_data: { metadata } }),
+      success_url: `${site}/?paiement=ok#dashboard`,
+      cancel_url: `${site}/?paiement=annule#dashboard`,
+    };
+    // The newest session id changes once a session exists, so a key never
+    // replays a session that has since been expired; parallel clicks share it.
+    const key = `${customer}:${price}:${createHash("sha256")
+      .update(JSON.stringify(params))
+      .digest("hex")
+      .slice(0, 16)}:${recent.data[0]?.id ?? "none"}`;
+    let session: Stripe.Checkout.Session | undefined;
+    try {
+      session = await stripe.checkout.sessions.create(params, {
+        idempotencyKey: key,
+      });
+      if (session.status !== "open")
+        session = await stripe.checkout.sessions.create(params, {
+          idempotencyKey: `${key}:after:${session.id}`,
+        });
+    } catch (error) {
+      // A parallel request holds the same key: use the session it creates.
+      if ((error as { type?: string }).type !== "StripeIdempotencyError")
+        throw error;
+      for (let i = 0; i < 5 && !session; i++) {
+        await new Promise((r) => setTimeout(r, 300));
+        session = await reusable();
+      }
+      if (!session) throw error;
+    }
     if (!session.url) throw new Error("session without url");
     return Response.json({ url: session.url });
   } catch (error) {
