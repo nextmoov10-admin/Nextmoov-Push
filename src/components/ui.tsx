@@ -34,12 +34,15 @@ export function Modal({
   onClose,
   wide = false,
   className = "",
+  locked = false,
 }: {
   children: ReactNode;
   title: string;
   onClose: () => void;
   wide?: boolean;
   className?: string;
+  /** A request is running: nothing may close the window. */
+  locked?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -52,14 +55,26 @@ export function Modal({
       el?.close();
     };
   }, []);
+  useEffect(() => {
+    if (!locked) return;
+    // A repeated Esc skips the cancel event; focus may have left with a disabled button.
+    const hold = (e: KeyboardEvent) => {
+      if (e.key === "Escape") e.preventDefault();
+    };
+    document.addEventListener("keydown", hold, true);
+    return () => document.removeEventListener("keydown", hold, true);
+  }, [locked]);
   return (
     <dialog
       ref={ref}
       className={`modal ${wide ? "wide" : ""} ${className}`}
       aria-label={title}
-      onCancel={onClose}
+      onCancel={(e) => {
+        if (locked) e.preventDefault();
+        else onClose();
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) {
+        if (!locked && e.target === e.currentTarget) {
           const r = e.currentTarget.getBoundingClientRect();
           if (
             e.clientX < r.left ||
@@ -74,6 +89,7 @@ export function Modal({
       <button
         className="icon-button modal-close"
         aria-label="Fermer"
+        disabled={locked}
         onClick={onClose}
       >
         <X size={20} />

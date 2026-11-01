@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { User } from "@supabase/supabase-js";
+import { isAuthRetryableFetchError, type User } from "@supabase/supabase-js";
 import { isActiveStatus, type PackId, type PlanId } from "./plans";
 import { getSupabase } from "./supabase";
 
@@ -32,7 +32,9 @@ export type PaymentPhase =
 
 const baselineKey = "nextmove.checkout.baseline";
 const POLL_MS = 2_000;
-const POLL_ROUNDS = 10;
+const RETURN_WINDOW_MS = 20_000;
+const READ_TIMEOUT_MS = 8_000;
+const SPEND_TIMEOUT_MS = 15_000;
 
 let expiring = false;
 
@@ -60,10 +62,38 @@ export async function expireSession(): Promise<never> {
   return new Promise<never>(() => {});
 }
 
+/** A session kept in storage: Supabase reports none when its refresh cannot get through. */
+export function storedUser(): User | null {
+  try {
+    for (const key of Object.keys(localStorage))
+      if (/^sb-.+-auth-token$/.test(key)) {
+        const user = (JSON.parse(localStorage.getItem(key) ?? "{}") as {
+          user?: User;
+        }).user;
+        if (user?.id) return user;
+      }
+  } catch {}
+  return null;
+}
+
+function within<T>(ms: number, work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  return Promise.race([
+    work,
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("timeout")), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
+
 async function api(path: string, body?: unknown): Promise<Response> {
-  const { data } = (await getSupabase()?.auth.getSession()) ?? {};
+  const { data, error } = (await getSupabase()?.auth.getSession()) ?? {};
   const token = data?.session?.access_token;
-  if (!token) return expireSession();
+  if (!token) {
+    // No network is not an expired login: the refresh token must survive it.
+    if (error && isAuthRetryableFetchError(error)) throw error;
+    return expireSession();
+  }
   const res = await fetch(path, {
     method: body === undefined ? "GET" : "POST",
     headers: {
@@ -119,7 +149,7 @@ export function useAccount() {
     }
     const { data } = client.auth.onAuthStateChange((_event, session) => {
       if (expiring) return;
-      setUser(session?.user ?? null);
+      setUser(session?.user ?? storedUser());
       setSessionKnown(true);
     });
     return () => data.subscription.unsubscribe();
@@ -128,9 +158,12 @@ export function useAccount() {
   const refresh = useCallback(async (): Promise<Account | null> => {
     const id = ++latest.current;
     try {
-      const res = await api("/api/account");
-      if (!res.ok) throw new Error("account");
-      const next = (await res.json()) as Account;
+      const read = async () => {
+        const res = await api("/api/account");
+        if (!res.ok) throw new Error("account");
+        return (await res.json()) as Account;
+      };
+      const next = await within(READ_TIMEOUT_MS, read());
       if (id === latest.current) {
         setAccount(next);
         setFailed(false);
@@ -152,16 +185,24 @@ export function useAccount() {
     const restored = (event: PageTransitionEvent) => {
       if (event.persisted) void refresh();
     };
+    const focused = () => void refresh();
     window.addEventListener("pageshow", restored);
-    return () => window.removeEventListener("pageshow", restored);
+    window.addEventListener("focus", focused);
+    return () => {
+      window.removeEventListener("pageshow", restored);
+      window.removeEventListener("focus", focused);
+    };
   }, [userId, refresh]);
 
   const spend = useCallback(
     async (type: PurchaseType, id: string): Promise<SpendReply | null> => {
       try {
-        const res = await api("/api/spend", { type, id });
-        if (!res.ok) return null;
-        const reply = (await res.json()) as SpendReply;
+        const send = async () => {
+          const res = await api("/api/spend", { type, id });
+          if (!res.ok) throw new Error("spend");
+          return (await res.json()) as SpendReply;
+        };
+        const reply = await within(SPEND_TIMEOUT_MS, send());
         latest.current++;
         const owned = reply.result === "ok" || reply.result === "duplicate";
         setAccount((current) =>
@@ -180,6 +221,8 @@ export function useAccount() {
         void refresh();
         return reply;
       } catch {
+        // The answer may be lost while the debit happened: show what the server says.
+        void refresh();
         return null;
       }
     },
@@ -291,17 +334,21 @@ function takeBaseline(): Baseline | null {
 
 /**
  * Handles `?paiement=` on the way back from Stripe. Only the webhook credits,
- * so success is shown only once the server's account differs from before paying.
- * The baseline is saved before leaving because the webhook can beat the redirect.
+ * so success is shown only once a server read shows more Moves or another plan
+ * than before paying. Any read counts, even after the window, and a spend lowers
+ * the reference. The baseline is saved before leaving because the webhook can
+ * beat the redirect.
  */
 export function usePaymentReturn(
   userId: string | undefined,
   loading: boolean,
+  account: Account | null,
   refresh: () => Promise<Account | null>,
 ) {
   const [phase, setPhase] = useState<PaymentPhase | null>(null);
   const [polling, setPolling] = useState(false);
-  const baseline = useRef<Baseline | null>(null);
+  const saved = useRef<Baseline | null>(null);
+  const before = useRef<Pick<Baseline, "balance" | "plan"> | null>(null);
   const read = useRef(false);
 
   useEffect(() => {
@@ -312,44 +359,60 @@ export function usePaymentReturn(
     if (value !== "ok" && value !== "annule") return;
     url.searchParams.delete("paiement");
     window.history.replaceState(null, "", url);
-    baseline.current = takeBaseline();
+    saved.current = takeBaseline();
     setPhase(value === "ok" ? "waiting" : "cancelled");
     setPolling(value === "ok");
   }, []);
 
   useEffect(() => {
-    if (!polling || loading) return;
-    if (!userId) {
-      setPhase("signed-out");
-      return;
-    }
+    if (!account || (phase !== "waiting" && phase !== "pending")) return;
+    const paid = saved.current;
+    const { balance, plan } =
+      before.current ?? (paid && paid.user === userId ? paid : account);
+    if (account.balance > balance || account.plan !== plan)
+      setPhase("confirmed");
+    else before.current = { balance: account.balance, plan };
+  }, [account, phase, userId]);
+
+  useEffect(() => {
+    if (loading || userId) return;
+    setPolling(false);
+    before.current = null;
+    setPhase((current) =>
+      current === "waiting"
+        ? "signed-out"
+        : current === "confirmed" || current === "pending"
+          ? null
+          : current,
+    );
+  }, [loading, userId]);
+
+  useEffect(() => {
+    if (!polling || loading || !userId) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
-    let confirmed = false;
-    let before: Pick<Baseline, "balance" | "plan"> | null =
-      baseline.current?.user === userId ? baseline.current : null;
-    const settle = (next: PaymentPhase) =>
-      setPhase((current) => (current === "waiting" ? next : current));
-    const poll = async (round: number) => {
-      const account = await refresh();
-      if (!active) return;
-      if (account) {
-        before ??= { balance: account.balance, plan: account.plan };
-        if (account.balance !== before.balance || account.plan !== before.plan)
-          confirmed = true;
-      }
-      if (confirmed) settle("confirmed");
-      // The plan can land before its Moves: keep reading after a success.
-      if (round < POLL_ROUNDS)
-        timer = setTimeout(() => void poll(round + 1), POLL_MS);
-      else if (!confirmed) settle("pending");
+    // The plan can land before its Moves: keep reading after a success.
+    const poll = async () => {
+      await refresh();
+      if (active) timer = setTimeout(() => void poll(), POLL_MS);
     };
-    void poll(0);
+    const deadline = setTimeout(() => {
+      setPolling(false);
+      setPhase((current) => (current === "waiting" ? "pending" : current));
+    }, RETURN_WINDOW_MS);
+    void poll();
     return () => {
       active = false;
       clearTimeout(timer);
+      clearTimeout(deadline);
     };
   }, [polling, loading, userId, refresh]);
 
-  return { phase, dismiss: () => setPhase(null) };
+  return {
+    phase,
+    dismiss: () => {
+      setPhase(null);
+      setPolling(false);
+    },
+  };
 }

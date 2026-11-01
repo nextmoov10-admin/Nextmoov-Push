@@ -164,7 +164,7 @@ export default function NextMove() {
   }, []);
   const notify = (text: string) => setToast(text);
   const { user, account, refresh, spend, failed, loading } = useAccount();
-  const payment = usePaymentReturn(user?.id, loading, refresh);
+  const payment = usePaymentReturn(user?.id, loading, account, refresh);
   const signedIn = Boolean(user);
   // No local figure may stand in for a signed-in player's real one.
   const credits = signedIn
@@ -184,6 +184,9 @@ export default function NextMove() {
       : state.unlocked;
   const plan = currentPlan(account);
   const lockerOpen = hasLockerAccess(plan, account?.status ?? null);
+  // A failed read says nothing about rights: no lock on a paying player's guides.
+  const rightsKnown = signedIn ? Boolean(account) : !loading;
+  const [spending, setSpending] = useState(false);
   // A server refusal outranks this device's clock for the whole session.
   const [closedAt, setClosedAt] = useState<Record<string, string>>({});
   const opportunities = catalogueOpportunities.map((o) =>
@@ -285,7 +288,9 @@ export default function NextMove() {
     );
   };
   const confirmSpend = async (item: PurchaseType, id: string, cost: number) => {
+    setSpending(true);
     const reply = await spend(item, id);
+    setSpending(false);
     if (!reply) return false;
     if (reply.result === "insufficient") {
       setModal({ type: "wallet", missing: Math.max(1, cost - reply.balance) });
@@ -511,6 +516,7 @@ export default function NextMove() {
           phase={payment.phase}
           account={account}
           onDismiss={payment.dismiss}
+          onRefresh={() => void refresh()}
           user={user}
         />
 
@@ -1187,7 +1193,7 @@ export default function NextMove() {
                     <span className="eyebrow">{g.tag}</span>
                     <h2>{g.title}</h2>
                     <p>{g.intro}</p>
-                    {!loading && !lockerOpen && (
+                    {rightsKnown && !lockerOpen && (
                       <span className="guide-locked">
                         <LockKeyhole size={13} />
                         Medium et Premium
@@ -1267,6 +1273,7 @@ export default function NextMove() {
           onClose={() => setModal(null)}
           wide={modal.type === "onboarding" || modal.type === "opportunity"}
           className={modal.type === "plans" ? "offers-modal" : ""}
+          locked={spending}
         >
           {modal.type === "onboarding" && (
             <ProfileWizard
@@ -1424,6 +1431,7 @@ export default function NextMove() {
               user={user}
               account={account}
               failed={failed}
+              loading={loading}
               refresh={refresh}
               missing={modal.missing}
               onPlans={() => setModal({ type: "plans" })}

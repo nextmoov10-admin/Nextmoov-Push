@@ -3269,6 +3269,15 @@ button.auth-entry {
 .billing-notice .billing-error {
   flex-basis: 100%;
   margin: 0;
+  order: 3;
+}
+/* On a phone the close stays beside the message, the action goes under it. */
+.billing-notice-close {
+  order: 1;
+}
+.billing-notice-action {
+  order: 2;
+  margin-left: 18px;
 }
 @keyframes billing-pulse {
   50% {
@@ -3329,6 +3338,12 @@ button.auth-entry {
   }
   .billing-notice {
     padding-inline: 28px;
+  }
+  .billing-notice-close {
+    order: 3;
+  }
+  .billing-notice-action {
+    margin-left: 0;
   }
 }
 @media (min-width: 1024px) {

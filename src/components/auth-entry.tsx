@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { ArrowUpRight, Coins, LogOut, Sparkles, UserRound } from "lucide-react";
+import { storedUser } from "@/lib/account";
 import { authError, getSupabase } from "@/lib/supabase";
 
 type AccountAction = "profile" | "wallet" | "plans";
@@ -24,8 +25,9 @@ export function AuthEntry({
     const client = getSupabase();
     if (!client) return;
     const { data } = client.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      if (!session) setOpen(false);
+      const current = session?.user ?? storedUser();
+      setUser(current);
+      if (!current) setOpen(false);
     });
     return () => data.subscription.unsubscribe();
   }, []);

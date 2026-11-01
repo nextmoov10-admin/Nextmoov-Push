@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import { test as realClockTest } from "@playwright/test";
 import {
   expect,
   freeAccount,
@@ -270,6 +271,104 @@ test("Payment return stays honest when the confirmation takes more than 20 secon
   expect(reads).toBeLessThanOrEqual(13);
   await page.waitForTimeout(2500);
   expect(billing.accountReads).toBe(reads);
+  // A credit landing after the window: the action reads again, and so does focus.
+  const notice = page.locator(".billing-notice");
+  await notice.getByRole("button", { name: "Actualiser" }).click();
+  await expect.poll(() => billing.accountReads).toBe(reads + 1);
+  await expect(notice).toContainText("en cours de confirmation");
+  billing.account = { ...freeAccount, balance: 17 };
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(notice).toContainText("Paiement confirmé");
+  await expect(notice).toContainText("17 Moves");
+});
+
+test("Actualiser picks up a credit that lands after the window", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const billing = await mockBilling(page, freeAccount);
+  await page.goto("/?paiement=ok");
+  const notice = page.locator(".billing-notice");
+  await expect(notice).toContainText("en cours de confirmation", {
+    timeout: 25_000,
+  });
+  billing.account = { ...freeAccount, balance: 17 };
+  await notice.getByRole("button", { name: "Actualiser" }).click();
+  await expect(notice).toContainText("Paiement confirmé");
+});
+
+test("A hung account read cannot freeze the payment band", async ({ page }) => {
+  test.setTimeout(60_000);
+  const billing = await mockBilling(page, freeAccount);
+  billing.accountHangs = true;
+  await page.goto("/?paiement=ok");
+  await expect(page.locator(".billing-notice")).toContainText(
+    "en cours de confirmation",
+    { timeout: 35_000 },
+  );
+  await expect(wallet(page)).toContainText("—");
+});
+
+test("A spend during the payment window is not a confirmed payment", async ({
+  page,
+}) => {
+  const billing = await mockBilling(page, { ...freeAccount, balance: 20 });
+  billing.spendReply = { result: "ok", balance: 17 };
+  await page.goto("/?paiement=ok#network");
+  const notice = page.locator(".billing-notice");
+  await expect(wallet(page)).toHaveAccessibleName("Portefeuille : 20 Moves");
+  await page.getByLabel("Région des contacts").selectOption("Bretagne");
+  await page.getByRole("button", { name: "Débloquer", exact: true }).click();
+  await page
+    .locator(".contact-detail")
+    .getByRole("button", { name: "Débloquer" })
+    .click();
+  await page
+    .locator(".spend-confirm")
+    .getByRole("button", { name: "Débloquer" })
+    .click();
+  await expect(page.locator(".contact-unlocked")).toBeVisible();
+  await page.waitForTimeout(2500);
+  await expect(notice).toContainText("Confirmation du paiement");
+  // A real credit after that spend still counts, even below the starting balance.
+  billing.account = { ...billing.account, balance: 19 };
+  await expect(notice).toContainText("Paiement confirmé", { timeout: 6000 });
+});
+
+async function signOut(page: Page) {
+  await page.getByRole("button", { name: "Mon compte", exact: true }).click();
+  await page.getByRole("button", { name: "Se déconnecter" }).click();
+  await expect(page.locator(".auth-entry")).toContainText("Connexion");
+}
+
+test("Signing out removes the real balance and never brings the band back", async ({
+  page,
+}) => {
+  const billing = await mockBilling(page, freeAccount);
+  await page.goto("/?paiement=ok");
+  const notice = page.locator(".billing-notice");
+  await expect(wallet(page)).toHaveAccessibleName("Portefeuille : 7 Moves");
+  billing.account = { ...freeAccount, balance: 17 };
+  await expect(notice).toContainText("Paiement confirmé", { timeout: 6000 });
+  await notice.getByRole("button", { name: "Fermer le message" }).click();
+  await signOut(page);
+  await expect(wallet(page)).toHaveAccessibleName(
+    "Portefeuille : 20 Moves de démonstration",
+  );
+  await expect(notice).toHaveCount(0);
+});
+
+test("Signing out with the confirmation on screen removes it", async ({
+  page,
+}) => {
+  const billing = await mockBilling(page, freeAccount);
+  await page.goto("/?paiement=ok");
+  const notice = page.locator(".billing-notice");
+  await expect(wallet(page)).toHaveAccessibleName("Portefeuille : 7 Moves");
+  billing.account = { ...freeAccount, balance: 17 };
+  await expect(notice).toContainText("Paiement confirmé", { timeout: 6000 });
+  await signOut(page);
+  await expect(notice).toHaveCount(0);
 });
 
 test("A credit that lands before the return still counts as a success", async ({
@@ -287,6 +386,63 @@ test("A credit that lands before the return still counts as a success", async ({
     "Paiement confirmé",
   );
 });
+
+test("The local wallet stays hidden while the session is unknown", async ({
+  page,
+}) => {
+  await mockBilling(page, freeAccount, { expired: true });
+  let release: () => void = () => {};
+  const gate = new Promise<void>((r) => (release = r));
+  await page.route("**/auth/v1/token*", async (route) => {
+    await gate;
+    await route.fallback();
+  });
+  await page.goto("/");
+  await expect(wallet(page)).toContainText("—");
+  await wallet(page).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator(".wallet-hero strong").first()).toHaveText("—");
+  await expect(dialog).not.toContainText("démonstration");
+  await expect(
+    dialog.getByRole("button", { name: /^Acheter 10 Moves/ }),
+  ).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await page
+    .getByRole("button", { name: "Ouvrir mon espace personnel" })
+    .click();
+  await page.getByRole("dialog").getByRole("button", { name: "Les offres" }).click();
+  await expect(page.locator(".plan-card")).toHaveCount(4);
+  await expect(
+    page.getByRole("dialog").getByRole("button", { name: /^Acheter 10 Moves/ }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("dialog").getByRole("link", { name: "Créer mon compte" }),
+  ).toHaveCount(0);
+  release();
+  await expect(page.locator(".plan-card.is-current")).toContainText("Gratuit");
+  await expect(page).toHaveURL(/127\.0\.0\.1:3100\/$/);
+});
+
+realClockTest(
+  "A failed token refresh keeps the login and shows an unavailable balance",
+  async ({ page }) => {
+    realClockTest.setTimeout(90_000);
+    await mockBilling(page, freeAccount, { expired: true });
+    await page.route("**/auth/v1/token*", (route) => route.abort("failed"));
+    await page.goto("/");
+    await wallet(page).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("Solde indisponible", {
+      timeout: 60_000,
+    });
+    await expect(dialog).not.toContainText("démonstration");
+    await expect(page).not.toHaveURL(/connexion/);
+    const kept = await page.evaluate(() =>
+      localStorage.getItem("sb-iqxgpzbeycamdhizapcg-auth-token"),
+    );
+    expect(JSON.parse(kept!).refresh_token).toBe("test-refresh-token");
+  },
+);
 
 test("A cancelled payment shows a short neutral message", async ({ page }) => {
   await mockBilling(page, freeAccount);
@@ -377,6 +533,109 @@ test("A double click on Débloquer sends one request and reveals the contact", a
   expect(billing.spends[0]).toMatchObject({ type: "contact" });
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await expect(wallet(page)).toHaveAccessibleName(/Portefeuille : \d+ Moves/);
+});
+
+test("The window cannot be closed while a spend is running", async ({ page }) => {
+  const billing = await mockBilling(page, freeAccount);
+  billing.spendReply = { result: "ok", balance: 4 };
+  let release: () => void = () => {};
+  billing.spendGate = new Promise<void>((r) => (release = r));
+  await openContact(page);
+  await page
+    .locator(".contact-detail")
+    .getByRole("button", { name: "Débloquer" })
+    .click();
+  const confirm = page.locator(".spend-confirm");
+  await confirm.getByRole("button", { name: "Débloquer" }).click();
+  await expect(confirm.getByRole("button", { name: "Un instant…" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(confirm).toBeVisible();
+  await expect(page.locator("dialog[open]")).toHaveCount(1);
+  await expect(
+    page.getByRole("dialog").getByRole("button", { name: "Fermer", exact: true }),
+  ).toBeDisabled();
+  release();
+  await expect(page.locator(".contact-unlocked")).toBeVisible();
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("A duplicate reply shows what is already owned, without new XP", async ({
+  page,
+}) => {
+  const billing = await mockBilling(page, freeAccount);
+  billing.spendReply = { result: "duplicate", balance: 7 };
+  await openContact(page);
+  await page
+    .locator(".contact-detail")
+    .getByRole("button", { name: "Débloquer" })
+    .click();
+  await page
+    .locator(".spend-confirm")
+    .getByRole("button", { name: "Débloquer" })
+    .click();
+  await expect(page.locator(".contact-unlocked")).toBeVisible();
+  await expect(page.locator(".toast")).toHaveCount(0);
+  const saved = await page.evaluate(() =>
+    localStorage.getItem("nextmove.prototype.v1"),
+  );
+  expect(JSON.parse(saved!).career.xp).toBe(0);
+});
+
+test("A lost spend answer reads the account again", async ({ page }) => {
+  const billing = await mockBilling(page, freeAccount);
+  billing.spendReply = { status: 503 };
+  await openContact(page);
+  await page
+    .locator(".contact-detail")
+    .getByRole("button", { name: "Débloquer" })
+    .click();
+  const reads = billing.accountReads;
+  await page
+    .locator(".spend-confirm")
+    .getByRole("button", { name: "Débloquer" })
+    .click();
+  const alert = page.locator(".spend-confirm").getByRole("alert");
+  await expect(alert).toBeVisible();
+  await expect(alert).not.toContainText("Aucun Move");
+  await expect.poll(() => billing.accountReads).toBeGreaterThan(reads);
+});
+
+test("Local demo purchases never show for a signed-in player", async ({
+  page,
+}) => {
+  await page.goto("/#opportunities");
+  await page
+    .locator(".opportunity-card")
+    .first()
+    .getByRole("button", { name: "Découvrir", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Tester la candidature" }).click();
+  await expect(
+    page.getByRole("button", { name: "Voir ma démarche" }),
+  ).toBeVisible();
+  await mockBilling(page, freeAccount);
+  await page.evaluate(() => sessionStorage.removeItem("test.session-seeded"));
+  await page.goto("/#journey");
+  await page.reload();
+  await expect(wallet(page)).toHaveAccessibleName("Portefeuille : 7 Moves");
+  await expect(page.locator(".activity-row")).toHaveCount(0);
+  await expect(page.locator(".journey-summary")).toContainText("0");
+});
+
+test("A failed read puts no lock on a paying player's guides", async ({
+  page,
+}) => {
+  const billing = await mockBilling(page, subscriber("medium"));
+  billing.accountStatus = 503;
+  await signInGuideRoute(page);
+  await page.goto("/#guides");
+  await expect(wallet(page)).toContainText("—");
+  await page.locator(".guide-card").first().click();
+  await expect(page.getByRole("dialog")).toContainText("Texte du guide.");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".guide-locked")).toHaveCount(0);
 });
 
 test("A spent contact keeps a discreet fictional mention, not a demo wallet", async ({

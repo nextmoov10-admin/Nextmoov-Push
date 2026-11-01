@@ -34,15 +34,18 @@ const session = {
 };
 
 /** Signed-in player, with Supabase Auth answered in the browser. */
-export async function signIn(page: Page) {
+export async function signIn(page: Page, { expired = false } = {}) {
+  // An expired access token makes Supabase refresh before it reports any session.
+  const stored = expired ? { ...session, expires_at: 1700000000 } : session;
   await page.addInitScript((value) => {
     // Once the session is cleared, a later page load must find it cleared.
     if (sessionStorage.getItem("test.session-seeded")) return;
     sessionStorage.setItem("test.session-seeded", "1");
     localStorage.setItem("sb-iqxgpzbeycamdhizapcg-auth-token", value);
-  }, JSON.stringify(session));
+  }, JSON.stringify(stored));
   await page.route("https://iqxgpzbeycamdhizapcg.supabase.co/**", (route) => {
     const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/token")) return route.fulfill({ json: session });
     if (path.endsWith("/user")) return route.fulfill({ json: user });
     if (path.endsWith("/logout")) return route.fulfill({ status: 204 });
     return route.fulfill({

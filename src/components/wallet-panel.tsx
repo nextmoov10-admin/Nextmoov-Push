@@ -28,6 +28,7 @@ export function WalletPanel({
   user,
   account,
   failed,
+  loading,
   refresh,
   missing,
   onPlans,
@@ -36,6 +37,7 @@ export function WalletPanel({
   user: User | null;
   account: Account | null;
   failed: boolean;
+  loading: boolean;
   refresh: () => Promise<Account | null>;
   missing?: number;
   onPlans: () => void;
@@ -48,7 +50,8 @@ export function WalletPanel({
     if (userId) void refresh();
   }, [userId, refresh]);
 
-  if (!user) return <DemoWallet demo={demo} billing={billing} />;
+  // Until the session is known, this may be a signed-in player: nothing local shows.
+  if (!user && !loading) return <DemoWallet demo={demo} billing={billing} />;
 
   return (
     <div className="wallet-panel">
@@ -62,7 +65,7 @@ export function WalletPanel({
           preserveAspectRatio="xMaxYMid meet"
         >
           <path
-            d="M150 150H176Q190 150 198 138L232 50Q240 26 256 26H292"
+            d="M186 150H200Q212 150 217 138L243 50Q250 26 266 26H292"
             stroke="currentColor"
             strokeWidth="7"
             strokeLinecap="round"
@@ -94,7 +97,7 @@ export function WalletPanel({
         </p>
       )}
       <SubscriptionStatus account={account} billing={billing} />
-      <PackStrip billing={billing} />
+      <PackStrip billing={billing} disabled={!user} />
       <BillingError billing={billing} />
       {account && !currentPlan(account) && (
         <button className="text-button wallet-plans-link" onClick={onPlans}>
@@ -251,7 +254,7 @@ export function SpendConfirm({
       <p className="spend-terms">{copy.terms}</p>
       {error && (
         <p className="billing-error" role="alert">
-          Action impossible pour le moment. Aucun Move débité. Réessaie.
+          Action non confirmée. Réessaie, tu ne seras pas débité deux fois.
         </p>
       )}
       <div className="spend-actions">
@@ -272,11 +275,13 @@ export function BillingNotice({
   phase,
   account,
   user,
+  onRefresh,
   onDismiss,
 }: {
   phase: PaymentPhase | null;
   account: Account | null;
   user: User | null;
+  onRefresh: () => void;
   onDismiss: () => void;
 }) {
   const billing = useBilling(user, account);
@@ -311,6 +316,11 @@ export function BillingNotice({
         >
           {billing.busy ? "Un instant…" : "Changer de carte"}{" "}
           <ArrowUpRight size={15} />
+        </button>
+      )}
+      {phase === "pending" && (
+        <button className="billing-notice-action" onClick={onRefresh}>
+          Actualiser
         </button>
       )}
       {phase && phase !== "waiting" && (

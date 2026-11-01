@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, LockKeyhole } from "lucide-react";
-import { expireSession } from "@/lib/account";
+import { expireSession, storedUser } from "@/lib/account";
 import { getSupabase } from "@/lib/supabase";
 
 type Loaded =
@@ -45,7 +45,14 @@ export function GuideBody({
   useEffect(() => {
     if (token === undefined) return;
     let active = true;
-    setLoaded(token ? { state: "loading" } : { state: "locked" });
+    // A kept session without a token is a network failure, not a missing right.
+    setLoaded(
+      token
+        ? { state: "loading" }
+        : storedUser()
+          ? { state: "error" }
+          : { state: "locked" },
+    );
     if (!token) return;
     fetch(`/api/guides/${encodeURIComponent(id)}`, {
       headers: { authorization: `Bearer ${token}` },

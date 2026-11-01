@@ -62,12 +62,18 @@ export function subscriber(
  * Signed-in player with every billing route answered in the browser. Change
  * `billing.account` or `billing.spendReply` to change what the server answers.
  */
-export async function mockBilling(page: Page, initial: MockAccount) {
-  await signIn(page);
+export async function mockBilling(
+  page: Page,
+  initial: MockAccount,
+  { expired = false } = {},
+) {
+  await signIn(page, { expired });
   const billing = {
     account: initial,
     accountStatus: 200,
     accountReads: 0,
+    accountHangs: false,
+    spendGate: null as Promise<void> | null,
     spendReply: { result: "ok" } as SpendReply,
     spends: [] as unknown[],
     checkouts: [] as unknown[],
@@ -80,6 +86,7 @@ export async function mockBilling(page: Page, initial: MockAccount) {
   };
   await page.route("**/api/account", (route) => {
     billing.accountReads++;
+    if (billing.accountHangs) return; // never answered
     return billing.accountStatus === 200
       ? route.fulfill({ json: billing.account })
       : route.fulfill({
@@ -92,6 +99,7 @@ export async function mockBilling(page: Page, initial: MockAccount) {
     billing.spends.push(body);
     // A slow answer leaves a real window for a second click.
     await new Promise((resolve) => setTimeout(resolve, 150));
+    await billing.spendGate;
     const reply = billing.spendReply;
     if (reply.status)
       return route.fulfill({ status: reply.status, json: { error: "mock" } });
@@ -101,7 +109,7 @@ export async function mockBilling(page: Page, initial: MockAccount) {
       ...billing.account,
       balance,
       purchases:
-        reply.result === "ok"
+        reply.result === "ok" || reply.result === "duplicate"
           ? [
               ...billing.account.purchases,
               { item_type: body.type, item_id: body.id },

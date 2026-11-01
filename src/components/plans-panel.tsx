@@ -23,7 +23,14 @@ const planIds = Object.keys(plans) as PlanId[];
 const packIds = Object.keys(packs) as PackId[];
 const biggestPack = Math.max(...packIds.map((id) => packs[id].moves));
 
-export function PackStrip({ billing }: { billing: Billing }) {
+export function PackStrip({
+  billing,
+  disabled = false,
+}: {
+  billing: Billing;
+  /** Session still unknown: a signed-in player must not be sent to the login page. */
+  disabled?: boolean;
+}) {
   return (
     <section className="pack-strip" aria-labelledby="pack-strip-title">
       <div className="pack-strip-head">
@@ -38,7 +45,7 @@ export function PackStrip({ billing }: { billing: Billing }) {
               key={id}
               className="pack-tile"
               aria-label={`Acheter ${moves} Moves pour ${formatPrice(priceCents)}`}
-              disabled={billing.busy !== null}
+              disabled={disabled || billing.busy !== null}
               onClick={() => billing.buy(id)}
               style={{ "--fill": `${(moves / biggestPack) * 100}%` } as React.CSSProperties}
             >
@@ -167,9 +174,11 @@ export function PlansPanel({
               </button>
             )
           ) : (
-            <a className="button secondary" href="/connexion/">
-              Créer mon compte <ArrowUpRight size={16} />
-            </a>
+            !loading && (
+              <a className="button secondary" href="/connexion/">
+                Créer mon compte <ArrowUpRight size={16} />
+              </a>
+            )
           )}
         </article>
         {planIds.map((id) => {
@@ -223,7 +232,7 @@ export function PlansPanel({
       <p className="offers-terms">
         Résiliable à tout moment. Tes Moves restent acquis.
       </p>
-      <PackStrip billing={billing} />
+      <PackStrip billing={billing} disabled={loading} />
     </div>
   );
 }
