@@ -162,17 +162,19 @@ async function ensureWebhook() {
     (w) => w.url === WEBHOOK_URL || w.url === OLD_WEBHOOK_URL,
   );
   if (same.length === 1 && hasEnv("STRIPE_WEBHOOK_SECRET")) {
-    // Same endpoint and secret; only the address and the enabled events may change.
+    // Same endpoint and secret; only the address, the enabled events and a
+    // disabled state may change.
     const have = new Set(same[0].enabled_events);
     const eventsOk = EVENTS.every((e) => have.has(e)) && have.size === EVENTS.length;
-    if (eventsOk && same[0].url === WEBHOOK_URL) {
+    if (eventsOk && same[0].url === WEBHOOK_URL && same[0].status === "enabled") {
       console.log("= webhook");
     } else {
       await stripe.webhookEndpoints.update(same[0].id, {
         url: WEBHOOK_URL,
         enabled_events: EVENTS,
+        disabled: false,
       });
-      console.log("~ webhook (adresse ou événements mis à jour, secret conservé)");
+      console.log("~ webhook (adresse, événements ou activation mis à jour, secret conservé)");
     }
     return;
   }
