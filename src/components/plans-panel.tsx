@@ -1,0 +1,229 @@
+"use client";
+
+import { useEffect } from "react";
+import type { User } from "@supabase/supabase-js";
+import { ArrowUpRight, Check, Minus } from "lucide-react";
+import {
+  currentPlan,
+  formatDate,
+  useBilling,
+  type Account,
+} from "@/lib/account";
+import {
+  formatPrice,
+  packs,
+  plans,
+  type PackId,
+  type PlanId,
+} from "@/lib/plans";
+
+type Billing = ReturnType<typeof useBilling>;
+
+const planIds = Object.keys(plans) as PlanId[];
+const packIds = Object.keys(packs) as PackId[];
+const biggestPack = Math.max(...packIds.map((id) => packs[id].moves));
+
+export function PackStrip({ billing }: { billing: Billing }) {
+  return (
+    <section className="pack-strip" aria-labelledby="pack-strip-title">
+      <div className="pack-strip-head">
+        <h3 id="pack-strip-title">Recharger</h3>
+        <span>1 Move = {formatPrice(100)}</span>
+      </div>
+      <div className="pack-tiles">
+        {packIds.map((id) => {
+          const { moves, priceCents } = packs[id];
+          return (
+            <button
+              key={id}
+              className="pack-tile"
+              aria-label={`Acheter ${moves} Moves pour ${formatPrice(priceCents)}`}
+              disabled={billing.busy !== null}
+              onClick={() => billing.buy(id)}
+              style={{ "--fill": `${(moves / biggestPack) * 100}%` } as React.CSSProperties}
+            >
+              <strong>+{moves}</strong>
+              <span>{billing.busy === id ? "Un instant…" : formatPrice(priceCents)}</span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+export function BillingError({ billing }: { billing: Billing }) {
+  return billing.error ? (
+    <p className="billing-error" role="alert">
+      {billing.error}
+    </p>
+  ) : null;
+}
+
+/** What is running now and how to change it. Nothing for the free offer. */
+export function SubscriptionStatus({
+  account,
+  billing,
+}: {
+  account: Account | null;
+  billing: Billing;
+}) {
+  const plan = currentPlan(account);
+  if (!plan || !account) return null;
+  const late = account.status === "past_due";
+  const end = account.currentPeriodEnd && formatDate(account.currentPeriodEnd);
+  return (
+    <div className={`subscription-status ${late ? "is-late" : ""}`}>
+      <div>
+        <small>Ton abonnement</small>
+        <strong>{plans[plan].name}</strong>
+        <p>
+          {late
+            ? "Paiement refusé. Change de carte, ton accès reste ouvert."
+            : end &&
+              (account.cancelAtPeriodEnd
+                ? `Fin le ${end}`
+                : `Prochain prélèvement le ${end}`)}
+        </p>
+      </div>
+      <button
+        className={`button ${late ? "primary" : "secondary"}`}
+        disabled={billing.busy !== null}
+        onClick={billing.portal}
+      >
+        {billing.busy === "portal"
+          ? "Un instant…"
+          : late
+            ? "Changer de carte"
+            : "Gérer mon abonnement"}
+        <ArrowUpRight size={16} />
+      </button>
+    </div>
+  );
+}
+
+export function PlansPanel({
+  user,
+  account,
+  loading,
+  refresh,
+  onWallet,
+}: {
+  user: User | null;
+  account: Account | null;
+  loading: boolean;
+  refresh: () => Promise<Account | null>;
+  onWallet: () => void;
+}) {
+  const billing = useBilling(user, account);
+  const userId = user?.id;
+  useEffect(() => {
+    if (userId) void refresh();
+  }, [userId, refresh]);
+
+  const plan = currentPlan(account);
+  // A failed account read must not present the player as being on the free offer.
+  const known = Boolean(user) && Boolean(account);
+  const off = loading || billing.busy !== null;
+
+  return (
+    <div className="offers">
+      <header className="offers-head">
+        <span className="eyebrow">NEXT MOVE / MEMBERSHIP</span>
+        <h2>Les offres.</h2>
+      </header>
+      <SubscriptionStatus account={account} billing={billing} />
+      <div className="plan-grid">
+        <article
+          className={`plan-card plan-free ${known && !plan ? "is-current" : ""}`}
+          aria-label="Offre Gratuit"
+        >
+          <header>
+            <h3>Gratuit</h3>
+            {known && !plan && <span className="plan-current">Ton offre</span>}
+          </header>
+          <p className="plan-moves">
+            <strong>0</strong>
+            <span>
+              Move <br />
+              par mois
+            </span>
+          </p>
+          <p className="plan-price">
+            {formatPrice(0)} <small>sans abonnement</small>
+          </p>
+          <ul>
+            <li>
+              <Check size={15} /> Recharge possible
+            </li>
+            <li className="is-off">
+              <Minus size={15} /> Sans Vestiaire
+            </li>
+          </ul>
+          {user ? (
+            !plan && (
+              <button className="button secondary" onClick={onWallet}>
+                Recharger <ArrowUpRight size={16} />
+              </button>
+            )
+          ) : (
+            <a className="button secondary" href="/connexion/">
+              Créer mon compte <ArrowUpRight size={16} />
+            </a>
+          )}
+        </article>
+        {planIds.map((id) => {
+          const offer = plans[id];
+          const current = plan === id;
+          return (
+            <article
+              key={id}
+              className={`plan-card plan-${id} ${current ? "is-current" : ""}`}
+              aria-label={`Offre ${offer.name}`}
+            >
+              <header>
+                <h3>{offer.name}</h3>
+                {current && <span className="plan-current">Ton offre</span>}
+              </header>
+              <p className="plan-moves">
+                <strong>{offer.moves}</strong>
+                <span>
+                  Moves <br />
+                  par mois
+                </span>
+              </p>
+              <p className="plan-price">
+                {formatPrice(offer.priceCents)} <small>par mois</small>
+              </p>
+              <ul>
+                <li className={offer.lockerAccess ? "" : "is-off"}>
+                  {offer.lockerAccess ? <Check size={15} /> : <Minus size={15} />}{" "}
+                  {offer.lockerAccess ? "Vestiaire inclus" : "Sans Vestiaire"}
+                </li>
+              </ul>
+              {!current && (
+                <button
+                  className="button plan-cta"
+                  disabled={off}
+                  onClick={() => (plan ? billing.portal() : billing.buy(id))}
+                >
+                  {billing.busy === id
+                    ? "Un instant…"
+                    : plan
+                      ? "Changer d’offre"
+                      : `Choisir ${offer.name}`}
+                  <ArrowUpRight size={16} />
+                </button>
+              )}
+            </article>
+          );
+        })}
+      </div>
+      <BillingError billing={billing} />
+      <p className="offers-terms">
+        Résiliable à tout moment. Tes Moves restent acquis.
+      </p>
+      <PackStrip billing={billing} />
+    </div>
+  );
+}

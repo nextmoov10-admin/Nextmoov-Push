@@ -79,6 +79,19 @@ async function mockAuth(page: Page) {
       });
     },
   );
+  await page.route("**/api/account", (route) =>
+    route.fulfill({
+      json: {
+        balance: 0,
+        plan: null,
+        status: null,
+        currentPeriodEnd: null,
+        cancelAtPeriodEnd: false,
+        ledger: [],
+        purchases: [],
+      },
+    }),
+  );
   return calls;
 }
 
@@ -145,9 +158,7 @@ test("Login handles errors, persists session and signs out without importing dem
   await accountButton.click();
   const menu = page.getByRole("navigation", { name: "Actions du compte" });
   await expect(menu.getByText(email, { exact: true })).toBeVisible();
-  await expect(
-    menu.getByText("Profil et Moves en démonstration."),
-  ).toBeVisible();
+  await expect(menu).not.toContainText("démonstration");
   expect(
     (
       await new AxeBuilder({ page })

@@ -13,7 +13,13 @@ import {
   openOpportunities,
   opportunityTiming,
 } from "../src/lib/opportunity-time";
-import { plans, packs, hasLockerAccess, isActiveStatus } from "../src/lib/plans";
+import {
+  plans,
+  packs,
+  hasLockerAccess,
+  isActiveStatus,
+  formatPrice,
+} from "../src/lib/plans";
 import { opportunities, contacts } from "../src/lib/catalogue";
 const demoNow = Date.parse("2026-10-23T12:00:00Z");
 const reducer: typeof reduceAtCurrentTime = (state, action, now = demoNow) =>
@@ -299,4 +305,37 @@ test("Catalogue costs are expressed in the new Moves scale", () => {
   for (const o of opportunities) assert.ok(o.cost >= 2 && o.cost <= 5);
   for (const c of contacts)
     if (c.tier !== "freemium") assert.ok(c.cost >= 1 && c.cost <= 5);
+});
+
+test("Prices are written the French way", () => {
+  const nbsp = "\u00a0";
+  assert.equal(formatPrice(0), `0${nbsp}€`);
+  assert.equal(formatPrice(999), `9,99${nbsp}€`);
+  assert.equal(formatPrice(1000), `10${nbsp}€`);
+  assert.equal(formatPrice(2999), `29,99${nbsp}€`);
+});
+
+test("A server purchase grants local XP only, never local Moves", () => {
+  const before = structuredClone(initialState);
+  const paid = reducer(before, { type: "server-spend", item: "contact", cost: 3 });
+  assert.equal(paid.credits, before.credits);
+  assert.deepEqual(paid.unlocked, before.unlocked);
+  assert.deepEqual(paid.ledger, before.ledger);
+  assert.equal(paid.career.xp > before.career.xp, true);
+  const free = reducer(before, { type: "server-spend", item: "contact", cost: 0 });
+  assert.equal(free.career.xp, before.career.xp);
+  const applied = reducer(before, {
+    type: "server-spend",
+    item: "application",
+    cost: 4,
+  });
+  assert.equal(applied.career.xp > before.career.xp, true);
+});
+
+test("A contact owned on the server can be marked as contacted", () => {
+  const id = contacts[0].id;
+  const refused = reducer(initialState, { type: "contacted", id });
+  assert.deepEqual(refused.contacted, []);
+  const owned = reducer(initialState, { type: "contacted", id, owned: true });
+  assert.deepEqual(owned.contacted, [id]);
 });

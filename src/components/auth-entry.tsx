@@ -118,7 +118,7 @@ export function AuthEntry({
                 icon: UserRound,
               },
               { action: "wallet", label: "Mes Moves", icon: Coins },
-              { action: "plans", label: "Découvrir Premium", icon: Sparkles },
+              { action: "plans", label: "Les offres", icon: Sparkles },
             ] as const
           ).map(({ action, label, icon: Icon }) => (
             <button
@@ -133,9 +133,6 @@ export function AuthEntry({
               <ArrowUpRight size={14} />
             </button>
           ))}
-          <p className="account-dropdown-note">
-            Profil et Moves en démonstration.
-          </p>
           <button className="account-signout" onClick={signOut} disabled={busy}>
             <LogOut size={17} />
             <span>{busy ? "Déconnexion…" : "Se déconnecter"}</span>

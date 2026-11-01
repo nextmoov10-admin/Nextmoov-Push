@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { ArrowRight, LockKeyhole } from "lucide-react";
+import { expireSession } from "@/lib/account";
 import { getSupabase } from "@/lib/supabase";
 
 type Loaded =
@@ -50,6 +52,7 @@ export function GuideBody({
     })
       .then(async (res) => {
         if (!active) return;
+        if (res.status === 401) return void expireSession();
         if (res.status === 403) return setLoaded({ state: "locked" });
         if (!res.ok) return setLoaded({ state: "error" });
         const body = (await res.json()) as { paragraphs?: unknown };
@@ -78,12 +81,14 @@ export function GuideBody({
     );
   if (loaded.state === "locked")
     return (
-      <p className="muted">
-        La suite est réservée aux offres Medium et Premium.{" "}
+      <div className="guide-lock">
+        <LockKeyhole size={20} aria-hidden="true" />
+        <p>La suite est réservée aux offres Medium et Premium.</p>
         <button className="text-button" onClick={onLocked}>
           Voir les offres
+          <ArrowRight size={16} />
         </button>
-      </p>
+      </div>
     );
   return (
     <>

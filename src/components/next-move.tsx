@@ -5,10 +5,20 @@ import { IconBadge, Credit, Badge, Modal, SectionHeading, Empty } from "./ui";
 import { Network } from "./network";
 import { AuthEntry } from "./auth-entry";
 import { GuideBody } from "./guide-body";
+import { PlansPanel } from "./plans-panel";
+import { BillingNotice, SpendConfirm, WalletPanel } from "./wallet-panel";
 import { NextMoveMascot } from "./next-move-mascot";
 import { ContactDetail } from "./contact-detail";
 import { OpportunityDeadline } from "./opportunity-deadline";
 import { openOpportunities, opportunityTiming } from "@/lib/opportunity-time";
+import {
+  currentPlan,
+  ownedIds,
+  usePaymentReturn,
+  useAccount,
+  type PurchaseType,
+} from "@/lib/account";
+import { hasLockerAccess } from "@/lib/plans";
 import { careerXp, careerLevel, activityXp } from "@/lib/career";
 import { ProfileCard } from "./player-card";
 import { OpportunityCard } from "./opportunity-card";
@@ -36,7 +46,6 @@ import {
   Globe2,
   GraduationCap,
   House,
-  Layers3,
   LockKeyhole,
   MapPin,
   Menu,
@@ -44,8 +53,8 @@ import {
   Plus,
   Settings2,
   ShieldCheck,
+  Sparkles,
   Target,
-  Trophy,
   UserRound,
   UsersRound,
   Video,
@@ -58,7 +67,7 @@ import {
   defaultProfile,
   guides,
   initialState,
-  opportunities,
+  opportunities as catalogueOpportunities,
   parseSaved,
   positions,
   reducer,
@@ -71,12 +80,13 @@ import {
 } from "@/lib/demo";
 
 type ModalState =
-  | { type: "opportunity"; id: string }
-  | { type: "contact"; id: string }
+  | { type: "opportunity"; id: string; fresh?: boolean }
+  | { type: "contact"; id: string; fresh?: boolean }
   | { type: "guide"; id: string }
+  | { type: "spend"; item: PurchaseType; id: string }
+  | { type: "wallet"; missing?: number }
   | {
       type:
-        | "wallet"
         | "onboarding"
         | "notifications"
         | "more"
@@ -153,6 +163,32 @@ export default function NextMove() {
     };
   }, []);
   const notify = (text: string) => setToast(text);
+  const { user, account, refresh, spend, failed, loading } = useAccount();
+  const payment = usePaymentReturn(user?.id, loading, refresh);
+  const signedIn = Boolean(user);
+  // No local figure may stand in for a signed-in player's real one.
+  const credits = signedIn
+    ? (account?.balance ?? null)
+    : loading
+      ? null
+      : state.credits;
+  const applications = signedIn
+    ? ownedIds(account, "application")
+    : loading
+      ? []
+      : state.applications;
+  const unlocked = signedIn
+    ? ownedIds(account, "contact")
+    : loading
+      ? []
+      : state.unlocked;
+  const plan = currentPlan(account);
+  const lockerOpen = hasLockerAccess(plan, account?.status ?? null);
+  // A server refusal outranks this device's clock for the whole session.
+  const [closedAt, setClosedAt] = useState<Record<string, string>>({});
+  const opportunities = catalogueOpportunities.map((o) =>
+    closedAt[o.id] ? { ...o, closesAt: closedAt[o.id] } : o,
+  );
   useEffect(() => {
     try {
       const saved = parseSaved(localStorage.getItem(storageKey));
@@ -209,6 +245,10 @@ export default function NextMove() {
   const apply = (id: string) => {
     const opp = opportunities.find((o) => o.id === id);
     if (!opp) return;
+    if (signedIn) {
+      setModal({ type: "spend", item: "application", id });
+      return;
+    }
     if (opportunityTiming(opp.closesAt, Date.now()).closed) {
       setNow(Date.now());
       notify("Les candidatures pour cette opportunité sont closes.");
@@ -230,6 +270,10 @@ export default function NextMove() {
   const unlock = (id: string) => {
     const c = contacts.find((c) => c.id === id);
     if (!c) return;
+    if (signedIn) {
+      setModal({ type: "spend", item: "contact", id });
+      return;
+    }
     if (state.credits < c.cost) {
       notify("Moves de démonstration insuffisants.");
       return;
@@ -239,6 +283,34 @@ export default function NextMove() {
     notify(
       `Contact fictif débloqué et ajouté à tes démarches.${c.cost > 0 ? ` +${activityXp.contact} XP.` : ""}`,
     );
+  };
+  const confirmSpend = async (item: PurchaseType, id: string, cost: number) => {
+    const reply = await spend(item, id);
+    if (!reply) return false;
+    if (reply.result === "insufficient") {
+      setModal({ type: "wallet", missing: Math.max(1, cost - reply.balance) });
+      return true;
+    }
+    if (reply.result === "closed") {
+      const at = Date.now();
+      setClosedAt((c) => ({ ...c, [id]: new Date(at - 1000).toISOString() }));
+      setNow(at);
+    }
+    if (reply.result === "ok") {
+      dispatch({ type: "server-spend", item, cost });
+      notify(
+        item === "application"
+          ? `Candidature enregistrée · +${activityXp.application} XP.`
+          : `Contact débloqué et ajouté à tes démarches.${cost > 0 ? ` +${activityXp.contact} XP.` : ""}`,
+      );
+    }
+    const fresh = reply.result === "ok";
+    setModal(
+      item === "application"
+        ? { type: "opportunity", id, fresh }
+        : { type: "contact", id, fresh },
+    );
+    return true;
   };
   const xp = careerXp(state.career);
   const level = careerLevel(xp);
@@ -261,7 +333,7 @@ export default function NextMove() {
       opp={o}
       now={now}
       saved={state.favorites.includes(o.id)}
-      applied={state.applications.includes(o.id)}
+      applied={applications.includes(o.id)}
       onSave={() => dispatch({ type: "favorite", id: o.id })}
       onOpen={() => openOpp(o.id)}
     />
@@ -342,7 +414,8 @@ export default function NextMove() {
             </h3>
             <p>Les services pour aller plus loin dans ton projet.</p>
             <button onClick={() => setModal({ type: "plans" })}>
-              Découvrir les avantages <ArrowUpRight size={15} />
+              {plan ? "Mon abonnement" : "Découvrir les offres"}{" "}
+              <ArrowUpRight size={15} />
             </button>
           </div>
           <button
@@ -389,10 +462,16 @@ export default function NextMove() {
             <button
               className="wallet-button"
               onClick={() => setModal({ type: "wallet" })}
-              aria-label={`Portefeuille : ${state.credits} Moves de démonstration`}
+              aria-label={
+                credits === null
+                  ? "Portefeuille"
+                  : signedIn
+                    ? `Portefeuille : ${credits} Moves`
+                    : `Portefeuille : ${credits} Moves de démonstration`
+              }
             >
               <Coins size={16} />
-              <strong>{state.credits}</strong>
+              <strong>{credits ?? "—"}</strong>
               <span>Moves</span>
               <Plus size={14} />
             </button>
@@ -402,7 +481,7 @@ export default function NextMove() {
               onClick={() => setModal({ type: "notifications" })}
             >
               <Bell size={19} />
-              {state.applications.length > 0 && <i />}
+              {applications.length > 0 && <i />}
             </button>
             <button
               className="account-chip"
@@ -428,6 +507,12 @@ export default function NextMove() {
             </button>
           </div>
         </header>
+        <BillingNotice
+          phase={payment.phase}
+          account={account}
+          onDismiss={payment.dismiss}
+          user={user}
+        />
 
         <main
           id="main-content"
@@ -552,7 +637,7 @@ export default function NextMove() {
                       </span>
                       <div>
                         <strong>
-                          {String(state.applications.length).padStart(2, "0")}
+                          {String(applications.length).padStart(2, "0")}
                         </strong>
                         <span>Candidatures</span>
                       </div>
@@ -564,7 +649,7 @@ export default function NextMove() {
                       </span>
                       <div>
                         <strong>
-                          {String(state.unlocked.length).padStart(2, "0")}
+                          {String(unlocked.length).padStart(2, "0")}
                         </strong>
                         <span>Contacts débloqués</span>
                       </div>
@@ -722,7 +807,7 @@ export default function NextMove() {
                     items={visibleOpps}
                     now={now}
                     favorites={state.favorites}
-                    applications={state.applications}
+                    applications={applications}
                     onToggleFavorite={(id) =>
                       dispatch({ type: "favorite", id })
                     }
@@ -764,7 +849,7 @@ export default function NextMove() {
 
           {view === "network" && (
             <Network
-              acquired={state.unlocked}
+              acquired={unlocked}
               onContact={(id) => setModal({ type: "contact", id })}
               onJourney={() => go("journey")}
               onOpportunities={() => go("opportunities")}
@@ -974,12 +1059,12 @@ export default function NextMove() {
               <div className="journey-summary">
                 <div>
                   <Flag size={22} />
-                  <strong>{state.applications.length}</strong>
+                  <strong>{applications.length}</strong>
                   <span>Candidatures envoyées</span>
                 </div>
                 <div>
                   <UsersRound size={22} />
-                  <strong>{state.unlocked.length}</strong>
+                  <strong>{unlocked.length}</strong>
                   <span>Contacts débloqués</span>
                 </div>
                 <div>
@@ -989,9 +1074,9 @@ export default function NextMove() {
                 </div>
               </div>
               <SectionHeading title="Mes candidatures" />
-              {state.applications.length ? (
+              {applications.length ? (
                 <div className="activity-list">
-                  {state.applications.map((id) => {
+                  {applications.map((id) => {
                     const o = opportunities.find((o) => o.id === id);
                     return o ? (
                       <div className="activity-row" key={id}>
@@ -1004,7 +1089,9 @@ export default function NextMove() {
                             {o.type} · {o.city}
                           </p>
                         </div>
-                        <Badge color="amber">Enregistrée · démo</Badge>
+                        <Badge color="amber">
+                          {signedIn ? "Enregistrée" : "Enregistrée · démo"}
+                        </Badge>
                         <button
                           className="icon-button"
                           aria-label={`Détails ${o.club}`}
@@ -1025,9 +1112,9 @@ export default function NextMove() {
                 />
               )}
               <SectionHeading title="Mes prises de contact" />
-              {state.unlocked.length ? (
+              {unlocked.length ? (
                 <div className="activity-list">
-                  {state.unlocked.map((id) => {
+                  {unlocked.map((id) => {
                     const c = contacts.find((c) => c.id === id);
                     return c ? (
                       <div className="activity-row" key={id}>
@@ -1040,7 +1127,9 @@ export default function NextMove() {
                         </div>
                         <button
                           className={`status-button ${state.contacted.includes(id) ? "done" : ""}`}
-                          onClick={() => dispatch({ type: "contacted", id })}
+                          onClick={() =>
+                            dispatch({ type: "contacted", id, owned: signedIn })
+                          }
                         >
                           {state.contacted.includes(id) ? (
                             <Check size={14} />
@@ -1098,6 +1187,12 @@ export default function NextMove() {
                     <span className="eyebrow">{g.tag}</span>
                     <h2>{g.title}</h2>
                     <p>{g.intro}</p>
+                    {!loading && !lockerOpen && (
+                      <span className="guide-locked">
+                        <LockKeyhole size={13} />
+                        Medium et Premium
+                      </span>
+                    )}
                     {state.career.guidesRead.includes(g.id) && (
                       <span className="guide-read">
                         <Check size={13} />
@@ -1161,10 +1256,17 @@ export default function NextMove() {
                   : "Créer mon profil"
                 : modal.type === "contact"
                   ? "Détail du contact"
-                  : "NEXT MOVE"
+                  : modal.type === "plans"
+                    ? "Les offres"
+                    : modal.type === "wallet"
+                      ? "Mes Moves"
+                      : modal.type === "spend"
+                        ? "Confirmation"
+                        : "NEXT MOVE"
           }
           onClose={() => setModal(null)}
           wide={modal.type === "onboarding" || modal.type === "opportunity"}
+          className={modal.type === "plans" ? "offers-modal" : ""}
         >
           {modal.type === "onboarding" && (
             <ProfileWizard
@@ -1173,7 +1275,9 @@ export default function NextMove() {
                 dispatch({ type: "profile", profile });
                 setModal(null);
                 notify(
-                  "Ton profil de démonstration a été enregistré dans ce navigateur.",
+                  signedIn
+                    ? "Ton profil a été enregistré dans ce navigateur."
+                    : "Ton profil de démonstration a été enregistré dans ce navigateur.",
                 );
               }}
             />
@@ -1181,7 +1285,8 @@ export default function NextMove() {
           {modal.type === "opportunity" &&
             (() => {
               const o = opportunities.find((o) => o.id === modal.id)!;
-              const applied = state.applications.includes(o.id);
+              const applied = applications.includes(o.id);
+              const lacking = credits !== null && credits < o.cost;
               const closed =
                 now !== null && opportunityTiming(o.closesAt, now).closed;
               return (
@@ -1195,7 +1300,7 @@ export default function NextMove() {
                   </div>
                   <div className="modal-content">
                     <span className="eyebrow">
-                      OPPORTUNITÉ DE DÉMONSTRATION
+                      {signedIn ? "OPPORTUNITÉ" : "OPPORTUNITÉ DE DÉMONSTRATION"}
                     </span>
                     <h2>{o.title}</h2>
                     <p className="detail-subtitle">
@@ -1238,12 +1343,23 @@ export default function NextMove() {
                       </div>
                     </div>
                     <p className="demo-caption">
-                      Simulation : aucun dossier envoyé, aucun paiement réel.
+                      {signedIn
+                        ? "Catalogue fictif : aucun dossier transmis à un club."
+                        : "Simulation : aucun dossier envoyé, aucun paiement réel."}
                     </p>
+                    {modal.fresh && applied && (
+                      <div className="connection-success" role="status">
+                        <CheckCheck size={18} />
+                        <strong>Candidature enregistrée</strong>
+                      </div>
+                    )}
                     <div className="modal-actions">
                       <div>
                         <Credit amount={o.cost} />
-                        <small>Solde démo : {state.credits} Moves</small>
+                        <small>
+                          {signedIn ? "Solde" : "Solde démo"} : {credits ?? "—"}{" "}
+                          Moves
+                        </small>
                       </div>
                       {applied ? (
                         <button
@@ -1257,23 +1373,27 @@ export default function NextMove() {
                         <button
                           className="button primary"
                           disabled={
-                            now === null || closed || state.credits < o.cost
+                            now === null || closed || credits === null || lacking
                           }
                           onClick={() => apply(o.id)}
                         >
                           {closed
                             ? "Candidatures closes"
-                            : "Tester la candidature"}
+                            : signedIn
+                              ? "Candidater"
+                              : "Tester la candidature"}
                           <ArrowUpRight size={17} />
                         </button>
                       )}
                     </div>
-                    {state.credits < o.cost && !applied && !closed && (
+                    {lacking && !applied && !closed && (
                       <button
                         className="text-button"
                         onClick={() => setModal({ type: "wallet" })}
                       >
-                        Recharger les Moves de démonstration{" "}
+                        {signedIn
+                          ? "Recharger mes Moves"
+                          : "Recharger les Moves de démonstration"}{" "}
                         <ArrowRight size={15} />
                       </button>
                     )}
@@ -1288,8 +1408,10 @@ export default function NextMove() {
                 <ContactDetail
                   key={contact.id}
                   contact={contact}
-                  unlocked={state.unlocked.includes(contact.id)}
-                  balance={state.credits}
+                  unlocked={unlocked.includes(contact.id)}
+                  fresh={modal.fresh}
+                  signedIn={signedIn}
+                  balance={credits}
                   onUnlock={() => unlock(contact.id)}
                   onJourney={() => go("journey")}
                   onGuide={() => setModal({ type: "guide", id: "message" })}
@@ -1298,45 +1420,47 @@ export default function NextMove() {
               ) : null;
             })()}
           {modal.type === "wallet" && (
-            <div className="modal-content">
-              <span className="eyebrow">TON PORTEFEUILLE DE DÉMONSTRATION</span>
-              <h2>Mes Moves.</h2>
-              <div className="wallet-balance">
-                <Coins size={32} />
-                <strong>{state.credits}</strong>
-                <span>Moves fictifs disponibles</span>
-              </div>
-              <p>Solde fictif. Les recharges sont gratuites dans cet aperçu.</p>
-              <button
-                className="button primary full"
-                onClick={() => {
+            <WalletPanel
+              user={user}
+              account={account}
+              failed={failed}
+              refresh={refresh}
+              missing={modal.missing}
+              onPlans={() => setModal({ type: "plans" })}
+              demo={{
+                credits: state.credits,
+                ledger: state.ledger,
+                onTopUp: () => {
                   dispatch({ type: "topup" });
                   notify("50 Moves fictifs ajoutés. Aucun paiement effectué.");
-                }}
-              >
-                <Plus size={18} />
-                Ajouter 50 Moves de démonstration
-              </button>
-              <h3 className="spaced">Derniers mouvements</h3>
-              {state.ledger.length ? (
-                <div className="wallet-history">
-                  {state.ledger.slice(0, 6).map((t) => (
-                    <div key={t.id}>
-                      <span>{t.label}</span>
-                      <strong className={t.amount > 0 ? "positive" : ""}>
-                        {t.amount > 0 ? "+" : ""}
-                        {t.amount}
-                      </strong>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="muted">
-                  Tes premiers mouvements apparaîtront ici.
-                </p>
-              )}
-            </div>
+                },
+              }}
+            />
           )}
+          {modal.type === "spend" &&
+            (() => {
+              const item =
+                modal.item === "application"
+                  ? opportunities.find((o) => o.id === modal.id)
+                  : contacts.find((c) => c.id === modal.id);
+              if (!item) return null;
+              const back = () =>
+                setModal(
+                  modal.item === "application"
+                    ? { type: "opportunity", id: modal.id }
+                    : { type: "contact", id: modal.id },
+                );
+              return (
+                <SpendConfirm
+                  item={modal.item}
+                  title={"club" in item ? item.club : item.role}
+                  cost={item.cost}
+                  balance={credits}
+                  onConfirm={() => confirmSpend(modal.item, modal.id, item.cost)}
+                  onCancel={back}
+                />
+              );
+            })()}
           {modal.type === "guide" &&
             (() => {
               const g = guides.find((g) => g.id === modal.id)!;
@@ -1386,14 +1510,18 @@ export default function NextMove() {
             <div className="modal-content">
               <span className="eyebrow">TON ACTUALITÉ</span>
               <h2>On garde le contact.</h2>
-              {state.applications.length ? (
-                state.applications.map((id) => (
+              {applications.length ? (
+                applications.map((id) => (
                   <div className="notification" key={id}>
                     <IconBadge>
                       <Check size={19} />
                     </IconBadge>
                     <div>
-                      <strong>Candidature de démonstration enregistrée</strong>
+                      <strong>
+                        {signedIn
+                          ? "Candidature enregistrée"
+                          : "Candidature de démonstration enregistrée"}
+                      </strong>
                       <p>
                         {opportunities.find((o) => o.id === id)?.club} —
                         retrouve-la dans tes démarches.
@@ -1455,6 +1583,11 @@ export default function NextMove() {
                   Mes Moves
                   <ArrowUpRight size={18} />
                 </button>
+                <button onClick={() => setModal({ type: "plans" })}>
+                  <Sparkles size={20} />
+                  Les offres
+                  <ArrowUpRight size={18} />
+                </button>
                 <button onClick={() => setModal({ type: "help" })}>
                   <CircleHelp size={20} />À propos de l’aperçu
                   <ArrowUpRight size={18} />
@@ -1463,41 +1596,13 @@ export default function NextMove() {
             </div>
           )}
           {modal.type === "plans" && (
-            <div className="modal-content">
-              <IconBadge>
-                <Layers3 size={25} />
-              </IconBadge>
-              <span className="eyebrow spaced">LES AVANTAGES NEXT MOVE</span>
-              <h2>
-                Prépare la suite.
-                <br />
-                Avec les bons outils.
-              </h2>
-              <ul className="check-list">
-                <li>
-                  <Check size={16} />
-                  Des Moves pour les contacts et opportunités
-                </li>
-                <li>
-                  <Check size={16} />
-                  Des conseils pour préparer tes candidatures
-                </li>
-                <li>
-                  <Check size={16} />
-                  Un espace pour suivre ta progression
-                </li>
-              </ul>
-              <p className="demo-caption">
-                Offres en préparation. Abonnement indisponible pour le moment.
-              </p>
-              <button
-                className="button primary full"
-                onClick={() => go("guides")}
-              >
-                Découvrir les premiers conseils
-                <ArrowRight size={16} />
-              </button>
-            </div>
+            <PlansPanel
+              user={user}
+              account={account}
+              loading={loading}
+              refresh={refresh}
+              onWallet={() => setModal({ type: "wallet" })}
+            />
           )}
           {modal.type === "help" && (
             <div className="modal-content">
@@ -1505,29 +1610,40 @@ export default function NextMove() {
                 <CircleHelp size={25} />
               </IconBadge>
               <h2>Un aperçu pour construire la suite.</h2>
-              <p>
-                Tu explores le premier prototype interactif de NEXT MOVE. Les
-                profils, clubs, coordonnées, dates et Moves sont des exemples
-                fictifs.
-              </p>
-              <p>
-                Tu peux personnaliser le profil, télécharger un CV, enregistrer
-                des favoris et tester une candidature ou un déblocage de
-                contact. Les changements sont sauvegardés uniquement dans ce
-                navigateur.
-              </p>
-              <p>
-                La page Connexion permet de créer un compte réel et envoie les
-                e-mails nécessaires à son activation. Les données de cet aperçu
-                restent séparées du compte. Aucun paiement ou dossier de
-                candidature n’est envoyé. Les abonnements et les données joueur
-                seront raccordés dans les prochaines étapes.
-              </p>
+              {signedIn ? (
+                <p>
+                  Les clubs, contacts, dates et opportunités sont des exemples
+                  fictifs. Ton profil et tes favoris restent dans ce navigateur.
+                </p>
+              ) : (
+                <>
+                  <p>
+                    Tu explores le premier prototype interactif de NEXT MOVE. Les
+                    profils, clubs, coordonnées, dates et Moves sont des exemples
+                    fictifs.
+                  </p>
+                  <p>
+                    Tu peux personnaliser le profil, télécharger un CV, enregistrer
+                    des favoris et tester une candidature ou un déblocage de
+                    contact. Les changements sont sauvegardés uniquement dans ce
+                    navigateur.
+                  </p>
+                  <p>
+                    La page Connexion permet de créer un compte réel et envoie les
+                    e-mails nécessaires à son activation. Les données de cet aperçu
+                    restent séparées du compte. Aucun paiement ou dossier de
+                    candidature n’est envoyé. Les abonnements et les données joueur
+                    seront raccordés dans les prochaines étapes.
+                  </p>
+                </>
+              )}
               <button
                 className="button secondary full"
                 onClick={() => setModal({ type: "reset" })}
               >
-                Réinitialiser ma démonstration
+                {signedIn
+                  ? "Réinitialiser ce navigateur"
+                  : "Réinitialiser ma démonstration"}
               </button>
             </div>
           )}
@@ -1535,8 +1651,9 @@ export default function NextMove() {
             <div className="modal-content">
               <h2>Repartir du premier pas ?</h2>
               <p>
-                Le profil, les favoris, les candidatures et le solde de
-                démonstration de ce navigateur seront réinitialisés.
+                {signedIn
+                  ? "Le profil et les favoris de ce navigateur seront réinitialisés. Tes Moves et tes achats ne changent pas."
+                  : "Le profil, les favoris, les candidatures et le solde de démonstration de ce navigateur seront réinitialisés."}
               </p>
               <div className="modal-actions">
                 <button
@@ -1550,7 +1667,11 @@ export default function NextMove() {
                   onClick={() => {
                     dispatch({ type: "reset" });
                     go("dashboard");
-                    notify("Démonstration réinitialisée.");
+                    notify(
+                      signedIn
+                        ? "Ce navigateur a été réinitialisé."
+                        : "Démonstration réinitialisée.",
+                    );
                   }}
                 >
                   Réinitialiser

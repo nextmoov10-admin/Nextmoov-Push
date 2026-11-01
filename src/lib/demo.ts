@@ -143,7 +143,8 @@ export type Action =
   | { type: "apply"; id: string }
   | { type: "unlock"; id: string }
   | { type: "topup" }
-  | { type: "contacted"; id: string }
+  | { type: "contacted"; id: string; owned?: boolean }
+  | { type: "server-spend"; item: "contact" | "application"; cost: number }
   | { type: "reset" };
 export function reducer(
   state: DemoState,
@@ -185,7 +186,7 @@ export function reducer(
     };
   if (action.type === "contacted") {
     if (
-      !state.unlocked.includes(action.id) ||
+      (!action.owned && !state.unlocked.includes(action.id)) ||
       !contacts.some((c) => c.id === action.id)
     )
       return state;
@@ -196,6 +197,21 @@ export function reducer(
         : [...state.contacted, action.id],
     };
   }
+  // Moves live on the server for a signed-in player; XP stays local for now.
+  if (action.type === "server-spend")
+    return {
+      ...state,
+      career: {
+        ...state.career,
+        xp:
+          state.career.xp +
+          (action.item === "application"
+            ? activityXp.application
+            : action.cost > 0
+              ? activityXp.contact
+              : 0),
+      },
+    };
   if (action.type === "topup")
     return {
       ...state,

@@ -381,37 +381,6 @@ export function AccountAccess() {
                   {notice}
                 </p>
               )}
-              {!account && mode !== "reset" && (
-                <div className="auth-offers">
-                  <p className="eyebrow">LES FORMULES À VENIR</p>
-                  <div>
-                    <span>
-                      <strong>Gratuit</strong>
-                      <small>Sans abonnement</small>
-                    </span>
-                    <p>
-                      Découvrir le catalogue et acheter des Moves à la demande.
-                      Le Vestiaire est réservé au Premium.
-                    </p>
-                  </div>
-                  <div>
-                    <span>
-                      <strong>
-                        Premium <i>+</i>
-                      </strong>
-                      <small>Pour aller plus loin</small>
-                    </span>
-                    <p>
-                      Des Moves inclus périodiquement et l’accès au Vestiaire.
-                      Recharge de Moves possible aussi.
-                    </p>
-                  </div>
-                  <small>
-                    Les achats et l’abonnement seront disponibles après
-                    l’ouverture des paiements. Aucun prélèvement aujourd’hui.
-                  </small>
-                </div>
-              )}
             </>
           )}
         </section>

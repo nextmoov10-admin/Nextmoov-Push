@@ -118,9 +118,7 @@ test("A visitor sees the guide title and intro, not the text, and is offered the
     dialog.getByRole("button", { name: "Marquer ce guide comme terminé" }),
   ).toHaveCount(0);
   await dialog.getByRole("button", { name: "Voir les offres" }).click();
-  await expect(page.getByRole("dialog")).toContainText(
-    "LES AVANTAGES NEXT MOVE",
-  );
+  await expect(page.locator(".plan-card")).toHaveCount(4);
 });
 
 test("Every view fits narrow, tablet and wide layouts without page overflow", async ({

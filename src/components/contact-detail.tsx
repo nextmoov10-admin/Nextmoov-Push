@@ -16,6 +16,8 @@ import { NextMoveMascot } from "./next-move-mascot";
 export function ContactDetail({
   contact: c,
   unlocked,
+  fresh = false,
+  signedIn = false,
   balance,
   onUnlock,
   onJourney,
@@ -24,13 +26,18 @@ export function ContactDetail({
 }: {
   contact: Contact;
   unlocked: boolean;
-  balance: number;
+  fresh?: boolean;
+  signedIn?: boolean;
+  /** Null while a signed-in player's balance is unknown. */
+  balance: number | null;
   onUnlock: () => void;
   onJourney: () => void;
   onGuide: () => void;
   onWallet: () => void;
 }) {
-  const [revealing, setRevealing] = useState(false);
+  const [revealing, setRevealing] = useState(fresh);
+  // -1 while the balance is unknown: nothing can be bought, nothing is missing.
+  const lacking = balance === null ? -1 : Math.max(0, c.cost - balance);
   return (
     <div className={`contact-detail tier-${c.tier}`}>
       <div className="contact-detail-top">
@@ -67,12 +74,14 @@ export function ContactDetail({
           <div className={`contact-unlocked ${revealing ? "is-new" : ""}`}>
             <div className="connection-success" role="status">
               <CheckCheck size={18} />
-              <strong>Contact fictif débloqué</strong>
+              <strong>
+                {signedIn ? "Contact débloqué" : "Contact fictif débloqué"}
+              </strong>
             </div>
             <div className="contact-reveal">
               <span className="eyebrow">TA NOUVELLE CONNEXION</span>
               <h3>{c.role}</h3>
-              <p>Club de démonstration · {c.region}</p>
+              <p>{signedIn ? c.region : `Club de démonstration · ${c.region}`}</p>
               <div className="contact-coordinate">
                 {c.channel === "phone" ? (
                   <Phone size={18} />
@@ -113,31 +122,38 @@ export function ContactDetail({
                 ) : (
                   <Credit amount={c.cost} />
                 )}
-                <small>Solde démo : {balance} Moves</small>
+                <small>
+                  {signedIn ? "Solde" : "Solde démo"} : {balance ?? "—"} Moves
+                </small>
               </div>
               <button
                 className="button primary"
-                disabled={balance < c.cost}
+                disabled={lacking !== 0}
                 onClick={() => {
                   setRevealing(true);
                   onUnlock();
                 }}
               >
-                Tester le déblocage <ArrowUpRight size={17} />
+                {signedIn ? "Débloquer" : "Tester le déblocage"}{" "}
+                <ArrowUpRight size={17} />
               </button>
             </div>
-            {balance < c.cost && (
+            {lacking > 0 && (
               <>
                 <p className="contact-insufficient" role="status">
-                  Il te manque {c.cost - balance} Moves de démonstration.
+                  Il te manque {lacking} Move{lacking > 1 ? "s" : ""}
+                  {signedIn ? "" : " de démonstration"}.
                 </p>
                 <button className="text-button" onClick={onWallet}>
-                  Recharger mon solde démo <ArrowRight size={15} />
+                  {signedIn ? "Recharger mes Moves" : "Recharger mon solde démo"}{" "}
+                  <ArrowRight size={15} />
                 </button>
               </>
             )}
             <p className="contact-simulation">
-              Démonstration · aucun paiement réel ni prise de contact.
+              {signedIn
+                ? "Catalogue fictif · coordonnées non utilisables."
+                : "Démonstration · aucun paiement réel ni prise de contact."}
             </p>
           </>
         )}

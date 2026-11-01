@@ -1,10 +1,12 @@
-import { test, expect } from "./fixtures";
-import { signInWithGuides } from "./mock-session";
+import { test, expect, mockBilling, subscriber } from "./fixtures";
 
 test("Home has no missions and completed guides automatically unlock a style", async ({
   page,
 }) => {
-  await signInWithGuides(page, ["Texte du guide."]);
+  await mockBilling(page, subscriber("medium", { balance: 20 }));
+  await page.route("**/api/guides/*", (route) =>
+    route.fulfill({ json: { paragraphs: ["Texte du guide."] } }),
+  );
   await page.goto("/");
   await expect(page.locator(".career-hub, .action-missions")).toHaveCount(0);
   await expect(
@@ -36,7 +38,15 @@ test("Home has no missions and completed guides automatically unlock a style", a
     .first()
     .getByRole("button", { name: "Débloquer", exact: true })
     .click();
-  await page.getByRole("button", { name: "Tester le déblocage" }).click();
+  await page
+    .locator(".contact-detail")
+    .getByRole("button", { name: "Débloquer" })
+    .click();
+  await page
+    .locator(".spend-confirm")
+    .getByRole("button", { name: "Débloquer" })
+    .click();
+  await expect(page.locator(".contact-unlocked")).toBeVisible();
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await page.goto("/#dashboard");
   await page.getByRole("button", { name: "Style Glace", exact: true }).click();

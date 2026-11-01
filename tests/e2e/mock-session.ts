@@ -33,20 +33,43 @@ const session = {
   user,
 };
 
+/** Signed-in player, with Supabase Auth answered in the browser. */
+export async function signIn(page: Page) {
+  await page.addInitScript((value) => {
+    // Once the session is cleared, a later page load must find it cleared.
+    if (sessionStorage.getItem("test.session-seeded")) return;
+    sessionStorage.setItem("test.session-seeded", "1");
+    localStorage.setItem("sb-iqxgpzbeycamdhizapcg-auth-token", value);
+  }, JSON.stringify(session));
+  await page.route("https://iqxgpzbeycamdhizapcg.supabase.co/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/user")) return route.fulfill({ json: user });
+    if (path.endsWith("/logout")) return route.fulfill({ status: 204 });
+    return route.fulfill({
+      status: 400,
+      json: { message: "Unexpected mocked request" },
+    });
+  });
+}
+
 /** Signed-in player whose guide requests are answered by a mocked /api/guides/*. */
 export async function signInWithGuides(
   page: Page,
   paragraphs: string[] | null,
 ) {
-  await page.addInitScript((value) => {
-    localStorage.setItem("sb-iqxgpzbeycamdhizapcg-auth-token", value);
-  }, JSON.stringify(session));
-  await page.route("https://iqxgpzbeycamdhizapcg.supabase.co/**", (route) =>
-    route.fulfill(
-      new URL(route.request().url()).pathname.endsWith("/user")
-        ? { json: user }
-        : { status: 400, json: { message: "Unexpected mocked request" } },
-    ),
+  await signIn(page);
+  await page.route("**/api/account", (route) =>
+    route.fulfill({
+      json: {
+        balance: 0,
+        plan: null,
+        status: null,
+        currentPeriodEnd: null,
+        cancelAtPeriodEnd: false,
+        ledger: [],
+        purchases: [],
+      },
+    }),
   );
   await page.route("**/api/guides/*", (route) =>
     paragraphs
