@@ -64,12 +64,20 @@ export async function POST(request: Request) {
     }
 
     const recent = await stripe.checkout.sessions.list({ customer, limit: 100 });
-    const open = recent.data.filter((s) => s.status === "open");
     // Two different plans must not both get paid.
-    if (isPlan)
-      for (const other of open)
-        if (other.mode === "subscription" && other.metadata?.product !== product)
-          await stripe.checkout.sessions.expire(other.id).catch(() => {});
+    const expireOtherPlans = async (sessions: Stripe.Checkout.Session[]) => {
+      const others = sessions.filter(
+        (s) =>
+          s.status === "open" &&
+          s.mode === "subscription" &&
+          s.metadata?.product !== product,
+      );
+      await Promise.all(
+        others.map((s) => stripe.checkout.sessions.expire(s.id).catch(() => {})),
+      );
+      return others.length;
+    };
+    if (isPlan) await expireOtherPlans(recent.data);
 
     const reusable = async () => {
       const list = await stripe.checkout.sessions.list({
@@ -128,6 +136,21 @@ export async function POST(request: Request) {
       if (!session) throw error;
     }
     if (!session.url) throw new Error("session without url");
+    if (isPlan) {
+      // A parallel request for another plan may have looked before this session
+      // existed. Each request looks again now, so the later one always sees the
+      // earlier; at worst both give way, and the next click starts clean.
+      const live = await stripe.checkout.sessions.list({
+        customer,
+        status: "open",
+        limit: 100,
+      });
+      if (
+        (await expireOtherPlans(live.data)) > 0 &&
+        (await stripe.checkout.sessions.retrieve(session.id)).status !== "open"
+      )
+        return fail(409, "checkout_conflict");
+    }
     return Response.json({ url: session.url });
   } catch (error) {
     console.error(

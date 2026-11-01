@@ -582,3 +582,59 @@ test("a Stripe failure or hang during the check does not break the read", async 
     await withRetrieve(() => { throw new Error("sync throw"); }, check);
   });
 });
+
+/** Holds every sessions.create until `count` sessions exist, as parallel requests would. */
+async function withCreateBarrier(count: number, run: () => Promise<void>) {
+  const s = stripe();
+  const original = s.checkout.sessions.create.bind(s.checkout.sessions);
+  let done = 0;
+  let open: () => void = () => {};
+  const all = new Promise<void>((r) => (open = r));
+  (s.checkout.sessions as any).create = async (...a: any[]) => {
+    const session = await (original as any)(...a);
+    if (++done >= count) open();
+    await Promise.race([all, new Promise((r) => setTimeout(r, 15_000))]);
+    return session;
+  };
+  try {
+    await run();
+  } finally {
+    (s.checkout.sessions as any).create = original;
+  }
+}
+
+test("two simultaneous checkouts for different plans leave at most one payable session; a new click works", async () => {
+  await withPlayer(async (p, cleanup) => {
+    await withCreateBarrier(2, async () => {
+      const replies = await Promise.all(
+        ["starter", "premium"].map((product) => checkout(post("/api/checkout", p.token, { product }))),
+      );
+      const bodies = await Promise.all(replies.map((r) => r.json()));
+      for (const b of bodies) if (b.url) cleanup(expire(b.url));
+      const customer = (await customerOf(p.id))!;
+      const open = await stripe().checkout.sessions.list({ customer, status: "open" });
+      assert.ok(open.data.length <= 1, `${open.data.length} sessions still open`);
+      // Whoever gets a url can pay with it; a dead url is never handed out.
+      for (const b of bodies) if (b.url) assert.equal(await statusOf(b.url), "open");
+    });
+    const again = await (await checkout(post("/api/checkout", p.token, { product: "medium" }))).json();
+    cleanup(expire(again.url));
+    assert.equal(await statusOf(again.url), "open");
+    const open = await stripe().checkout.sessions.list({ customer: (await customerOf(p.id))!, status: "open" });
+    assert.equal(open.data.length, 1);
+  });
+});
+
+test("a double click on the same plan keeps one open session", async () => {
+  await withPlayer(async (p, cleanup) => {
+    const [a, b] = await Promise.all(
+      [0, 1].map(async () => (await checkout(post("/api/checkout", p.token, { product: "starter" }))).json()),
+    );
+    assert.ok(a.url && b.url);
+    cleanup(expire(a.url));
+    assert.equal(idOfUrl(a.url), idOfUrl(b.url));
+    assert.equal(await statusOf(a.url), "open");
+    const list = await stripe().checkout.sessions.list({ customer: (await customerOf(p.id))!, status: "open" });
+    assert.equal(list.data.length, 1);
+  });
+});
