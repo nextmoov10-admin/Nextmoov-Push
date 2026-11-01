@@ -1,8 +1,10 @@
 import { test, expect } from "./fixtures";
+import { signInWithGuides } from "./mock-session";
 
 test("Home has no missions and completed guides automatically unlock a style", async ({
   page,
 }) => {
+  await signInWithGuides(page, ["Texte du guide."]);
   await page.goto("/");
   await expect(page.locator(".career-hub, .action-missions")).toHaveCount(0);
   await expect(

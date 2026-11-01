@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { IconBadge, Credit, Badge, Modal, SectionHeading, Empty } from "./ui";
 import { Network } from "./network";
 import { AuthEntry } from "./auth-entry";
+import { GuideBody } from "./guide-body";
 import { NextMoveMascot } from "./next-move-mascot";
 import { ContactDetail } from "./contact-detail";
 import { OpportunityDeadline } from "./opportunity-deadline";
@@ -133,6 +134,7 @@ export default function NextMove() {
   const [view, setView] = useState<View>("dashboard");
   const [modal, setModal] = useState<ModalState>(null);
   const [toast, setToast] = useState("");
+  const [guideReadable, setGuideReadable] = useState(false);
   const [filter, setFilter] = useState("Toutes");
   const [region, setRegion] = useState("Toutes les régions");
   const [query, setQuery] = useState("");
@@ -1348,27 +1350,29 @@ export default function NextMove() {
                     {g.duration} de lecture
                   </span>
                   <p className="article-intro">{g.intro}</p>
-                  {g.paragraphs.map((text, i) => (
-                    <p key={text}>
-                      <span className="paragraph-number">0{i + 1}</span>
-                      {text}
-                    </p>
-                  ))}
-                  <button
-                    className="button secondary"
-                    onClick={() => {
-                      dispatch({ type: "read-guide", id: g.id });
-                      notify(
-                        `Guide terminé · +${activityXp.guide} XP ajoutés automatiquement.`,
-                      );
-                    }}
-                    disabled={state.career.guidesRead.includes(g.id)}
-                  >
-                    {state.career.guidesRead.includes(g.id)
-                      ? "Guide terminé"
-                      : "Marquer ce guide comme terminé"}
-                    <Check size={16} />
-                  </button>
+                  <GuideBody
+                    key={g.id}
+                    id={g.id}
+                    onLocked={() => setModal({ type: "plans" })}
+                    onReadable={setGuideReadable}
+                  />
+                  {guideReadable && (
+                    <button
+                      className="button secondary"
+                      onClick={() => {
+                        dispatch({ type: "read-guide", id: g.id });
+                        notify(
+                          `Guide terminé · +${activityXp.guide} XP ajoutés automatiquement.`,
+                        );
+                      }}
+                      disabled={state.career.guidesRead.includes(g.id)}
+                    >
+                      {state.career.guidesRead.includes(g.id)
+                        ? "Guide terminé"
+                        : "Marquer ce guide comme terminé"}
+                      <Check size={16} />
+                    </button>
+                  )}
                   <button
                     className="button primary"
                     onClick={() => go(g.id === "cv" ? "profile" : "network")}

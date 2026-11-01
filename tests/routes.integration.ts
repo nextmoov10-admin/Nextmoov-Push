@@ -8,6 +8,8 @@ import { createClient } from "@supabase/supabase-js";
 import { POST as checkout } from "../src/app/api/checkout/route";
 import { POST as portal } from "../src/app/api/portal/route";
 import { GET as account } from "../src/app/api/account/route";
+import { POST as spend } from "../src/app/api/spend/route";
+import { GET as guide } from "../src/app/api/guides/[id]/route";
 import { getStripe } from "../src/lib/server/stripe";
 import { packs, plans } from "../src/lib/plans";
 
@@ -343,5 +345,112 @@ test("a missing NEXT_PUBLIC_SITE_URL fails clearly, without building undefined l
     } finally {
       process.env.NEXT_PUBLIC_SITE_URL = saved;
     }
+  });
+});
+
+const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
+const guideReq = (token: string | null) =>
+  new Request("http://x/api/guides/message", {
+    headers: token ? { authorization: `Bearer ${token}` } : {},
+  });
+async function grant(id: string, plan: string, status: string) {
+  const { error } = await service.from("subscriptions").upsert({
+    user_id: id, plan, status, stripe_customer_id: "cus_fake",
+    stripe_subscription_id: `sub_${id}`, current_period_end: new Date(Date.now() + 864e5).toISOString(),
+  });
+  assert.ifError(error);
+}
+async function credit(id: string, moves: number) {
+  const { error } = await service.rpc("credit_moves", {
+    p_user: id, p_amount: moves, p_kind: "pack", p_reference: `test:${randomUUID()}`, p_label: "Test",
+  });
+  assert.ifError(error);
+}
+
+test("spend reads the price from the catalogue and never trusts the request", async () => {
+  await withPlayer(async (p) => {
+    await credit(p.id, 10);
+    const res = await spend(post("/api/spend", p.token, { type: "application", id: "opp-1", moves: 0, cost: 0 }));
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { result: "ok", balance: 6 }); // opp-1 costs 4
+    const { data } = await service.from("moves_ledger").select("amount, label").eq("user_id", p.id).eq("kind", "application");
+    assert.deepEqual(data, [{ amount: -4, label: "Candidature · FC Horizon" }]);
+  });
+});
+
+test("spend: duplicate keeps the balance, insufficient does not debit", async () => {
+  await withPlayer(async (p) => {
+    await credit(p.id, 5);
+    assert.equal((await (await spend(post("/api/spend", p.token, { type: "contact", id: "contact-1" }))).json()).result, "ok");
+    const dup = await (await spend(post("/api/spend", p.token, { type: "contact", id: "contact-1" }))).json();
+    assert.deepEqual(dup, { result: "duplicate", balance: 1 });
+    const poor = await (await spend(post("/api/spend", p.token, { type: "application", id: "opp-2" }))).json();
+    assert.deepEqual(poor, { result: "insufficient", balance: 1 });
+  });
+});
+
+test("spend: a free contact is ok without a negative ledger line", async () => {
+  await withPlayer(async (p) => {
+    const free = (await import("../src/lib/catalogue")).contacts.find((c) => c.cost === 0)!;
+    const res = await (await spend(post("/api/spend", p.token, { type: "contact", id: free.id }))).json();
+    assert.deepEqual(res, { result: "ok", balance: 0 });
+    const { data } = await service.from("moves_ledger").select("amount").eq("user_id", p.id);
+    assert.equal(data!.filter((r) => r.amount < 0).length, 0);
+    const { data: owned } = await service.from("purchases").select("item_id").eq("user_id", p.id);
+    assert.deepEqual(owned, [{ item_id: free.id }]);
+  });
+});
+
+test("spend: a closed opportunity returns closed without debit (server clock)", async () => {
+  await withPlayer(async (p) => {
+    await credit(p.id, 10);
+    const realNow = Date.now;
+    Date.now = () => Date.parse("2028-01-01T00:00:00Z");
+    try {
+      const res = await (await spend(post("/api/spend", p.token, { type: "application", id: "opp-1" }))).json();
+      assert.deepEqual(res, { result: "closed", balance: 10 });
+    } finally {
+      Date.now = realNow;
+    }
+    const { data } = await service.from("purchases").select("id").eq("user_id", p.id);
+    assert.equal(data!.length, 0);
+  });
+});
+
+test("spend: rejects bad input and missing tokens", async () => {
+  await withPlayer(async (p) => {
+    const status = async (t: string | null, body?: unknown, raw?: string) =>
+      (await spend(post("/api/spend", t, body, raw))).status;
+    assert.equal(await status(null, { type: "contact", id: "contact-1" }), 401);
+    assert.equal(await status(p.token, { type: "gift", id: "contact-1" }), 400);
+    assert.equal(await status(p.token, { type: "contact", id: "nope" }), 400);
+    assert.equal(await status(p.token, { type: "contact", id: "opp-1" }), 400);
+    assert.equal(await status(p.token, { type: "contact", id: "toString" }), 400);
+    assert.equal(await status(p.token, { type: "contact", id: 3 }), 400);
+    assert.equal(await status(p.token, undefined, "{nope"), 400);
+    assert.equal(await status(p.token, undefined, "null"), 400);
+  });
+});
+
+test("guides: Medium and Premium read, others do not, status rules apply", async () => {
+  assert.equal((await guide(guideReq(null), ctx("message"))).status, 401);
+  await withPlayer(async (p) => {
+    assert.equal((await guide(guideReq(p.token), ctx("message"))).status, 403); // no offer
+    await grant(p.id, "starter", "active");
+    assert.equal((await guide(guideReq(p.token), ctx("message"))).status, 403);
+    await grant(p.id, "medium", "active");
+    const ok = await guide(guideReq(p.token), ctx("message"));
+    assert.equal(ok.status, 200);
+    const body = await ok.json();
+    assert.ok(Array.isArray(body.paragraphs) && body.paragraphs.length > 0);
+    await grant(p.id, "medium", "past_due");
+    assert.equal((await guide(guideReq(p.token), ctx("cv"))).status, 200);
+    await grant(p.id, "premium", "active");
+    assert.equal((await guide(guideReq(p.token), ctx("trial"))).status, 200);
+    await grant(p.id, "premium", "canceled");
+    assert.equal((await guide(guideReq(p.token), ctx("message"))).status, 403);
+    await grant(p.id, "premium", "active");
+    assert.equal((await guide(guideReq(p.token), ctx("unknown"))).status, 404);
+    assert.equal((await guide(guideReq(p.token), ctx("constructor"))).status, 404);
   });
 });

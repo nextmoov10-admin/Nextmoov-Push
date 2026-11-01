@@ -1,4 +1,5 @@
 import { test, expect } from "./fixtures";
+import { signInWithGuides } from "./mock-session";
 
 test("Profile wizard saves changes and restores them after reload", async ({
   page,
@@ -87,6 +88,9 @@ test("Contact purchase, tracking and persistent credit balance", async ({
 });
 
 test("CV downloads as PDF and guide content opens", async ({ page }) => {
+  await signInWithGuides(page, [
+    "Commence par une présentation courte : ton prénom.",
+  ]);
   await page.goto("/#profile");
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Télécharger mon CV" }).click();
@@ -100,6 +104,23 @@ test("CV downloads as PDF and guide content opens", async ({ page }) => {
   );
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("A visitor sees the guide title and intro, not the text, and is offered the plans", async ({
+  page,
+}) => {
+  await page.goto("/#guides");
+  await page.locator(".guide-card").first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Quelques lignes bien choisies");
+  await expect(dialog).toContainText("Medium et Premium");
+  await expect(
+    dialog.getByRole("button", { name: "Marquer ce guide comme terminé" }),
+  ).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Voir les offres" }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "LES AVANTAGES NEXT MOVE",
+  );
 });
 
 test("Every view fits narrow, tablet and wide layouts without page overflow", async ({
