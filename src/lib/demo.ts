@@ -109,7 +109,7 @@ export type DemoState = {
 export const initialState: DemoState = {
   version: 1,
   profile: defaultProfile,
-  credits: 80,
+  credits: 20,
   favorites: [],
   applications: [],
   unlocked: [],

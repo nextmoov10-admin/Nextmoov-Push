@@ -41,7 +41,7 @@ test("Network criteria intersect, empty results recover, acquired cards stay out
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await expect(
     page.getByRole("button", {
-      name: "Portefeuille : 80 Moves de démonstration",
+      name: "Portefeuille : 20 Moves de démonstration",
     }),
   ).toBeVisible();
   await page
@@ -81,7 +81,7 @@ test("Network criteria intersect, empty results recover, acquired cards stay out
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await expect(
     page.getByRole("button", {
-      name: "Portefeuille : 60 Moves de démonstration",
+      name: "Portefeuille : 16 Moves de démonstration",
     }),
   ).toBeVisible();
 });
@@ -103,7 +103,7 @@ test("Freemium works at zero Moves and Premium remains blocked", async ({
   await expect(
     page.getByRole("button", { name: "Tester le déblocage" }),
   ).toBeDisabled();
-  await expect(page.getByRole("dialog")).toContainText("Il te manque 20 Moves");
+  await expect(page.getByRole("dialog")).toContainText("Il te manque 4 Moves");
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await page.getByRole("button", { name: "Filtres", exact: true }).click();
   await page

@@ -38,7 +38,7 @@ test("Opportunity favorite and application debit once", async ({ page }) => {
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await expect(
     page.getByRole("button", {
-      name: "Portefeuille : 55 Moves de démonstration",
+      name: "Portefeuille : 16 Moves de démonstration",
     }),
   ).toBeVisible();
   await page
@@ -81,7 +81,7 @@ test("Contact purchase, tracking and persistent credit balance", async ({
   ).toBeVisible();
   await expect(
     page.getByRole("button", {
-      name: "Portefeuille : 65 Moves de démonstration",
+      name: "Portefeuille : 17 Moves de démonstration",
     }),
   ).toBeVisible();
 });

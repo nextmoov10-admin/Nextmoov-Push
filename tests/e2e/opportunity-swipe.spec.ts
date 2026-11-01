@@ -46,7 +46,7 @@ test("Swipe saves without spending, undo restores, and favorites survive reload"
   );
   await expect(
     page.getByRole("button", {
-      name: "Portefeuille : 80 Moves de démonstration",
+      name: "Portefeuille : 20 Moves de démonstration",
     }),
   ).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);

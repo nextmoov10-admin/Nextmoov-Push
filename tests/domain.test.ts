@@ -13,26 +13,28 @@ import {
   openOpportunities,
   opportunityTiming,
 } from "../src/lib/opportunity-time";
+import { plans, packs, hasLockerAccess, isActiveStatus } from "../src/lib/plans";
+import { opportunities, contacts } from "../src/lib/catalogue";
 const demoNow = Date.parse("2026-10-23T12:00:00Z");
 const reducer: typeof reduceAtCurrentTime = (state, action, now = demoNow) =>
   reduceAtCurrentTime(state, action, now);
 
 test("A repeated application debits the demo wallet exactly once", () => {
   const first = reducer(initialState, { type: "apply", id: "opp-1" });
-  assert.equal(first.credits, 55);
+  assert.equal(first.credits, 16);
   const repeated = reducer(first, { type: "apply", id: "opp-1" });
   assert.deepEqual(repeated, first);
   assert.equal(repeated.ledger.length, 1);
 });
 test("Insufficient credits and unknown offers cannot debit the wallet", () => {
-  const state = { ...initialState, credits: 10 };
+  const state = { ...initialState, credits: 1 };
   assert.deepEqual(reducer(state, { type: "apply", id: "opp-1" }), state);
   assert.deepEqual(reducer(state, { type: "unlock", id: "contact-1" }), state);
   assert.deepEqual(reducer(state, { type: "apply", id: "unknown" }), state);
 });
 test("Purchased contact remains unlocked without another debit", () => {
   const first = reducer(initialState, { type: "unlock", id: "contact-1" });
-  assert.equal(first.credits, 60);
+  assert.equal(first.credits, 16);
   assert.deepEqual(first.unlocked, ["contact-1"]);
   assert.deepEqual(reducer(first, { type: "unlock", id: "contact-1" }), first);
 });
@@ -85,15 +87,15 @@ test("XP is automatic, unique per completed action, and unrelated actions grant 
   assert.equal(careerXp(s.career), 0);
   s = reducer(s, { type: "apply", id: "opp-1" });
   assert.equal(careerXp(s.career), 100);
-  assert.equal(s.credits, 55);
+  assert.equal(s.credits, 16);
   assert.deepEqual(reducer(s, { type: "apply", id: "opp-1" }), s);
   s = reducer(s, { type: "unlock", id: "contact-1" });
   assert.equal(careerXp(s.career), 150);
-  assert.equal(s.credits, 35);
+  assert.equal(s.credits, 12);
   assert.deepEqual(reducer(s, { type: "unlock", id: "contact-1" }), s);
   s = reducer(s, { type: "read-guide", id: "message" });
   assert.equal(careerXp(s.career), 200);
-  assert.equal(s.credits, 35);
+  assert.equal(s.credits, 12);
   assert.deepEqual(reducer(s, { type: "read-guide", id: "message" }), s);
   s = reducer(s, { type: "read-guide", id: "cv" });
   assert.equal(careerXp(s.career), 250);
@@ -206,7 +208,7 @@ test("An expired opportunity never debits Moves, including the exact closing ins
   const deadline = Date.parse("2027-03-14T22:59:00.000Z");
   assert.equal(
     reducer(initialState, { type: "apply", id: "opp-1" }, deadline - 1).credits,
-    55,
+    16,
   );
   for (const now of [deadline, deadline + 1, deadline + 86_400_000]) {
     assert.deepEqual(
@@ -238,7 +240,7 @@ test("Portrait migration preserves existing wallets and removes unsafe image sou
   delete legacy.profile.photo;
   const migrated = parseSaved(JSON.stringify(legacy));
   assert.equal(migrated?.profile.photo, "");
-  assert.equal(migrated?.credits, 55);
+  assert.equal(migrated?.credits, 16);
   assert.deepEqual(migrated?.applications, ["opp-1"]);
   for (const photo of [
     "https://example.com/portrait.jpg",
@@ -268,4 +270,19 @@ test("Only offers still open are proposed", () => {
   assert.deepEqual(openOpportunities(offers, end - 1), offers);
   assert.deepEqual(openOpportunities(offers, end), []);
   assert.deepEqual(openOpportunities(offers, null), offers);
+});
+
+test("Plans, packs and locker access follow the offer grid", () => {
+  assert.equal(plans.premium.moves, 45);
+  assert.equal(packs.pack_25.priceCents, 2500);
+  assert.equal(isActiveStatus("past_due"), true);
+  assert.equal(hasLockerAccess("starter", "active"), false);
+  assert.equal(hasLockerAccess("medium", "past_due"), true);
+  assert.equal(hasLockerAccess("premium", "canceled"), false);
+  assert.equal(hasLockerAccess(null, null), false);
+});
+test("Catalogue costs are expressed in the new Moves scale", () => {
+  for (const o of opportunities) assert.ok(o.cost >= 2 && o.cost <= 5);
+  for (const c of contacts)
+    if (c.tier !== "freemium") assert.ok(c.cost >= 1 && c.cost <= 5);
 });

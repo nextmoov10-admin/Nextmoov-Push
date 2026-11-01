@@ -24,7 +24,7 @@ test("Purchases award XP automatically once and survive reload", async ({
   ).toBeVisible();
   await expect(
     page.getByRole("button", {
-      name: "Portefeuille : 55 Moves de démonstration",
+      name: "Portefeuille : 16 Moves de démonstration",
     }),
   ).toBeVisible();
   await page.reload();
@@ -47,7 +47,7 @@ test("Purchases award XP automatically once and survive reload", async ({
   await page.reload();
   await expect(
     page.getByRole("button", {
-      name: "Portefeuille : 35 Moves de démonstration",
+      name: "Portefeuille : 12 Moves de démonstration",
     }),
   ).toBeVisible();
   await page
@@ -78,7 +78,7 @@ test("A deadline expiring while the detail is open blocks the application", asyn
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await expect(
     page.getByRole("button", {
-      name: "Portefeuille : 80 Moves de démonstration",
+      name: "Portefeuille : 20 Moves de démonstration",
     }),
   ).toBeVisible();
   await page.reload();
