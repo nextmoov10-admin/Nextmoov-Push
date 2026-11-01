@@ -1,0 +1,154 @@
+// Idempotent Stripe test-mode setup: products, prices, portal, webhook.
+// Run: node --import tsx scripts/stripe-setup.ts
+// Must not import modules that use "server-only".
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import Stripe from "stripe";
+import { packs, plans } from "../src/lib/plans";
+
+const ENV_FILE = ".env.local";
+const SITE = "https://nextmove.82-29-170-102.sslip.io";
+const WEBHOOK_URL = `${SITE}/api/stripe/webhook`;
+const EVENTS: Stripe.WebhookEndpointCreateParams.EnabledEvent[] = [
+  "checkout.session.completed",
+  "invoice.paid",
+  "customer.subscription.created",
+  "customer.subscription.updated",
+  "customer.subscription.deleted",
+];
+
+if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
+const key = process.env.STRIPE_SECRET_KEY;
+if (!key?.startsWith("sk_test_")) {
+  console.error("STRIPE_SECRET_KEY absent or not a test key (sk_test_). Abort.");
+  process.exit(1);
+}
+const stripe = new Stripe(key);
+
+function hasEnv(name: string) {
+  return new RegExp(`^${name}=.+`, "m").test(readFileSync(ENV_FILE, "utf8"));
+}
+function setEnv(name: string, value: string) {
+  const text = readFileSync(ENV_FILE, "utf8");
+  if (new RegExp(`^${name}=`, "m").test(text)) {
+    const next = text.replace(new RegExp(`^${name}=.*$`, "m"), () => `${name}=${value}`);
+    writeFileSync(ENV_FILE, next);
+  } else {
+    appendFileSync(ENV_FILE, `${text.endsWith("\n") ? "" : "\n"}${name}=${value}\n`);
+  }
+}
+
+type Item = {
+  lookupKey: string;
+  name: string;
+  priceCents: number;
+  recurring: boolean;
+};
+const items: Item[] = [
+  ...Object.values(plans).map((p) => ({
+    lookupKey: p.lookupKey,
+    name: `NEXT MOVE ${p.name}`,
+    priceCents: p.priceCents,
+    recurring: true,
+  })),
+  ...Object.values(packs).map((p) => ({
+    lookupKey: p.lookupKey,
+    name: `NEXT MOVE Pack ${p.moves} Moves`,
+    priceCents: p.priceCents,
+    recurring: false,
+  })),
+];
+
+async function ensurePrice(item: Item) {
+  const found = await stripe.prices.list({
+    lookup_keys: [item.lookupKey],
+    active: true,
+    limit: 1,
+  });
+  const existing = found.data[0];
+  if (existing) {
+    if (existing.unit_amount !== item.priceCents)
+      throw new Error(
+        `Prix ${item.lookupKey} existe avec un autre montant: archiver ou corriger à la main.`,
+      );
+    console.log(`= prix ${item.lookupKey}`);
+    return existing;
+  }
+  const product = await stripe.products.create({
+    name: item.name,
+    metadata: { lookup_key: item.lookupKey },
+  });
+  const price = await stripe.prices.create({
+    product: product.id,
+    currency: "eur",
+    unit_amount: item.priceCents,
+    lookup_key: item.lookupKey,
+    ...(item.recurring ? { recurring: { interval: "month" as const } } : {}),
+  });
+  console.log(`+ produit et prix ${item.lookupKey}`);
+  return price;
+}
+
+async function ensurePortal(planPrices: Stripe.Price[]) {
+  const features: Stripe.BillingPortal.ConfigurationCreateParams.Features = {
+    customer_update: { enabled: true, allowed_updates: ["email", "name", "address"] },
+    invoice_history: { enabled: true },
+    payment_method_update: { enabled: true },
+    subscription_cancel: { enabled: true, mode: "at_period_end", proration_behavior: "none" },
+    subscription_update: {
+      enabled: true,
+      default_allowed_updates: ["price"],
+      proration_behavior: "always_invoice",
+      schedule_at_period_end: { conditions: [{ type: "decreasing_item_amount" }] },
+      products: planPrices.map((p) => ({
+        product: typeof p.product === "string" ? p.product : p.product.id,
+        prices: [p.id],
+      })),
+    },
+  };
+  const list = await stripe.billingPortal.configurations.list({ limit: 100 });
+  const mine = list.data.find((c) => c.metadata?.app === "nextmove");
+  if (mine) {
+    await stripe.billingPortal.configurations.update(mine.id, { features, default_return_url: SITE + "/" });
+    console.log("= portail (mis à jour)");
+  } else {
+    await stripe.billingPortal.configurations.create({
+      features,
+      default_return_url: SITE + "/",
+      metadata: { app: "nextmove" },
+      business_profile: { headline: "NEXT MOVE" },
+    });
+    console.log("+ portail");
+  }
+}
+
+async function ensureWebhook() {
+  const list = await stripe.webhookEndpoints.list({ limit: 100 });
+  const same = list.data.filter((w) => w.url === WEBHOOK_URL);
+  if (same.length === 1 && hasEnv("STRIPE_WEBHOOK_SECRET")) {
+    console.log("= webhook");
+    return;
+  }
+  for (const w of same) await stripe.webhookEndpoints.del(w.id);
+  const created = await stripe.webhookEndpoints.create({
+    url: WEBHOOK_URL,
+    enabled_events: EVENTS,
+    description: "NEXT MOVE",
+  });
+  if (!created.secret) throw new Error("Secret de webhook absent de la réponse.");
+  setEnv("STRIPE_WEBHOOK_SECRET", created.secret);
+  console.log("+ webhook (secret écrit dans .env.local)");
+}
+
+async function main() {
+  const prices: Stripe.Price[] = [];
+  for (const item of items) prices.push(await ensurePrice(item));
+  await ensurePortal(prices.filter((p) => p.recurring));
+  await ensureWebhook();
+  setEnv("NEXT_PUBLIC_SITE_URL", SITE);
+  console.log("ok");
+}
+
+main().catch((e) => {
+  console.error(e instanceof Error ? e.message : e);
+  process.exit(1);
+});
