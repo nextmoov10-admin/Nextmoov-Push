@@ -52,8 +52,21 @@ export async function POST(request: Request) {
   try {
     if (type === "application") {
       const closes = opportunityById.get(id)!.closesAt;
-      if (opportunityTiming(closes, Date.now()).closed)
-        return Response.json({ result: "closed", balance: await balance() });
+      if (opportunityTiming(closes, Date.now()).closed) {
+        // An application already made stays a duplicate after the deadline.
+        const { data: owned, error: ownedError } = await admin
+          .from("purchases")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("item_type", "application")
+          .eq("item_id", id)
+          .maybeSingle();
+        if (ownedError) throw ownedError;
+        return Response.json({
+          result: owned ? "duplicate" : "closed",
+          balance: await balance(),
+        });
+      }
     }
     const { data, error } = await admin.rpc("spend_moves", {
       p_user: user.id,

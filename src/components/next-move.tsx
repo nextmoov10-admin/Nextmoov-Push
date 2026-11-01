@@ -134,7 +134,6 @@ export default function NextMove() {
   const [view, setView] = useState<View>("dashboard");
   const [modal, setModal] = useState<ModalState>(null);
   const [toast, setToast] = useState("");
-  const [guideReadable, setGuideReadable] = useState(false);
   const [filter, setFilter] = useState("Toutes");
   const [region, setRegion] = useState("Toutes les régions");
   const [query, setQuery] = useState("");
@@ -1354,9 +1353,7 @@ export default function NextMove() {
                     key={g.id}
                     id={g.id}
                     onLocked={() => setModal({ type: "plans" })}
-                    onReadable={setGuideReadable}
-                  />
-                  {guideReadable && (
+                  >
                     <button
                       className="button secondary"
                       onClick={() => {
@@ -1372,7 +1369,7 @@ export default function NextMove() {
                         : "Marquer ce guide comme terminé"}
                       <Check size={16} />
                     </button>
-                  )}
+                  </GuideBody>
                   <button
                     className="button primary"
                     onClick={() => go(g.id === "cv" ? "profile" : "network")}

@@ -168,3 +168,60 @@ test("No browser errors or broken local assets on main views", async ({
   }
   expect(errors).toEqual([]);
 });
+
+test("A signed-in player without rights never sees the text or the completion button", async ({
+  page,
+}) => {
+  await signInWithGuides(page, null);
+  await page.goto("/#guides");
+  for (const i of [0, 1]) {
+    await page.locator(".guide-card").nth(i).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("Medium et Premium");
+    await expect(dialog.locator(".paragraph-number")).toHaveCount(0);
+    await expect(
+      dialog.getByRole("button", { name: "Marquer ce guide comme terminé" }),
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  }
+});
+
+test("A guide that fails to load offers a retry, not the plans", async ({
+  page,
+}) => {
+  await signInWithGuides(page, null);
+  await page.route("**/api/guides/*", (route) =>
+    route.fulfill({ status: 503, json: { error: "service_unavailable" } }),
+  );
+  await page.goto("/#guides");
+  await page.locator(".guide-card").first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("n’a pas pu être chargé");
+  await expect(dialog).not.toContainText("Medium et Premium");
+  await expect(dialog.getByRole("button", { name: "Réessayer" })).toBeVisible();
+});
+
+test("Reopening a guide after a readable one hides the button while loading", async ({
+  page,
+}) => {
+  await signInWithGuides(page, ["Texte."]);
+  await page.unroute("**/api/guides/*");
+  let release: () => void = () => {};
+  const gate = new Promise<void>((r) => (release = r));
+  await page.route("**/api/guides/*", async (route) => {
+    if (route.request().url().endsWith("/cv")) await gate;
+    await route.fulfill({ json: { paragraphs: ["Texte."] } });
+  });
+  await page.goto("/#guides");
+  await page.locator(".guide-card").first().click();
+  await expect(
+    page.getByRole("button", { name: "Marquer ce guide comme terminé" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await page.locator(".guide-card").nth(1).click();
+  await expect(page.getByRole("dialog")).toContainText("Chargement");
+  await expect(
+    page.getByRole("button", { name: "Marquer ce guide comme terminé" }),
+  ).toHaveCount(0);
+  release();
+});

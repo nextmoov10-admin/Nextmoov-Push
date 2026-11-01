@@ -95,12 +95,20 @@ test("Closed offers leave discovery but stay in favorites", async ({
   await expect(page.locator(".opportunity-card")).toContainText(
     "3 joueurs retenus",
   );
+  await expect(
+    page.getByRole("button", { name: "Retirer FC Horizon des favoris" }),
+  ).toBeVisible();
+  await page.waitForFunction(() =>
+    Object.keys(localStorage).some((k) =>
+      (localStorage.getItem(k) ?? "").includes('"favorites":["opp-1"'),
+    ),
+  );
   await page.clock.setFixedTime(new Date("2027-03-15T12:00:00Z"));
   await page.goto("/#opportunities");
   await page.reload();
-  await expect(page.locator(".opportunity-card")).not.toContainText(
-    "FC Horizon",
-  );
+  await expect(
+    page.locator(".opportunity-card", { hasText: "FC Horizon" }),
+  ).toHaveCount(0);
   await page.goto("/#dashboard");
   await expect(page.locator(".dashboard-opportunities")).not.toContainText(
     "FC Horizon",

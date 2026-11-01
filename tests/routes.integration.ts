@@ -417,6 +417,21 @@ test("spend: a closed opportunity returns closed without debit (server clock)", 
   });
 });
 
+test("spend: already applied, then closed, stays duplicate without debit", async () => {
+  await withPlayer(async (p) => {
+    await credit(p.id, 10);
+    assert.equal((await (await spend(post("/api/spend", p.token, { type: "application", id: "opp-1" }))).json()).result, "ok");
+    const realNow = Date.now;
+    Date.now = () => Date.parse("2028-01-01T00:00:00Z");
+    try {
+      const again = await (await spend(post("/api/spend", p.token, { type: "application", id: "opp-1" }))).json();
+      assert.deepEqual(again, { result: "duplicate", balance: 6 });
+    } finally {
+      Date.now = realNow;
+    }
+  });
+});
+
 test("spend: rejects bad input and missing tokens", async () => {
   await withPlayer(async (p) => {
     const status = async (t: string | null, body?: unknown, raw?: string) =>
@@ -443,6 +458,8 @@ test("guides: Medium and Premium read, others do not, status rules apply", async
     assert.equal(ok.status, 200);
     const body = await ok.json();
     assert.ok(Array.isArray(body.paragraphs) && body.paragraphs.length > 0);
+    await grant(p.id, "medium", "trialing");
+    assert.equal((await guide(guideReq(p.token), ctx("message"))).status, 200);
     await grant(p.id, "medium", "past_due");
     assert.equal((await guide(guideReq(p.token), ctx("cv"))).status, 200);
     await grant(p.id, "premium", "active");

@@ -1,57 +1,81 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { getSupabase } from "@/lib/supabase";
 
 type Loaded =
   | { state: "loading" }
   | { state: "locked" }
+  | { state: "error" }
   | { state: "ready"; paragraphs: string[] };
 
-/** Guide text is fetched from the server and shown only to Medium and Premium players. */
+/**
+ * Guide text is fetched from the server and shown only to Medium and Premium
+ * players. `children` (the completion button) renders only once this guide's
+ * own fetch succeeded, so it can never grant XP without the right to read.
+ */
 export function GuideBody({
   id,
   onLocked,
-  onReadable,
+  children,
 }: {
   id: string;
   onLocked: () => void;
-  onReadable: (readable: boolean) => void;
+  children?: ReactNode;
 }) {
+  // undefined: session not known yet; null: signed out.
+  const [token, setToken] = useState<string | null | undefined>(undefined);
+  const [retry, setRetry] = useState(0);
   const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
 
   useEffect(() => {
+    const client = getSupabase();
+    if (!client) {
+      setToken(null);
+      return;
+    }
+    const { data } = client.auth.onAuthStateChange((_event, session) => {
+      setToken(session?.access_token ?? null);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (token === undefined) return;
     let active = true;
-    onReadable(false);
-    const done = (next: Loaded) => {
-      if (!active) return;
-      setLoaded(next);
-      onReadable(next.state === "ready");
-    };
-    (async () => {
-      const client = getSupabase();
-      const { data } = (await client?.auth.getSession()) ?? { data: null };
-      const token = data?.session?.access_token;
-      if (!token) return done({ state: "locked" });
-      const res = await fetch(`/api/guides/${encodeURIComponent(id)}`, {
-        headers: { authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) return done({ state: "locked" });
-      const body = (await res.json()) as { paragraphs?: string[] };
-      done(
-        Array.isArray(body.paragraphs)
-          ? { state: "ready", paragraphs: body.paragraphs }
-          : { state: "locked" },
-      );
-    })().catch(() => done({ state: "locked" }));
+    setLoaded(token ? { state: "loading" } : { state: "locked" });
+    if (!token) return;
+    fetch(`/api/guides/${encodeURIComponent(id)}`, {
+      headers: { authorization: `Bearer ${token}` },
+    })
+      .then(async (res) => {
+        if (!active) return;
+        if (res.status === 403) return setLoaded({ state: "locked" });
+        if (!res.ok) return setLoaded({ state: "error" });
+        const body = (await res.json()) as { paragraphs?: unknown };
+        if (!active) return;
+        setLoaded(
+          Array.isArray(body.paragraphs)
+            ? { state: "ready", paragraphs: body.paragraphs as string[] }
+            : { state: "error" },
+        );
+      })
+      .catch(() => active && setLoaded({ state: "error" }));
     return () => {
       active = false;
     };
-    // onReadable is a stable state setter.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, token, retry]);
 
   if (loaded.state === "loading") return <p className="muted">Chargement…</p>;
+  if (loaded.state === "error")
+    return (
+      <p className="muted">
+        Le guide n’a pas pu être chargé.{" "}
+        <button className="text-button" onClick={() => setRetry((n) => n + 1)}>
+          Réessayer
+        </button>
+      </p>
+    );
   if (loaded.state === "locked")
     return (
       <p className="muted">
@@ -69,6 +93,7 @@ export function GuideBody({
           {text}
         </p>
       ))}
+      {children}
     </>
   );
 }
