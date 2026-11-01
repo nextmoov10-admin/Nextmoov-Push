@@ -50,3 +50,80 @@ test("All five sections and the personal space are reachable directly on mobile"
     .click();
   await expect(page).toHaveURL(/#favorites$/);
 });
+
+test("Browser back returns home and closes an open window", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const target = page.getByRole("button", { name: "Explorer le réseau" });
+  await target.click();
+  await expect(page.locator(".network-page")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Ouvrir mon espace personnel" })
+    .click();
+  await expect(page.locator("dialog[open]")).toBeVisible();
+  await page.goBack();
+  await expect(page.locator(".nm-dashboard")).toBeVisible();
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+});
+
+test("An unknown address opens the home page", async ({ page }) => {
+  await page.goto("/#constructor");
+  await expect(page.locator(".nm-dashboard")).toBeVisible();
+});
+
+test("Guide numbers stay clear of their titles at every width", async ({
+  page,
+}) => {
+  await page.goto("/#guides");
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const number = await page
+      .locator(".guide-card-art > span")
+      .first()
+      .evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const { right, bottom } = range.getBoundingClientRect();
+        return { right, bottom };
+      });
+    const title = await page.locator(".guide-card h2").first().boundingBox();
+    expect(
+      number.right <= title!.x || number.bottom <= title!.y,
+      `chevauchement à ${width}px`,
+    ).toBe(true);
+  }
+});
+
+test("Journey sections keep their spacing and the site has an icon", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/#opportunities");
+  await page
+    .locator(".swipe-surface")
+    .getByRole("button", { name: "Découvrir", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Tester la candidature" }).click();
+  await page.goto("/#journey");
+  await expect(page.locator(".activity-list")).toBeVisible();
+  const list = await page.locator(".activity-list").first().boundingBox();
+  const heading = await page
+    .getByRole("heading", { name: "Mes prises de contact" })
+    .boundingBox();
+  expect(heading!.y - (list!.y + list!.height)).toBeGreaterThanOrEqual(24);
+  const html = await page.content();
+  const href = html.match(/rel="icon" href="([^"]+)"/)?.[1];
+  expect(href).toBeTruthy();
+  expect((await request.get(href!)).status()).toBe(200);
+});
+
+test("Favorites without saved offers show no useless filters", async ({
+  page,
+}) => {
+  await page.goto("/#favorites");
+  await expect(
+    page.getByRole("heading", { name: "Aucune opportunité enregistrée." }),
+  ).toBeVisible();
+  await expect(page.locator(".filter-toolbar")).toHaveCount(0);
+});

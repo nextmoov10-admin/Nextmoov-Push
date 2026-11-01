@@ -9,7 +9,10 @@ import {
 } from "../src/lib/demo";
 import { createCv } from "../src/lib/cv";
 import { careerXp, careerLevel } from "../src/lib/career";
-import { opportunityTiming } from "../src/lib/opportunity-time";
+import {
+  openOpportunities,
+  opportunityTiming,
+} from "../src/lib/opportunity-time";
 const demoNow = Date.parse("2026-10-23T12:00:00Z");
 const reducer: typeof reduceAtCurrentTime = (state, action, now = demoNow) =>
   reduceAtCurrentTime(state, action, now);
@@ -123,7 +126,7 @@ test("Rejected actions never award XP and levels continue beyond the old mission
       reducer(
         initialState,
         { type: "apply", id: "opp-1" },
-        Date.parse("2026-11-01"),
+        Date.parse("2027-03-15"),
       ).career,
     ),
     0,
@@ -200,7 +203,7 @@ test("Legacy migration preserves acquired XP and purchases without double counti
 });
 
 test("An expired opportunity never debits Moves, including the exact closing instant", () => {
-  const deadline = Date.parse("2026-10-28T22:59:00.000Z");
+  const deadline = Date.parse("2027-03-14T22:59:00.000Z");
   assert.equal(
     reducer(initialState, { type: "apply", id: "opp-1" }, deadline - 1).credits,
     55,
@@ -257,4 +260,12 @@ test("Freemium contact is retained once without changing a zero balance", () => 
   assert.equal(next.credits, 0);
   assert.deepEqual(next.unlocked, ["contact-4"]);
   assert.deepEqual(reducer(next, { type: "unlock", id: "contact-4" }), next);
+});
+test("Only offers still open are proposed", () => {
+  const closesAt = "2026-10-28T22:59:00.000Z";
+  const end = Date.parse(closesAt);
+  const offers = [{ closesAt }];
+  assert.deepEqual(openOpportunities(offers, end - 1), offers);
+  assert.deepEqual(openOpportunities(offers, end), []);
+  assert.deepEqual(openOpportunities(offers, null), offers);
 });

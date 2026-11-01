@@ -60,8 +60,8 @@ test("Purchases award XP automatically once and survive reload", async ({
 test("A deadline expiring while the detail is open blocks the application", async ({
   page,
 }) => {
-  await page.clock.install({ time: new Date("2026-10-28T22:58:40Z") });
-  await page.clock.setSystemTime(new Date("2026-10-28T22:58:40Z"));
+  await page.clock.install({ time: new Date("2027-03-14T22:58:40Z") });
+  await page.clock.setSystemTime(new Date("2027-03-14T22:58:40Z"));
   await page.goto("/#opportunities");
   const offer = page.locator(".opportunity-card").first();
   await expect(offer.locator(".opportunity-deadline")).toContainText(
@@ -82,7 +82,31 @@ test("A deadline expiring while the detail is open blocks the application", asyn
     }),
   ).toBeVisible();
   await page.reload();
-  await expect(offer.locator(".opportunity-deadline")).toContainText(
+  await expect(offer).not.toContainText("FC Horizon");
+});
+
+test("Closed offers leave discovery but stay in favorites", async ({
+  page,
+}) => {
+  await page.goto("/#opportunities");
+  await page
+    .getByRole("button", { name: "Ajouter FC Horizon aux favoris" })
+    .click();
+  await expect(page.locator(".opportunity-card")).toContainText(
+    "3 joueurs retenus",
+  );
+  await page.clock.setFixedTime(new Date("2027-03-15T12:00:00Z"));
+  await page.goto("/#opportunities");
+  await page.reload();
+  await expect(page.locator(".opportunity-card")).not.toContainText(
+    "FC Horizon",
+  );
+  await page.goto("/#dashboard");
+  await expect(page.locator(".dashboard-opportunities")).not.toContainText(
+    "FC Horizon",
+  );
+  await page.goto("/#favorites");
+  await expect(page.locator(".opportunity-card")).toContainText(
     "Candidatures closes",
   );
 });

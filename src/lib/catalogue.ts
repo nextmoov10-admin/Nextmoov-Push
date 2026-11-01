@@ -31,8 +31,8 @@ export const opportunities: Opportunity[] = [
     position: "Milieu",
     cost: 25,
     spots: 3,
-    date: "7 novembre",
-    closesAt: "2026-10-28T22:59:00.000Z",
+    date: "27 mars",
+    closesAt: "2027-03-14T22:59:00.000Z",
     image: "/images/opportunity-trial.webp",
     color: "mint",
     description:
@@ -56,8 +56,8 @@ export const opportunities: Opportunity[] = [
     position: "Tous postes",
     cost: 40,
     spots: 12,
-    date: "14–15 novembre",
-    closesAt: "2026-11-04T22:59:00.000Z",
+    date: "3–4 avril",
+    closesAt: "2027-03-21T22:59:00.000Z",
     image: "/images/opportunity-camp.webp",
     color: "amber",
     description:
@@ -81,8 +81,8 @@ export const opportunities: Opportunity[] = [
     position: "Défenseur",
     cost: 15,
     spots: 2,
-    date: "Novembre",
-    closesAt: "2026-10-31T22:59:00.000Z",
+    date: "Avril",
+    closesAt: "2027-03-17T22:59:00.000Z",
     image: "/images/football-dusk.webp",
     color: "blue",
     description:
@@ -106,8 +106,8 @@ export const opportunities: Opportunity[] = [
     position: "Gardien",
     cost: 20,
     spots: 2,
-    date: "21 novembre",
-    closesAt: "2026-11-07T22:59:00.000Z",
+    date: "10 avril",
+    closesAt: "2027-03-24T22:59:00.000Z",
     image: "/images/opportunity-trial.webp",
     color: "violet",
     description:

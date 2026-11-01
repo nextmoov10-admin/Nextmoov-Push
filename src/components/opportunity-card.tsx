@@ -82,7 +82,8 @@ export function OpportunityCard({
           </span>
           <span>
             <UsersRound size={14} />
-            {opp.spots} places disponibles
+            {opp.spots} joueur{opp.spots > 1 ? "s" : ""} retenu
+            {opp.spots > 1 ? "s" : ""}
           </span>
         </div>
         <div className="opportunity-bottom">

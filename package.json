@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build --webpack",
-    "preview": "python3 -m http.server 3100 --bind 127.0.0.1 --directory out",
+    "start": "next start --hostname 127.0.0.1 --port 3310",
+    "preview": "next start --hostname 127.0.0.1 --port 3100",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx tests/domain.test.ts",
     "test:e2e": "playwright test"

@@ -7,7 +7,7 @@ import { AuthEntry } from "./auth-entry";
 import { NextMoveMascot } from "./next-move-mascot";
 import { ContactDetail } from "./contact-detail";
 import { OpportunityDeadline } from "./opportunity-deadline";
-import { opportunityTiming } from "@/lib/opportunity-time";
+import { openOpportunities, opportunityTiming } from "@/lib/opportunity-time";
 import { careerXp, careerLevel, activityXp } from "@/lib/career";
 import { ProfileCard } from "./player-card";
 import { OpportunityCard } from "./opportunity-card";
@@ -158,12 +158,13 @@ export default function NextMove() {
       if (saved) setState(saved);
     } catch {}
     setReady(true);
-    const hash = location.hash.slice(1);
-    if (hash in titles) setView(hash as View);
     const sync = () => {
-      const next = location.hash.slice(1);
-      if (next in titles) setView(next as View);
+      const next = location.hash.slice(1) || "dashboard";
+      if (!Object.hasOwn(titles, next)) return;
+      setView(next as View);
+      setModal(null);
     };
+    sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
@@ -240,16 +241,19 @@ export default function NextMove() {
   };
   const xp = careerXp(state.career);
   const level = careerLevel(xp);
-  const visibleOpps = opportunities.filter(
-    (o) =>
-      view === "opportunities" ||
-      ((filter === "Toutes" || o.type === filter) &&
-        (region === "Toutes les régions" || o.region === region) &&
-        `${o.title} ${o.club} ${o.position} ${o.city}`
-          .toLowerCase()
-          .includes(query.toLowerCase()) &&
-        (view !== "favorites" || state.favorites.includes(o.id))),
-  );
+  const openOpps = openOpportunities(opportunities, now);
+  const visibleOpps =
+    view === "opportunities"
+      ? openOpps
+      : opportunities.filter(
+          (o) =>
+            (filter === "Toutes" || o.type === filter) &&
+            (region === "Toutes les régions" || o.region === region) &&
+            `${o.title} ${o.club} ${o.position} ${o.city}`
+              .toLowerCase()
+              .includes(query.toLowerCase()) &&
+            (view !== "favorites" || state.favorites.includes(o.id)),
+        );
   const renderOpp = (o: Opportunity) => (
     <OpportunityCard
       key={o.id}
@@ -587,20 +591,22 @@ export default function NextMove() {
                   />
                 </aside>
               </div>
-              <section
-                className="dashboard-discover"
-                aria-label="Opportunités du moment"
-              >
-                <SectionHeading
-                  eyebrow="OPPORTUNITÉS"
-                  title="Les opportunités du moment"
-                  action="Tout voir"
-                  onAction={() => go("opportunities")}
-                />
-                <div className="opportunity-grid dashboard-opportunities">
-                  {opportunities.slice(0, 3).map(renderOpp)}
-                </div>
-              </section>
+              {openOpps.length > 0 && (
+                <section
+                  className="dashboard-discover"
+                  aria-label="Opportunités du moment"
+                >
+                  <SectionHeading
+                    eyebrow="OPPORTUNITÉS"
+                    title="Les opportunités du moment"
+                    action="Tout voir"
+                    onAction={() => go("opportunities")}
+                  />
+                  <div className="opportunity-grid dashboard-opportunities">
+                    {openOpps.slice(0, 3).map(renderOpp)}
+                  </div>
+                </section>
+              )}
               <div className="bottom-discovery">
                 <div className="connection-mark" aria-hidden="true">
                   <span />
@@ -660,7 +666,7 @@ export default function NextMove() {
                     : `Mes favoris (${state.favorites.length})`}
                 </button>
               </div>
-              {view === "favorites" && (
+              {view === "favorites" && state.favorites.length > 0 && (
                 <>
                   <div className="filter-toolbar">
                     <div
@@ -731,17 +737,25 @@ export default function NextMove() {
                 <Empty
                   icon={<Bookmark />}
                   title={
-                    view === "favorites"
-                      ? "Aucune opportunité enregistrée."
-                      : "Aucune opportunité pour le moment."
+                    view !== "favorites"
+                      ? "Aucune opportunité pour le moment."
+                      : state.favorites.length
+                        ? "Aucun favori pour ces critères."
+                        : "Aucune opportunité enregistrée."
                   }
                   text={
                     view === "favorites"
                       ? "Enregistre une opportunité avec le marque-page pour la retrouver plus tard."
                       : "De nouvelles opportunités seront proposées prochainement."
                   }
-                  action="Explorer les opportunités"
-                  onAction={() => go("opportunities")}
+                  action={
+                    view === "favorites"
+                      ? "Explorer les opportunités"
+                      : "Explorer le réseau"
+                  }
+                  onAction={() =>
+                    go(view === "favorites" ? "opportunities" : "network")
+                  }
                 />
               )}
             </>
@@ -1141,7 +1155,9 @@ export default function NextMove() {
             modal.type === "opportunity"
               ? "Détail de l’opportunité"
               : modal.type === "onboarding"
-                ? "Créer mon profil de démonstration"
+                ? state.onboarded
+                  ? "Modifier mon profil"
+                  : "Créer mon profil"
                 : modal.type === "contact"
                   ? "Détail du contact"
                   : "NEXT MOVE"
@@ -1196,7 +1212,8 @@ export default function NextMove() {
                       </span>
                       <span>
                         <UsersRound size={16} />
-                        {o.spots} places retenues
+                        {o.spots} joueur{o.spots > 1 ? "s" : ""} retenu
+                        {o.spots > 1 ? "s" : ""}
                       </span>
                     </div>
                     <p>{o.description}</p>

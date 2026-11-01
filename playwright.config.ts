@@ -2,6 +2,11 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
+  webServer: {
+    command: "npm run preview",
+    url: "http://127.0.0.1:3100",
+    reuseExistingServer: true,
+  },
   use: {
     baseURL: "http://127.0.0.1:3100",
     headless: true,

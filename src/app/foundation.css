@@ -1310,9 +1310,25 @@ h1 {
   color: #b4bcc3;
   font-size: 11px;
 }
+@media (max-width: 760px) {
+  /* The card becomes two columns: the number must fit in its 70px one. */
+  .guide-card-art {
+    height: auto;
+    margin: 0;
+    border-bottom: 0;
+  }
+  .guide-card-art > span {
+    font-size: 58px;
+    letter-spacing: -2px;
+  }
+}
 .activity-list {
   border: 0;
   border-radius: 10px;
+}
+.activity-list + .section-heading,
+.empty-state + .section-heading {
+  margin-top: 36px;
 }
 .activity-row h3 {
   font: 600 24px/1.1 var(--display);

@@ -1,6 +1,6 @@
 # NEXT MOVE — premier prototype
 
-Application Next.js / React / TypeScript, en français, avec export statique pour cet aperçu privé. Le catalogue et les données joueur sont fictifs. L’authentification Supabase est réelle sur `/connexion/` ; aucun paiement ou envoi à un club n’est activé.
+Application Next.js / React / TypeScript, en français, servie par Node sur le VPS. Le catalogue et les données joueur sont fictifs. L’authentification Supabase est réelle sur `/connexion/` ; aucun paiement ou envoi à un club n’est activé.
 
 ## Démarrage
 
@@ -11,14 +11,14 @@ npm ci
 npm run dev
 ```
 
-Pour inspecter l'export compilé, avec Python 3 disponible :
+Pour inspecter la version compilée :
 
 ```sh
 npm run build
 npm run preview
 ```
 
-L'aperçu local écoute uniquement sur `127.0.0.1:3100`. La configuration `output: 'export'` est volontaire pour ce prototype. Supabase Auth fonctionne côté navigateur avec cet export. Les achats, droits Premium et soldes réels nécessiteront des opérations serveur et des politiques d’accès en base.
+L'aperçu local écoute uniquement sur `127.0.0.1:3100`. Supabase Auth fonctionne côté navigateur. Les achats, droits Premium et soldes réels nécessiteront des opérations serveur et des politiques d’accès en base.
 
 ## Parcours disponibles
 
@@ -50,7 +50,7 @@ npm test
 npm run test:e2e
 ```
 
-Les tests E2E nécessitent le serveur local sur le port 3100. La configuration utilise Chromium installé à `/usr/bin/chromium` dans cet environnement ; adapter `executablePath` pour une autre machine. Les tests mobiles sont des émulations Chromium, pas une certification Safari/iOS sur appareil réel.
+Les tests E2E nécessitent un build à jour (`npm run build`) ; Playwright démarre le serveur sur le port 3100. La configuration utilise Chromium installé à `/usr/bin/chromium` dans cet environnement ; adapter `executablePath` pour une autre machine. Les tests mobiles sont des émulations Chromium, pas une certification Safari/iOS sur appareil réel.
 
 Validation du 22 octobre 2026 : compilation et TypeScript réussis, 6 tests unitaires et 14 tests navigateur réussis. Les sept vues ont été vérifiées sans débordement horizontal à 320, 390, 768, 1024 et 1440 pixels. Les contrôles Axe WCAG A/AA automatisés passent sur ces vues et sur la première étape de l'assistant de profil, en configuration ordinateur et mobile. Cela ne remplace pas une vérification complète de l'accessibilité ni les essais sur appareils réels.
 
@@ -272,3 +272,9 @@ Les conditions de candidature, les coûts, les limites des contacts et les menti
 ## Photos d’opportunités en couleur — révision 23
 
 Les photos retrouvent leurs couleurs et leur luminosité d’origine dans les cartes de l’accueil, le défilement des Opportunités et les favoris. Les filtres de désaturation et d’assombrissement sont retirés. Les échéances et le statut des candidatures restent la référence pour distinguer les offres ouvertes et closes.
+
+## Déploiement VPS et corrections — révision 24
+
+L'export statique est abandonné : les webhooks Stripe et les opérations serveur à venir exigent un serveur Node. L'application écoute sur `127.0.0.1:3310` (`npm start`) derrière Caddy, sur `https://nextmove.82-29-170-102.sslip.io`, protégée par mot de passe et hors index, en attendant le domaine. Configuration : `/etc/caddy/sites/nextmove.caddy`. Identifiants : `/root/NextMove/preview-acces.txt`. Après une modification : `npm run build`, puis redémarrer le serveur. Le lien de retour de cette adresse doit être ajouté dans Supabase (Authentication → URL Configuration) : `https://nextmove.82-29-170-102.sslip.io/connexion/`.
+
+Corrections : le retour navigateur ramène à l'accueil et ferme une fenêtre ouverte ; une adresse inconnue ouvre l'accueil ; les offres closes quittent le jeu de cartes et l'accueil, et restent dans les favoris et les démarches ; les dates fictives sont repoussées à mars 2027 ; « places disponibles » et « places retenues » deviennent « joueurs retenus » ; numéro des guides sans chevauchement sur téléphone ; espacement des démarches ; favicon généré depuis le logo ; filtres masqués quand aucun favori n'existe.

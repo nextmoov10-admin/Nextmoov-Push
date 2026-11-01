@@ -22,6 +22,16 @@ export function opportunityTiming(closesAt: string, now: number) {
   return { closed: false, urgent: remaining <= 2 * DAY, label };
 }
 
+/** Offers a player can still apply to. Before the clock is known, keep them all. */
+export function openOpportunities<T extends { closesAt: string }>(
+  items: T[],
+  now: number | null,
+) {
+  return now === null
+    ? items
+    : items.filter((item) => !opportunityTiming(item.closesAt, now).closed);
+}
+
 export function formatClosing(closesAt: string) {
   if (!Number.isFinite(Date.parse(closesAt))) return "Date à confirmer";
   return new Intl.DateTimeFormat("fr-FR", {
