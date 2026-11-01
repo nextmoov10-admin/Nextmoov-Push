@@ -296,7 +296,7 @@ test("Premium, pack, contact, guide, cancellation", async ({ page }, info) => {
       (s) => s?.cancel_at_period_end === true,
       20_000,
     ).catch(() => subscriptionOf(player.id));
-    expect.soft(sub?.cancel_at_period_end, "journal: end of period recorded").toBe(true);
+    expect(sub?.cancel_at_period_end, "journal: end of period recorded").toBe(true);
     // The window opened by the return link must show the end date, on a fresh read.
     await page.goto("/#dashboard");
     await page.reload();
@@ -309,7 +309,7 @@ test("Premium, pack, contact, guide, cancellation", async ({ page }, info) => {
       year: "numeric",
       timeZone: "Europe/Paris",
     }).format(new Date(sub!.current_period_end!));
-    await expect.soft(status, "the player sees the end date").toContainText(`Fin le ${endDate}`, {
+    await expect(status, "the player sees the end date").toContainText(`Fin le ${endDate}`, {
       timeout: 5000,
     });
     report(info, "after cancellation", {
