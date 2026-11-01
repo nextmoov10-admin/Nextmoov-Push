@@ -1,12 +1,13 @@
 import "server-only";
 import type { PostgrestError } from "@supabase/supabase-js";
 import type Stripe from "stripe";
-import { isActiveStatus, packs, plans, type PlanId } from "@/lib/plans";
+import { isActiveStatus, packs, plans, type PackId, type PlanId } from "@/lib/plans";
 import { getAdmin } from "./admin";
 import { getStripe } from "./stripe";
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ENDED_STATUSES = new Set(["canceled", "unpaid", "incomplete_expired"]);
 const FOREIGN_KEY_VIOLATION = "23503";
 const UNIQUE_VIOLATION = "23505";
 
@@ -34,11 +35,26 @@ function written(
 const idOf = (value: string | { id: string } | null | undefined) =>
   typeof value === "string" ? value : (value?.id ?? null);
 
-const planFor = (lookupKey: string | null | undefined) =>
-  (Object.keys(plans) as PlanId[]).find((p) => plans[p].lookupKey === lookupKey);
+/**
+ * What was sold, from the Stripe product (see scripts/stripe-setup.ts). Not from
+ * the lookup key: a price change moves it to the new price, while existing
+ * subscribers keep renewing on the old one.
+ */
+function itemIdOf(product: Stripe.Price["product"] | null | undefined) {
+  return typeof product === "object" && product && !product.deleted
+    ? product.metadata.nextmove_item
+    : undefined;
+}
 
-const packFor = (lookupKey: string | null | undefined) =>
-  Object.values(packs).find((p) => p.lookupKey === lookupKey);
+function planFor(product: Stripe.Price["product"] | null | undefined) {
+  const id = itemIdOf(product);
+  return id && Object.hasOwn(plans, id) ? (id as PlanId) : undefined;
+}
+
+function packFor(product: Stripe.Price["product"] | null | undefined) {
+  const id = itemIdOf(product);
+  return id && Object.hasOwn(packs, id) ? packs[id as PackId] : undefined;
+}
 
 /** metadata.user_id, set by our Checkout route, else the customer's known player. */
 async function resolveUser(
@@ -87,7 +103,13 @@ async function credit(
 }
 
 async function creditPack(session: Stripe.Checkout.Session) {
-  if (session.mode !== "payment" || session.payment_status !== "paid") return;
+  if (session.mode !== "payment") return;
+  // Packs are card-only: anything else here is money we would never credit.
+  if (session.payment_status !== "paid")
+    return refused(
+      `pack session completed ${session.payment_status}`,
+      session.id,
+    );
 
   const customerId = idOf(session.customer);
   const userId = await resolveUser(session.metadata, customerId);
@@ -96,12 +118,12 @@ async function creditPack(session: Stripe.Checkout.Session) {
 
   const { data: lines } = await getStripe().checkout.sessions.listLineItems(
     session.id,
-    { limit: 100 },
+    { limit: 100, expand: ["data.price.product"] },
   );
   let moves = 0;
   for (const line of lines) {
-    const pack = packFor(line.price?.lookup_key);
-    if (!pack) return refused("pack with an unknown price", session.id);
+    const pack = packFor(line.price?.product);
+    if (!pack) return refused("pack with an unknown item", session.id);
     moves += pack.moves * (line.quantity ?? 1);
   }
   if (moves === 0) return refused("pack without lines", session.id);
@@ -126,15 +148,16 @@ async function creditPlan(invoice: Stripe.Invoice) {
   // The plan paid for, not the current one, and never a proration line.
   const { data: lines } = await stripe.invoices.listLineItems(invoice.id, {
     limit: 100,
-    expand: ["data.pricing.price_details.price"],
   });
   const line = lines.find((l) => {
     const details = l.parent?.subscription_item_details;
     return details?.subscription === subscriptionId && !details.proration;
   });
-  const price = line?.pricing?.price_details?.price;
-  const planId = planFor(typeof price === "object" ? price.lookup_key : null);
-  if (!planId) return refused("invoice with an unknown price", invoice.id);
+  const productId = line?.pricing?.price_details?.product;
+  const planId = productId
+    ? planFor(await stripe.products.retrieve(productId))
+    : undefined;
+  if (!planId) return refused("invoice with an unknown item", invoice.id);
 
   const plan = plans[planId];
   await credit(
@@ -152,7 +175,9 @@ async function creditPlan(invoice: Stripe.Invoice) {
  * replace another subscription of the same player.
  */
 export async function syncSubscription(subscriptionId: string): Promise<void> {
-  const subscription = await getStripe().subscriptions.retrieve(subscriptionId);
+  const subscription = await getStripe().subscriptions.retrieve(subscriptionId, {
+    expand: ["items.data.price.product"],
+  });
   const customerId = idOf(subscription.customer);
   if (!customerId) return refused("subscription without customer", subscriptionId);
   const userId = await resolveUser(subscription.metadata, customerId);
@@ -160,22 +185,26 @@ export async function syncSubscription(subscriptionId: string): Promise<void> {
   await linkCustomer(userId, customerId);
 
   const item = subscription.items.data[0];
-  const plan = planFor(item?.price.lookup_key);
-  if (!plan) return refused("subscription with an unknown price", subscriptionId);
+  const plan = planFor(item?.price.product);
+  if (!plan && !ENDED_STATUSES.has(subscription.status))
+    return refused("subscription with an unknown item", subscriptionId);
 
-  const row = {
-    user_id: userId,
+  const state = {
     stripe_customer_id: customerId,
     stripe_subscription_id: subscription.id,
-    plan,
     status: subscription.status,
-    current_period_end: new Date(item.current_period_end * 1000).toISOString(),
+    current_period_end: item
+      ? new Date(item.current_period_end * 1000).toISOString()
+      : null,
     cancel_at_period_end: subscription.cancel_at_period_end,
   };
   const table = getAdmin().from("subscriptions");
 
-  if (isActiveStatus(subscription.status)) {
-    const { error } = await table.upsert(row, { onConflict: "user_id" });
+  if (plan && isActiveStatus(subscription.status)) {
+    const { error } = await table.upsert(
+      { user_id: userId, plan, ...state },
+      { onConflict: "user_id" },
+    );
     written(error, "subscriptions write", subscriptionId);
     return;
   }
@@ -183,16 +212,19 @@ export async function syncSubscription(subscriptionId: string): Promise<void> {
   // Single conditional statements, so that a concurrent event for a newer
   // subscription cannot be overwritten between a read and a write.
   const { data, error } = await table
-    .update(row)
+    .update(plan ? { plan, ...state } : state)
     .eq("user_id", userId)
     .eq("stripe_subscription_id", subscription.id)
     .select("user_id");
   if (!written(error, "subscriptions write", subscriptionId) || data?.length)
     return;
-  const inserted = await table.upsert(row, {
-    onConflict: "user_id",
-    ignoreDuplicates: true,
-  });
+  // The plan column is required, so an unknown item cannot create a row.
+  if (!plan)
+    return refused("ended subscription with an unknown item", subscriptionId);
+  const inserted = await table.upsert(
+    { user_id: userId, plan, ...state },
+    { onConflict: "user_id", ignoreDuplicates: true },
+  );
   written(inserted.error, "subscriptions write", subscriptionId);
 }
 

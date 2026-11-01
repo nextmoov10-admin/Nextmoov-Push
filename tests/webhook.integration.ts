@@ -1,7 +1,7 @@
 // Run: node --conditions=react-server --import tsx tests/webhook.integration.ts
 // Uses the real Supabase project and the Stripe test account. Events are signed
 // with the real secret and given to the route's POST handler. Test users and
-// Stripe customers are always removed; one archived product remains per run.
+// Stripe customers are always removed; four archived products remain per run.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -109,8 +109,11 @@ async function withPlayer(
   try {
     await run({ user, customer: customer.id });
   } finally {
-    await stripe().customers.del(customer.id);
-    await admin().auth.admin.deleteUser(user);
+    try {
+      await stripe().customers.del(customer.id);
+    } finally {
+      await admin().auth.admin.deleteUser(user);
+    }
   }
 }
 
@@ -149,6 +152,15 @@ async function newSubscription(
 
 const latestInvoice = (subscription: Stripe.Subscription) =>
   stripe().invoices.retrieve(subscription.latest_invoice as string);
+
+async function clockReady(id: string) {
+  for (let i = 0; ; i++) {
+    const { status } = await stripe().testHelpers.testClocks.retrieve(id);
+    if (status === "ready") return;
+    assert.ok(i < 120, "test clock did not finish advancing");
+    await sleep(1000);
+  }
+}
 
 test("rejects a missing, invalid or stale signature with 400", async () => {
   const body = eventBody("invoice.paid", { id: "in_x" });
@@ -202,22 +214,38 @@ test("a pack bought twice in one session credits both", async () => {
   });
 });
 
-test("an unpaid session or a subscription session credits nothing", async () => {
+test("a payment session completed but not paid logs an error and credits nothing", async (t) => {
   await withPlayer(async ({ user, customer }) => {
     const session = await packSession(
       customer,
       { price: await priceIdFor(packs.pack_10.lookupKey), quantity: 1 },
       { user_id: user },
     );
+    const log = t.mock.method(console, "error", () => {});
+
     await delivered("checkout.session.completed", {
       ...session,
       status: "complete",
       payment_status: "unpaid",
     });
+    assert.equal(log.mock.callCount(), 1);
+    const message = String(log.mock.calls[0].arguments[0]);
+    assert.match(message, /unpaid/);
+    assert.ok(message.includes(session.id));
+    assert.ok(!message.includes(user));
+
+    // A subscription session is not a pack: nothing to report.
     await delivered("checkout.session.completed", {
       ...paid(session),
       mode: "subscription",
     });
+    await delivered("checkout.session.completed", {
+      ...session,
+      mode: "subscription",
+      status: "complete",
+      payment_status: "unpaid",
+    });
+    assert.equal(log.mock.callCount(), 1);
     assert.equal(await balance(user), 0);
     await stripe().checkout.sessions.expire(session.id);
   });
@@ -331,12 +359,7 @@ test("upgrade invoice credits nothing, the next cycle credits the new plan and i
     await stripe().testHelpers.testClocks.advance(clock.id, {
       frozen_time: now + 35 * 24 * 3600,
     });
-    for (let i = 0; ; i++) {
-      const { status } = await stripe().testHelpers.testClocks.retrieve(clock.id);
-      if (status === "ready") break;
-      assert.ok(i < 120, "test clock did not finish advancing");
-      await sleep(1000);
-    }
+    await clockReady(clock.id);
     const { data: invoices } = await stripe().invoices.list({
       subscription: sub.id,
     });
@@ -356,8 +379,11 @@ test("upgrade invoice credits nothing, the next cycle credits the new plan and i
     await delivered("invoice.paid", cycle);
     assert.equal(await balance(user), 57);
   } finally {
-    await stripe().testHelpers.testClocks.del(clock.id);
-    await admin().auth.admin.deleteUser(user);
+    try {
+      await stripe().testHelpers.testClocks.del(clock.id);
+    } finally {
+      await admin().auth.admin.deleteUser(user);
+    }
   }
 });
 
@@ -460,7 +486,163 @@ test("sync finds the player through stripe_customers, or stores nothing", async 
   });
 });
 
-test("an unknown lookup key is acknowledged and changes nothing", async () => {
+test("all six catalogue products carry their nextmove_item", async () => {
+  const catalogue = { ...plans, ...packs };
+  for (const [id, item] of Object.entries(catalogue)) {
+    const price = await stripe().prices.retrieve(
+      await priceIdFor(item.lookupKey),
+      { expand: ["product"] },
+    );
+    assert.equal((price.product as Stripe.Product).metadata.nextmove_item, id);
+  }
+});
+
+test("after a price change, the old price still renews, credits and syncs; packs too", async () => {
+  const now = Math.floor(Date.now() / 1000);
+  const clock = await stripe().testHelpers.testClocks.create({
+    frozen_time: now,
+  });
+  const product = await stripe().products.create({
+    name: `webhook-test-${randomUUID()}`,
+    metadata: { test: "webhook-integration", nextmove_item: "medium" },
+  });
+  const packProduct = await stripe().products.create({
+    name: `webhook-test-${randomUUID()}`,
+    metadata: { test: "webhook-integration", nextmove_item: "pack_25" },
+  });
+  const created = await admin().auth.admin.createUser({
+    email: `webhook-${randomUUID()}@example.com`,
+    password: `Pw-${randomUUID()}`,
+    email_confirm: true,
+  });
+  assert.ifError(created.error);
+  const user = created.data.user!.id;
+  try {
+    // What scripts/stripe-setup.ts does on a price change.
+    const lookup_key = `webhook_test_${randomUUID()}`;
+    const recurring = { interval: "month" as const };
+    const oldPrice = await stripe().prices.create({
+      product: product.id,
+      currency: "eur",
+      unit_amount: 1499,
+      recurring,
+      lookup_key,
+    });
+    const newPrice = await stripe().prices.create({
+      product: product.id,
+      currency: "eur",
+      unit_amount: 1599,
+      recurring,
+      lookup_key,
+      transfer_lookup_key: true,
+    });
+    const oldPriceNow = await stripe().prices.retrieve(oldPrice.id);
+    assert.equal(oldPriceNow.lookup_key, null);
+
+    const customer = await newCustomer({ test_clock: clock.id });
+    const sub = await stripe().subscriptions.create({
+      customer: customer.id,
+      items: [{ price: oldPrice.id }],
+      metadata: { user_id: user },
+    });
+    await stripe().prices.update(oldPrice.id, { active: false });
+
+    await delivered("customer.subscription.created", sub);
+    assert.equal((await subscriptionRow(user))?.plan, "medium");
+    await delivered("invoice.paid", await latestInvoice(sub));
+    assert.equal(await balance(user), 20);
+
+    await stripe().testHelpers.testClocks.advance(clock.id, {
+      frozen_time: now + 35 * 24 * 3600,
+    });
+    await clockReady(clock.id);
+    const { data: invoices } = await stripe().invoices.list({
+      subscription: sub.id,
+    });
+    const cycle = invoices.find((i) => i.billing_reason === "subscription_cycle");
+    assert.ok(cycle, "no subscription_cycle invoice");
+    await delivered("invoice.paid", cycle);
+    assert.equal(await balance(user), 40);
+
+    const canceled = await stripe().subscriptions.cancel(sub.id);
+    await delivered("customer.subscription.deleted", canceled);
+    const row = await subscriptionRow(user);
+    assert.equal(row?.status, "canceled");
+    assert.equal(row?.plan, "medium");
+    assert.equal(row?.stripe_subscription_id, sub.id);
+
+    const packPrice = await stripe().prices.create({
+      product: packProduct.id,
+      currency: "eur",
+      unit_amount: 2500,
+    });
+    const session = await packSession(
+      customer.id,
+      { price: packPrice.id, quantity: 1 },
+      { user_id: user },
+    );
+    await delivered("checkout.session.completed", paid(session));
+    assert.equal(await balance(user), 65);
+    await stripe().checkout.sessions.expire(session.id);
+
+    for (const id of [newPrice.id, packPrice.id])
+      await stripe().prices.update(id, { active: false });
+  } finally {
+    try {
+      await stripe().testHelpers.testClocks.del(clock.id);
+      for (const id of [product.id, packProduct.id])
+        await stripe().products.update(id, { active: false });
+    } finally {
+      await admin().auth.admin.deleteUser(user);
+    }
+  }
+});
+
+test("an ended subscription updates its own row even when its item is unknown", async () => {
+  const product = await stripe().products.create({
+    name: `webhook-test-${randomUUID()}`,
+    metadata: { test: "webhook-integration" },
+  });
+  try {
+    const price = await stripe().prices.create({
+      product: product.id,
+      currency: "eur",
+      unit_amount: 100,
+      recurring: { interval: "month" },
+    });
+    await withPlayer(async ({ user, customer }) => {
+      const sub = await stripe().subscriptions.create({
+        customer,
+        items: [{ price: price.id }],
+        metadata: { user_id: user },
+      });
+      const { error } = await admin().from("subscriptions").insert({
+        user_id: user,
+        stripe_customer_id: customer,
+        stripe_subscription_id: sub.id,
+        plan: "starter",
+        status: "active",
+      });
+      assert.ifError(error);
+
+      // Still running with an unknown item: nothing changes.
+      await delivered("customer.subscription.updated", sub);
+      assert.equal((await subscriptionRow(user))?.status, "active");
+
+      const canceled = await stripe().subscriptions.cancel(sub.id);
+      await delivered("customer.subscription.deleted", canceled);
+      const row = await subscriptionRow(user);
+      assert.equal(row?.status, "canceled");
+      assert.equal(row?.plan, "starter");
+      assert.equal(row?.stripe_subscription_id, sub.id);
+    });
+    await stripe().prices.update(price.id, { active: false });
+  } finally {
+    await stripe().products.update(product.id, { active: false });
+  }
+});
+
+test("an unknown item is acknowledged and changes nothing", async () => {
   const product = await stripe().products.create({
     name: `webhook-test-${randomUUID()}`,
     metadata: { test: "webhook-integration" },

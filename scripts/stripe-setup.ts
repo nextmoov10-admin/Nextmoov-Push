@@ -44,25 +44,37 @@ function setEnv(name: string, value: string) {
 }
 
 type Item = {
+  id: string; // Written to the product's metadata.nextmove_item, read by the webhook.
   lookupKey: string;
   name: string;
   priceCents: number;
   recurring: boolean;
 };
 const items: Item[] = [
-  ...Object.values(plans).map((p) => ({
+  ...Object.entries(plans).map(([id, p]) => ({
+    id,
     lookupKey: p.lookupKey,
     name: `NEXT MOVE ${p.name}`,
     priceCents: p.priceCents,
     recurring: true,
   })),
-  ...Object.values(packs).map((p) => ({
+  ...Object.entries(packs).map(([id, p]) => ({
+    id,
     lookupKey: p.lookupKey,
     name: `NEXT MOVE Pack ${p.moves} Moves`,
     priceCents: p.priceCents,
     recurring: false,
   })),
 ];
+
+async function ensureProductItem(productId: string, item: Item) {
+  const product = await stripe.products.retrieve(productId);
+  if (product.metadata.nextmove_item === item.id) return;
+  await stripe.products.update(productId, {
+    metadata: { nextmove_item: item.id },
+  });
+  console.log(`~ produit ${item.lookupKey} : nextmove_item`);
+}
 
 async function ensurePrice(item: Item) {
   const found = await stripe.prices.list({
@@ -72,10 +84,11 @@ async function ensurePrice(item: Item) {
   });
   const existing = found.data[0];
   if (existing) {
+    const productId =
+      typeof existing.product === "string" ? existing.product : existing.product.id;
+    await ensureProductItem(productId, item);
     if (existing.unit_amount !== item.priceCents) {
       // Price drift: new price on the same product takes the lookup key, old one is archived.
-      const productId =
-        typeof existing.product === "string" ? existing.product : existing.product.id;
       const next = await stripe.prices.create({
         product: productId,
         currency: "eur",
@@ -93,7 +106,7 @@ async function ensurePrice(item: Item) {
   }
   const product = await stripe.products.create({
     name: item.name,
-    metadata: { lookup_key: item.lookupKey },
+    metadata: { lookup_key: item.lookupKey, nextmove_item: item.id },
   });
   const price = await stripe.prices.create({
     product: product.id,
