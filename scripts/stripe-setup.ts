@@ -1,7 +1,7 @@
 // Idempotent Stripe test-mode setup: products, prices, portal, webhook.
 // Run: node --import tsx scripts/stripe-setup.ts
 // Must not import modules that use "server-only".
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { accessSync, appendFileSync, constants, readFileSync, writeFileSync } from "node:fs";
 import Stripe from "stripe";
 import { packs, plans } from "../src/lib/plans";
 
@@ -16,7 +16,13 @@ const EVENTS: Stripe.WebhookEndpointCreateParams.EnabledEvent[] = [
   "customer.subscription.deleted",
 ];
 
-if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
+try {
+  accessSync(ENV_FILE, constants.R_OK | constants.W_OK);
+} catch {
+  console.error(`${ENV_FILE} missing or not readable/writable. Abort before touching Stripe.`);
+  process.exit(1);
+}
+process.loadEnvFile(ENV_FILE);
 const key = process.env.STRIPE_SECRET_KEY;
 if (!key?.startsWith("sk_test_")) {
   console.error("STRIPE_SECRET_KEY absent or not a test key (sk_test_). Abort.");
@@ -66,10 +72,22 @@ async function ensurePrice(item: Item) {
   });
   const existing = found.data[0];
   if (existing) {
-    if (existing.unit_amount !== item.priceCents)
-      throw new Error(
-        `Prix ${item.lookupKey} existe avec un autre montant: archiver ou corriger à la main.`,
-      );
+    if (existing.unit_amount !== item.priceCents) {
+      // Price drift: new price on the same product takes the lookup key, old one is archived.
+      const productId =
+        typeof existing.product === "string" ? existing.product : existing.product.id;
+      const next = await stripe.prices.create({
+        product: productId,
+        currency: "eur",
+        unit_amount: item.priceCents,
+        lookup_key: item.lookupKey,
+        transfer_lookup_key: true,
+        ...(item.recurring ? { recurring: { interval: "month" as const } } : {}),
+      });
+      await stripe.prices.update(existing.id, { active: false });
+      console.log(`~ prix ${item.lookupKey} remplacé`);
+      return next;
+    }
     console.log(`= prix ${item.lookupKey}`);
     return existing;
   }

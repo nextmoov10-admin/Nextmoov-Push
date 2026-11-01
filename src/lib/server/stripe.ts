@@ -12,18 +12,19 @@ export function getStripe(): Stripe {
   return client;
 }
 
-const priceIds = new Map<string, string>();
+const PRICE_TTL_MS = 5 * 60 * 1000;
+const priceIds = new Map<string, { id: string; at: number }>();
 
 /** Resolves an active price id from its lookup_key. */
 export async function priceIdFor(lookupKey: string): Promise<string> {
   const cached = priceIds.get(lookupKey);
-  if (cached) return cached;
+  if (cached && Date.now() - cached.at < PRICE_TTL_MS) return cached.id;
   const { data } = await getStripe().prices.list({
     lookup_keys: [lookupKey],
     active: true,
     limit: 1,
   });
   if (!data[0]) throw new Error(`Stripe price not found: ${lookupKey}`);
-  priceIds.set(lookupKey, data[0].id);
+  priceIds.set(lookupKey, { id: data[0].id, at: Date.now() });
   return data[0].id;
 }
