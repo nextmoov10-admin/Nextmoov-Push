@@ -9,7 +9,7 @@
     "preview": "next start --hostname 127.0.0.1 --port 3100",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx tests/domain.test.ts",
-    "test:integration": "node --import tsx tests/moves.integration.ts && node --conditions=react-server --import tsx tests/server-libs.integration.ts && node --conditions=react-server --import tsx tests/webhook.integration.ts",
+    "test:integration": "node --import tsx tests/moves.integration.ts && node --conditions=react-server --import tsx tests/server-libs.integration.ts && node --conditions=react-server --import tsx tests/webhook.integration.ts && node --conditions=react-server --import tsx tests/routes.integration.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
