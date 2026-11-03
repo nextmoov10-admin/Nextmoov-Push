@@ -112,7 +112,7 @@ async function payOnStripe(page: Page, info: TestInfo, step: string) {
     await remember.uncheck({ force: true });
   await shot(page, info, `${step}-stripe-checkout`);
   await page.locator('[data-testid="hosted-payment-submit-button"]').click();
-  await page.waitForURL((url) => url.hostname.endsWith(".sslip.io"), {
+  await page.waitForURL((url) => url.hostname === "nextmoov.fr", {
     timeout: 90_000,
   });
 }
@@ -279,7 +279,7 @@ test("Premium, pack, contact, guide, cancellation", async ({ page }, info) => {
     await expect(portalItem(page, "confirm")).toHaveCount(0, { timeout: 30_000 });
     await shot(page, info, "07-portal-cancelled");
     await portalItem(page, "return-to-business-link").first().click();
-    await page.waitForURL((url) => url.hostname.endsWith(".sslip.io"), { timeout: 30_000 });
+    await page.waitForURL((url) => url.hostname === "nextmoov.fr", { timeout: 30_000 });
 
     // The portal schedules the end with cancel_at; cancel_at_period_end stays false.
     const scheduled = await until(

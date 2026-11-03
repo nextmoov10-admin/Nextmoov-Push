@@ -6,10 +6,13 @@ import Stripe from "stripe";
 import { packs, plans } from "../src/lib/plans";
 
 const ENV_FILE = ".env.local";
-const SITE = "https://nextmove.82-29-170-102.sslip.io";
+const SITE = "https://nextmoov.fr";
 // trailingSlash: true answers 308 without the slash, and Stripe does not follow redirects.
 const WEBHOOK_URL = `${SITE}/api/stripe/webhook/`;
-const OLD_WEBHOOK_URL = `${SITE}/api/stripe/webhook`;
+const OLD_WEBHOOK_URLS = [
+  `${SITE}/api/stripe/webhook`,
+  "https://nextmove.82-29-170-102.sslip.io/api/stripe/webhook/",
+];
 const EVENTS: Stripe.WebhookEndpointCreateParams.EnabledEvent[] = [
   "checkout.session.completed",
   "checkout.session.async_payment_succeeded",
@@ -159,7 +162,7 @@ async function ensurePortal(planPrices: Stripe.Price[]) {
 async function ensureWebhook() {
   const list = await stripe.webhookEndpoints.list({ limit: 100 });
   const same = list.data.filter(
-    (w) => w.url === WEBHOOK_URL || w.url === OLD_WEBHOOK_URL,
+    (w) => w.url === WEBHOOK_URL || OLD_WEBHOOK_URLS.includes(w.url),
   );
   if (same.length === 1 && hasEnv("STRIPE_WEBHOOK_SECRET")) {
     // Same endpoint and secret; only the address, the enabled events and a

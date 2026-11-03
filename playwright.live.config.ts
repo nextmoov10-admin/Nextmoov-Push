@@ -14,7 +14,7 @@ export default defineConfig({
   timeout: 8 * 60_000,
   outputDir: "test-results/live",
   use: {
-    baseURL: "https://nextmove.82-29-170-102.sslip.io",
+    baseURL: "https://nextmoov.fr",
     headless: true,
     actionTimeout: 30_000,
     trace: "off",
