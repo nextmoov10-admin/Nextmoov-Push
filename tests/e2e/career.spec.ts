@@ -15,6 +15,7 @@ test("Home has no missions and completed guides automatically unlock a style", a
   await expect(
     page.getByRole("button", { name: "Glace, déblocage à 200 XP" }),
   ).toBeDisabled();
+  await page.goto("/#opportunities");
   await page
     .getByRole("button", { name: "Ajouter FC Horizon aux favoris" })
     .click();
@@ -32,7 +33,7 @@ test("Home has no missions and completed guides automatically unlock a style", a
     ).toBeDisabled();
     await page.getByRole("button", { name: "Fermer", exact: true }).click();
   }
-  await page.goto("/#network");
+  await page.goto("/#network/fc-horizon");
   await page
     .locator(".connection-card")
     .first()

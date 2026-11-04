@@ -94,6 +94,17 @@ export async function mockBilling(
           json: { error: "mock" },
         });
   });
+  await page.route("**/api/contacts/**", (route) =>
+    route.fulfill({
+      json: {
+        name: "",
+        email: "secretariat@example.com",
+        phone: "01 00 00 00 00",
+        source: "https://example.com/contact",
+        toVerify: false,
+      },
+    }),
+  );
   await page.route("**/api/spend", async (route) => {
     const body = route.request().postDataJSON() as { type: string; id: string };
     billing.spends.push(body);

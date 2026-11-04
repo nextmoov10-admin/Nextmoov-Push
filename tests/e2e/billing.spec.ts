@@ -1,28 +1,32 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { test as realClockTest } from "@playwright/test";
-import {
-  expect,
-  freeAccount,
-  mockBilling,
-  subscriber,
-  test,
-} from "./fixtures";
+import { expect, freeAccount, mockBilling, subscriber, test } from "./fixtures";
 
 const wallet = (page: Page) =>
   page.getByRole("button", { name: /^Portefeuille/ });
 
 async function openOffers(page: Page) {
-  await page.getByRole("button", { name: "Ouvrir mon espace personnel" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Les offres" }).click();
+  await page
+    .getByRole("button", { name: "Ouvrir mon espace personnel" })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Les offres" })
+    .click();
   await expect(page.locator(".plan-card")).toHaveCount(4);
 }
 
 /** The first contact of a region, opened from the network screen. */
 async function openContact(page: Page, region = "Bretagne") {
   await page.goto("/#network");
-  await page.getByLabel("Région des contacts").selectOption(region);
-  await page.getByRole("button", { name: "Débloquer", exact: true }).click();
+  await page.getByLabel("Région du club").selectOption(region);
+  await page.getByRole("button", { name: "Voir le club" }).click();
+  await page
+    .locator(".connection-card")
+    .first()
+    .getByRole("button", { name: "Débloquer", exact: true })
+    .click();
   await expect(page.locator(".contact-detail")).toBeVisible();
 }
 
@@ -140,7 +144,9 @@ test("A subscriber manages the offer in the portal and sees the next charge", as
   await page.goto("/");
   await openOffers(page);
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("Prochain prélèvement le 23 novembre 2026");
+  await expect(dialog).toContainText(
+    "Prochain prélèvement le 23 novembre 2026",
+  );
   await dialog.getByRole("button", { name: "Gérer mon abonnement" }).click();
   await expect(page).toHaveURL(/\/stripe-portail\/$/);
   expect(billing.portals).toBe(1);
@@ -166,7 +172,9 @@ test("past_due invites to change card and keeps the access", async ({
   );
   await signInGuideRoute(page);
   await page.goto("/");
-  await expect(page.locator(".billing-notice")).toContainText("Change de carte");
+  await expect(page.locator(".billing-notice")).toContainText(
+    "Change de carte",
+  );
   await openOffers(page);
   const dialog = page.getByRole("dialog");
   await expect(page.locator(".plan-card.is-current")).toContainText("Medium");
@@ -317,8 +325,13 @@ test("A spend during the payment window is not a confirmed payment", async ({
   await page.goto("/?paiement=ok#network");
   const notice = page.locator(".billing-notice");
   await expect(wallet(page)).toHaveAccessibleName("Portefeuille : 20 Moves");
-  await page.getByLabel("Région des contacts").selectOption("Bretagne");
-  await page.getByRole("button", { name: "Débloquer", exact: true }).click();
+  await page.getByLabel("Région du club").selectOption("Bretagne");
+  await page.getByRole("button", { name: "Voir le club" }).click();
+  await page
+    .locator(".connection-card")
+    .first()
+    .getByRole("button", { name: "Débloquer", exact: true })
+    .click();
   await page
     .locator(".contact-detail")
     .getByRole("button", { name: "Débloquer" })
@@ -410,7 +423,10 @@ test("The local wallet stays hidden while the session is unknown", async ({
   await page
     .getByRole("button", { name: "Ouvrir mon espace personnel" })
     .click();
-  await page.getByRole("dialog").getByRole("button", { name: "Les offres" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Les offres" })
+    .click();
   await expect(page.locator(".plan-card")).toHaveCount(4);
   await expect(
     page.getByRole("dialog").getByRole("button", { name: /^Acheter 10 Moves/ }),
@@ -447,7 +463,9 @@ realClockTest(
 test("A cancelled payment shows a short neutral message", async ({ page }) => {
   await mockBilling(page, freeAccount);
   await page.goto("/?paiement=annule#dashboard");
-  await expect(page.locator(".billing-notice")).toContainText("Paiement annulé");
+  await expect(page.locator(".billing-notice")).toContainText(
+    "Paiement annulé",
+  );
   await expect(page).toHaveURL(/\/#dashboard$/);
   await page.getByRole("button", { name: "Fermer le message" }).click();
   await expect(page.locator(".billing-notice")).toHaveCount(0);
@@ -494,7 +512,10 @@ test("An expired session on a spend goes to the login page", async ({
   const billing = await mockBilling(page, freeAccount);
   billing.spendReply = { status: 401 };
   await openContact(page);
-  await page.locator(".contact-detail").getByRole("button", { name: "Débloquer" }).click();
+  await page
+    .locator(".contact-detail")
+    .getByRole("button", { name: "Débloquer" })
+    .click();
   await page
     .getByRole("dialog")
     .locator(".spend-confirm")
@@ -521,8 +542,13 @@ test("A double click on Débloquer sends one request and reveals the contact", a
   const billing = await mockBilling(page, freeAccount);
   billing.spendReply = { result: "ok", balance: 5 };
   await openContact(page);
-  await expect(page.locator(".contact-detail")).toContainText("Solde : 7 Moves");
-  await page.locator(".contact-detail").getByRole("button", { name: "Débloquer" }).click();
+  await expect(page.locator(".contact-detail")).toContainText(
+    "Solde : 7 Moves",
+  );
+  await page
+    .locator(".contact-detail")
+    .getByRole("button", { name: "Débloquer" })
+    .click();
   const confirm = page.locator(".spend-confirm");
   await expect(confirm).toContainText("7");
   await expect(confirm).not.toContainText(/démonstration|démo/i);
@@ -535,7 +561,9 @@ test("A double click on Débloquer sends one request and reveals the contact", a
   await expect(wallet(page)).toHaveAccessibleName(/Portefeuille : \d+ Moves/);
 });
 
-test("The window cannot be closed while a spend is running", async ({ page }) => {
+test("The window cannot be closed while a spend is running", async ({
+  page,
+}) => {
   const billing = await mockBilling(page, freeAccount);
   billing.spendReply = { result: "ok", balance: 4 };
   let release: () => void = () => {};
@@ -547,13 +575,17 @@ test("The window cannot be closed while a spend is running", async ({ page }) =>
     .click();
   const confirm = page.locator(".spend-confirm");
   await confirm.getByRole("button", { name: "Débloquer" }).click();
-  await expect(confirm.getByRole("button", { name: "Un instant…" })).toBeDisabled();
+  await expect(
+    confirm.getByRole("button", { name: "Un instant…" }),
+  ).toBeDisabled();
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await expect(confirm).toBeVisible();
   await expect(page.locator("dialog[open]")).toHaveCount(1);
   await expect(
-    page.getByRole("dialog").getByRole("button", { name: "Fermer", exact: true }),
+    page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Fermer", exact: true }),
   ).toBeDisabled();
   release();
   await expect(page.locator(".contact-unlocked")).toBeVisible();
@@ -638,13 +670,13 @@ test("A failed read puts no lock on a paying player's guides", async ({
   await expect(page.locator(".guide-locked")).toHaveCount(0);
 });
 
-test("A spent contact keeps a discreet fictional mention, not a demo wallet", async ({
+test("A signed-in player sees no demo wording on a contact", async ({
   page,
 }) => {
   await mockBilling(page, freeAccount);
   await openContact(page);
   const dialog = page.getByRole("dialog");
-  await expect(dialog.locator(".contact-simulation")).toContainText("fictif");
+  await expect(dialog.locator(".contact-simulation")).toHaveCount(0);
   await expect(dialog).not.toContainText(/solde démo|paiement réel/i);
   await expect(dialog).not.toContainText("Tester le déblocage");
 });
@@ -661,8 +693,8 @@ test("Purchases from the server drive the journey and the unlocked contact", asy
   });
   await page.goto("/#journey");
   await expect(
-    page.locator(".activity-row").filter({ hasText: "FC Horizon" }),
-  ).toBeVisible();
+    page.locator(".activity-row").filter({ hasText: "Essai en club" }),
+  ).toContainText("FC Horizon");
   await expect(page.locator(".journey-summary")).not.toContainText("démo");
   await expect(page.locator("#main-content")).not.toContainText("· démo");
   await page.getByRole("button", { name: "À contacter", exact: true }).click();
@@ -685,16 +717,41 @@ test("Applying goes through the server, with one confirmation", async ({
   await expect(confirm).toContainText("4");
   await expect(confirm).toContainText("non remboursés");
   await confirm.getByRole("button", { name: "Candidater" }).click();
-  await expect(dialog.getByRole("button", { name: "Voir ma démarche" })).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Voir ma démarche" }),
+  ).toBeVisible();
   expect(billing.spends).toEqual([{ type: "application", id: "opp-1" }]);
+});
+
+test("The deck's buy action opens the purchase and spends nothing by itself", async ({
+  page,
+}) => {
+  const billing = await mockBilling(page, { ...freeAccount, balance: 20 });
+  await page.goto("/#opportunities");
+  await page.locator(".swipe-choice.keep").click();
+  const confirm = page.getByRole("dialog");
+  await expect(confirm.locator(".spend-confirm")).toBeVisible();
+  await expect(confirm).toContainText("FC Horizon");
+  expect(billing.spends).toEqual([]);
+  await confirm.getByRole("button", { name: "Annuler" }).click();
+  await expect(page.locator(".opportunity-card")).toContainText("FC Horizon");
+  expect(billing.spends).toEqual([]);
 });
 
 test("Cancelling the confirmation sends nothing", async ({ page }) => {
   const billing = await mockBilling(page, { ...freeAccount, balance: 20 });
   await openOpportunity(page);
-  await page.getByRole("button", { name: "Candidater" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Annuler" }).click();
-  await expect(page.getByRole("button", { name: "Candidater" })).toBeVisible();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Candidater" })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Annuler" })
+    .click();
+  await expect(
+    page.getByRole("dialog").getByRole("button", { name: "Candidater" }),
+  ).toBeVisible();
   expect(billing.spends).toEqual([]);
 });
 
@@ -702,7 +759,10 @@ test("insufficient opens the wallet with the new balance", async ({ page }) => {
   const billing = await mockBilling(page, { ...freeAccount, balance: 20 });
   billing.spendReply = { result: "insufficient", balance: 1 };
   await openOpportunity(page);
-  await page.getByRole("button", { name: "Candidater" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Candidater" })
+    .click();
   await page
     .locator(".spend-confirm")
     .getByRole("button", { name: "Candidater" })
@@ -717,7 +777,10 @@ test("closed updates the opportunity without any debit", async ({ page }) => {
   const billing = await mockBilling(page, { ...freeAccount, balance: 20 });
   billing.spendReply = { result: "closed", balance: 20 };
   await openOpportunity(page);
-  await page.getByRole("button", { name: "Candidater" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Candidater" })
+    .click();
   await page
     .locator(".spend-confirm")
     .getByRole("button", { name: "Candidater" })
@@ -742,7 +805,10 @@ test("A server failure on a spend keeps the confirmation and allows a retry", as
   const billing = await mockBilling(page, freeAccount);
   billing.spendReply = { status: 503 };
   await openContact(page);
-  await page.locator(".contact-detail").getByRole("button", { name: "Débloquer" }).click();
+  await page
+    .locator(".contact-detail")
+    .getByRole("button", { name: "Débloquer" })
+    .click();
   const confirm = page.locator(".spend-confirm");
   await confirm.getByRole("button", { name: "Débloquer" }).click();
   await expect(confirm.getByRole("alert")).toContainText("Réessaie");
@@ -811,7 +877,9 @@ async function authEvent(
 async function recordGuideReads(page: Page, reply = () => 200) {
   const tokens: (string | undefined)[] = [];
   await page.route("**/api/guides/*", (route) => {
-    tokens.push(route.request().headers().authorization?.replace("Bearer ", ""));
+    tokens.push(
+      route.request().headers().authorization?.replace("Bearer ", ""),
+    );
     const status = reply();
     return status === 200
       ? route.fulfill({ json: { paragraphs: ["Texte du guide."] } })
@@ -820,7 +888,9 @@ async function recordGuideReads(page: Page, reply = () => 200) {
   return tokens;
 }
 
-test("A token refresh leaves the guide being read on screen", async ({ page }) => {
+test("A token refresh leaves the guide being read on screen", async ({
+  page,
+}) => {
   await mockBilling(page, subscriber("medium"));
   const tokens = await recordGuideReads(page);
   await page.goto("/#guides");
@@ -919,7 +989,10 @@ test("New windows pass axe and never overflow, from 320 to 1440 px", async ({
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
       .analyze();
     expect(
-      scan.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })),
+      scan.violations.map((v) => ({
+        id: v.id,
+        nodes: v.nodes.map((n) => n.target),
+      })),
       name,
     ).toEqual([]);
     for (const width of [320, 390, 768, 1024, 1440]) {
@@ -945,7 +1018,10 @@ test("New windows pass axe and never overflow, from 320 to 1440 px", async ({
   await page.keyboard.press("Escape");
   billing.account = { ...freeAccount, balance: 20 };
   await openContact(page);
-  await page.locator(".contact-detail").getByRole("button", { name: "Débloquer" }).click();
+  await page
+    .locator(".contact-detail")
+    .getByRole("button", { name: "Débloquer" })
+    .click();
   await expect(page.locator(".spend-confirm")).toBeVisible();
   await check("spend confirmation");
 });

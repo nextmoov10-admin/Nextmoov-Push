@@ -8,8 +8,9 @@ import {
   Mail,
   Phone,
 } from "lucide-react";
+import { useContactCoordinates } from "@/lib/account";
 import type { Contact } from "@/lib/catalogue";
-import { contactChannel, contactTier } from "@/lib/network";
+import { clubOf, contactChannel, contactTier } from "@/lib/network";
 import { Credit } from "./ui";
 import { NextMoveMascot } from "./next-move-mascot";
 
@@ -36,6 +37,7 @@ export function ContactDetail({
   onWallet: () => void;
 }) {
   const [revealing, setRevealing] = useState(fresh);
+  const { loaded, retry } = useContactCoordinates(c.id, unlocked && signedIn);
   // -1 while the balance is unknown: nothing can be bought, nothing is missing.
   const lacking = balance === null ? -1 : Math.max(0, c.cost - balance);
   return (
@@ -48,7 +50,9 @@ export function ContactDetail({
         <div>
           <span className="connection-access">{contactTier(c.tier).label}</span>
           <h2>{c.role}</h2>
-          <p>{c.region}</p>
+          <p>
+            {clubOf(c).name} · {c.region}
+          </p>
           <span className="detail-channel">
             {c.channel === "phone" ? <Phone size={14} /> : <Mail size={14} />}
             {contactChannel(c)}
@@ -61,10 +65,12 @@ export function ContactDetail({
             <small>CATÉGORIE</small>
             <strong>{c.category}</strong>
           </div>
-          <div>
-            <small>NIVEAU</small>
-            <strong>{c.level}</strong>
-          </div>
+          {c.level && (
+            <div>
+              <small>NIVEAU</small>
+              <strong>{c.level}</strong>
+            </div>
+          )}
           <div>
             <small>ACCÈS</small>
             <strong>{contactChannel(c)}</strong>
@@ -75,28 +81,84 @@ export function ContactDetail({
             <div className="connection-success" role="status">
               <CheckCheck size={18} />
               <strong>
-                {signedIn ? "Contact débloqué" : "Contact fictif débloqué"}
+                {signedIn ? "Contact débloqué" : "Déblocage de démonstration"}
               </strong>
             </div>
             <div className="contact-reveal">
               <span className="eyebrow">TA NOUVELLE CONNEXION</span>
               <h3>{c.role}</h3>
-              <p>{signedIn ? c.region : `Club de démonstration · ${c.region}`}</p>
-              <div className="contact-coordinate">
-                {c.channel === "phone" ? (
-                  <Phone size={18} />
-                ) : (
-                  <Mail size={18} />
-                )}
-                <strong>
-                  {c.channel === "phone"
-                    ? "00 00 00 00 00"
-                    : `contact.${c.id.replace("contact-", "")}@example.com`}
-                </strong>
-              </div>
-              <small>
-                Coordonnées fictives et non utilisables pour contacter un club.
-              </small>
+              <p>
+                {clubOf(c).name} · {c.region}
+              </p>
+              {!signedIn ? (
+                <>
+                  <div className="contact-coordinate">
+                    {c.channel === "phone" ? (
+                      <Phone size={18} />
+                    ) : (
+                      <Mail size={18} />
+                    )}
+                    <strong>
+                      {c.channel === "phone"
+                        ? "•• •• •• •• ••"
+                        : "•••••••@•••••"}
+                    </strong>
+                  </div>
+                  <small>Crée ton compte pour voir les coordonnées.</small>
+                </>
+              ) : loaded.state === "ready" ? (
+                <>
+                  {loaded.coordinates.name && (
+                    <p className="contact-person">{loaded.coordinates.name}</p>
+                  )}
+                  {loaded.coordinates.phone && (
+                    <a
+                      className="contact-coordinate"
+                      href={`tel:${loaded.coordinates.phone.replaceAll(" ", "")}`}
+                    >
+                      <Phone size={18} />
+                      <strong>{loaded.coordinates.phone}</strong>
+                    </a>
+                  )}
+                  {loaded.coordinates.email && (
+                    <a
+                      className="contact-coordinate"
+                      href={`mailto:${loaded.coordinates.email}`}
+                    >
+                      <Mail size={18} />
+                      <strong>{loaded.coordinates.email}</strong>
+                    </a>
+                  )}
+                  <small>
+                    {loaded.coordinates.toVerify
+                      ? "Source ancienne ou indirecte : à vérifier."
+                      : "Information publique, elle a pu changer."}
+                    {/^https?:\/\//.test(loaded.coordinates.source) && (
+                      <>
+                        {" "}
+                        <a
+                          href={loaded.coordinates.source}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                        >
+                          Voir la source
+                        </a>
+                      </>
+                    )}
+                  </small>
+                </>
+              ) : loaded.state === "error" ? (
+                <div className="contact-coordinate" role="alert">
+                  <strong>Coordonnées indisponibles.</strong>
+                  <button className="text-button" onClick={retry}>
+                    Réessayer
+                  </button>
+                </div>
+              ) : (
+                <div className="contact-coordinate" role="status">
+                  <strong>Chargement…</strong>
+                </div>
+              )}
             </div>
             <p className="contact-kept">
               <Check size={14} />
@@ -145,16 +207,18 @@ export function ContactDetail({
                   {signedIn ? "" : " de démonstration"}.
                 </p>
                 <button className="text-button" onClick={onWallet}>
-                  {signedIn ? "Recharger mes Moves" : "Recharger mon solde démo"}{" "}
+                  {signedIn
+                    ? "Recharger mes Moves"
+                    : "Recharger mon solde démo"}{" "}
                   <ArrowRight size={15} />
                 </button>
               </>
             )}
-            <p className="contact-simulation">
-              {signedIn
-                ? "Catalogue fictif · coordonnées non utilisables."
-                : "Démonstration · aucun paiement réel ni prise de contact."}
-            </p>
+            {!signedIn && (
+              <p className="contact-simulation">
+                Démonstration · aucun paiement réel ni prise de contact.
+              </p>
+            )}
           </>
         )}
       </div>

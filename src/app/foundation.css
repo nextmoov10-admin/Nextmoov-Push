@@ -506,6 +506,203 @@ h1 {
 .dashboard-discover {
   margin-top: 44px;
 }
+.club-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #1c1e20;
+  transition: background 0.2s ease;
+}
+.club-card:hover {
+  background: #212427;
+}
+.club-card-art {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  height: 180px;
+  padding-right: 8px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #2b3035, #1c1e20 70%);
+}
+.club-card-staff {
+  display: flex;
+  align-items: flex-end;
+}
+.club-card-staff > * {
+  width: 112px;
+  height: 160px;
+  flex: none;
+  margin-left: -38px;
+}
+.club-crest {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 84px;
+  flex: none;
+  clip-path: polygon(
+    16px 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% calc(100% - 16px),
+    50% 100%,
+    0 calc(100% - 16px),
+    0 16px
+  );
+  background: var(--green);
+  color: #0a0a0a;
+  font: 800 25px/1 var(--display);
+  letter-spacing: 0.02em;
+  padding-bottom: 8px;
+}
+.club-card-art .club-crest {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  z-index: 1;
+}
+.club-card-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 18px 20px 20px;
+}
+.club-card-info h3 {
+  margin: 0 0 8px;
+  font: 700 28px/1.05 var(--display);
+  color: #f5f6f4;
+}
+.club-card-info footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+.club-card-count {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  min-width: 0;
+}
+.club-card-count strong {
+  font: 700 20px/1.1 var(--display);
+  color: #f5f6f4;
+}
+.club-card-count span {
+  color: var(--green);
+  font-size: 12px;
+}
+.club-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #c4cacd;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.club-back:hover {
+  color: var(--green);
+}
+.club-header {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 34px;
+}
+.club-header h1 {
+  margin: 6px 0 4px;
+}
+.club-header p {
+  margin: 0;
+  color: #b4bcc3;
+}
+@media (max-width: 760px) {
+  .club-card-art {
+    height: 150px;
+  }
+  .club-card-staff > * {
+    width: 96px;
+    height: 136px;
+  }
+  .club-header {
+    gap: 14px;
+  }
+  .club-header .club-crest {
+    width: 60px;
+    height: 68px;
+    font-size: 20px;
+  }
+}
+.club-carousel-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.club-carousel-actions .text-button {
+  margin-left: 10px;
+}
+.club-carousel-arrow {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #42494f;
+  border-radius: 50%;
+  color: #f5f6f4;
+  background: transparent;
+  cursor: pointer;
+}
+.club-carousel-arrow:hover:not(:disabled) {
+  border-color: var(--green);
+  color: var(--green);
+}
+.club-carousel-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.club-carousel-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 40px) / 3);
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.club-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+.club-carousel-track > .club-card {
+  scroll-snap-align: start;
+  min-width: 0;
+}
+@media (max-width: 1100px) {
+  .club-carousel-track {
+    grid-auto-columns: calc((100% - 20px) / 2);
+  }
+}
+@media (max-width: 760px) {
+  .club-carousel-track {
+    grid-auto-columns: 88%;
+    gap: 12px;
+  }
+  .club-carousel-arrow {
+    display: none;
+  }
+}
 .dashboard-development {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2345,12 +2542,14 @@ button.auth-entry {
 .opportunity-swipe {
   width: min(100%, 820px);
   margin: 14px auto 30px;
+  overflow-x: clip;
 }
 .swipe-caption {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 0 4px 22px;
+  width: min(420px, 100%);
+  margin: 0 auto 16px;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -2359,22 +2558,11 @@ button.auth-entry {
 .swipe-stack {
   position: relative;
   isolation: isolate;
+  display: flex;
+  justify-content: center;
 }
-.swipe-stack::before,
-.swipe-stack::after {
-  content: "";
-  position: absolute;
-  inset: 0 14px;
-  border-radius: 14px;
-  background: #292e2b;
-  transform: translateY(-9px);
-  z-index: -1;
-}
-.swipe-stack::after {
-  inset-inline: 28px;
-  transform: translateY(-17px);
-  background: #202422;
-  z-index: -2;
+.swipe-stack.is-finished {
+  display: block;
 }
 .swipe-surface {
   position: relative;
@@ -2387,65 +2575,218 @@ button.auth-entry {
   cursor: grabbing;
   transition: none;
 }
-.swipe-surface .opportunity-card.with-cover {
-  display: grid;
-  grid-template-columns: 44% 56%;
-  grid-template-rows: 1fr auto;
-  min-height: 375px;
-  border-radius: 12px;
-  background: #1c1e20;
-  box-shadow: 0 14px 35px #0003;
+.swipe-surface {
+  width: min(340px, 76%);
 }
-.swipe-surface .opportunity-visual {
-  grid-column: 1;
-  grid-row: 1 / 3;
+.opportunity-fifa,
+.swipe-peek,
+.fifa-inner {
+  clip-path: polygon(
+    20px 0,
+    calc(100% - 20px) 0,
+    100% 20px,
+    100% calc(100% - 20px),
+    calc(100% - 20px) 100%,
+    20px 100%,
+    0 calc(100% - 20px),
+    0 20px
+  );
+}
+.opportunity-fifa {
+  padding: 2px;
+  background: linear-gradient(160deg, var(--green), #1a6b27 55%, #3b4044);
+}
+.fifa-inner {
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  min-height: 0;
-  overflow: hidden;
+  background: linear-gradient(180deg, #23272a, #15171a);
 }
-.swipe-surface .opportunity-visual > img {
+.fifa-art {
+  position: relative;
+  height: 190px;
+  flex: none;
+}
+.fifa-art > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   pointer-events: none;
 }
-.swipe-surface .opportunity-body {
-  grid-column: 2;
-  grid-row: 1;
-  padding: 26px 26px 18px;
-  min-width: 0;
+.fifa-art::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, #23272a);
 }
-.swipe-surface .opportunity-deadline {
-  grid-column: 2;
-  grid-row: 2;
-  padding: 12px 26px;
+.fifa-rating {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 52px;
+  padding: 8px 8px 7px;
+  border-radius: 8px;
+  background: #0a0a0acc;
+  color: #f5f6f4;
 }
-.swipe-surface .opportunity-club {
-  margin-bottom: 22px;
+.fifa-rating strong {
+  font: 800 40px/0.9 var(--display);
+  color: var(--green);
 }
-.swipe-surface .opportunity-club > div > span {
-  font-size: 13px;
-}
-.swipe-surface .opportunity-club small {
-  font-size: 11px;
-}
-.swipe-surface .opportunity-card h3 {
-  font-size: 36px;
-  line-height: 1;
-}
-.swipe-surface .opportunity-position {
-  font-size: 12px;
-  margin: 10px 0 18px;
-}
-.swipe-surface .opportunity-facts > span {
-  font-size: 12px;
-}
-.swipe-surface .card-cta {
-  min-height: 42px;
-  background: #28f041;
-  color: #101112;
+.fifa-rating small {
+  margin-top: 3px;
+  font-size: 8px;
   font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.fifa-rating span {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid #ffffff33;
+  font: 700 15px/1 var(--display);
+  letter-spacing: 0.04em;
+}
+.fifa-art .save-button {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 2;
+}
+.fifa-art .opportunity-image-note {
+  right: 18px;
+  left: auto;
+  bottom: 6px;
+  z-index: 2;
+}
+.fifa-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 6px 22px 20px;
+}
+.fifa-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #c4cacd;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.fifa-type i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+}
+.opportunity-fifa h3,
+.swipe-peek-title {
+  margin: 8px 0 4px;
+  font: 700 28px/1.02 var(--display);
+  color: #f5f6f4;
+}
+.fifa-club {
+  margin: 0;
+  color: #b4bcc3;
   font-size: 12px;
 }
-.swipe-surface .card-cta:hover {
-  background: #5cf56e;
+.fifa-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0 12px;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff1f;
+}
+.fifa-stats > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+}
+.fifa-stats dd {
+  margin: 0;
+  max-width: 100%;
+  font: 700 17px/1.1 var(--display);
+  color: #f5f6f4;
+  overflow-wrap: anywhere;
+}
+.fifa-stats dt {
+  margin-top: 4px;
+  color: #aeb5bc;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.opportunity-fifa .opportunity-deadline {
+  display: block;
+  padding: 0;
+  background: none;
+  text-align: center;
+}
+.opportunity-fifa .opportunity-deadline > span {
+  justify-content: center;
+}
+.opportunity-fifa .opportunity-deadline time {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+}
+.fifa-details {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  gap: 5px;
+  min-height: 40px;
+  margin-top: 6px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.swipe-peek {
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  z-index: -1;
+  width: min(300px, 66%);
+  padding: 1px;
+  background: #4a5157;
+  opacity: 0.8;
+  pointer-events: none;
+  overflow: hidden;
+}
+.swipe-peek.left {
+  left: 50%;
+  transform: translateX(-98%) rotate(-5deg);
+}
+.swipe-peek.right {
+  right: 50%;
+  transform: translateX(98%) rotate(5deg);
+}
+.swipe-peek .fifa-art {
+  height: 150px;
+}
+.swipe-peek-title {
+  font-size: 23px;
+}
+@media (max-width: 700px) {
+  .swipe-peek .fifa-body {
+    visibility: hidden;
+  }
 }
 .swipe-stamp {
   position: absolute;
@@ -2576,43 +2917,6 @@ button.auth-entry {
     margin-bottom: 21px;
     font-size: 9px;
   }
-  .swipe-surface .opportunity-card.with-cover {
-    display: flex;
-    min-height: 0;
-  }
-  .swipe-surface .opportunity-visual {
-    height: 155px;
-    flex: none;
-  }
-  .swipe-surface .opportunity-visual > img {
-    object-position: center 43%;
-  }
-  .swipe-surface .opportunity-deadline {
-    order: 3;
-    padding: 9px 18px;
-  }
-  .swipe-surface .opportunity-body {
-    padding: 17px 18px 15px;
-  }
-  .swipe-surface .opportunity-club {
-    margin-bottom: 13px;
-  }
-  .swipe-surface .opportunity-card h3 {
-    font-size: 30px;
-  }
-  .swipe-surface .opportunity-position {
-    margin: 7px 0 12px;
-  }
-  .swipe-surface .opportunity-facts {
-    margin-bottom: 14px;
-    gap: 5px;
-  }
-  .swipe-surface .opportunity-facts > span {
-    font-size: 11px;
-  }
-  .swipe-surface .opportunity-bottom {
-    padding-top: 12px;
-  }
   .swipe-controls {
     gap: 12px;
     margin-top: 20px;
@@ -2695,33 +2999,12 @@ button.auth-entry {
   .swipe-caption {
     margin-bottom: 20px;
   }
-  .swipe-surface .opportunity-visual {
-    height: 125px;
-  }
-  .swipe-surface .opportunity-body {
-    padding: 14px 16px;
-  }
-  .swipe-surface .opportunity-club {
-    margin-bottom: 10px;
-  }
-  .swipe-surface .opportunity-position {
-    margin: 5px 0 10px;
-  }
-  .swipe-surface .opportunity-facts {
-    margin: 0 0 10px;
-  }
-  .swipe-surface .opportunity-bottom {
-    padding-top: 10px;
-  }
   .swipe-surface .card-cta > svg {
     width: 18px;
     height: 18px;
     padding: 0;
     background: none;
     color: inherit;
-  }
-  .swipe-surface .opportunity-deadline {
-    padding: 8px 16px;
   }
   .swipe-controls {
     margin-top: 16px;
@@ -3386,4 +3669,29 @@ button.auth-entry {
     justify-content: space-between;
     padding: 16px 16px 18px;
   }
+}
+
+.club-crest.has-logo {
+  overflow: hidden;
+  padding: 6px;
+  background: #fff;
+}
+.club-crest.has-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.club-more {
+  display: flex;
+  margin: 24px auto 0;
+}
+
+.contact-person {
+  margin: 8px 0 0;
+  font-weight: 700;
+}
+a.contact-coordinate {
+  color: inherit;
+  text-decoration: none;
 }

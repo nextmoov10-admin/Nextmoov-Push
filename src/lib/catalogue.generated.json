@@ -1,0 +1,3454 @@
+{
+ "clubs": [
+  {
+   "id": "smuc",
+   "name": "SMUC",
+   "initials": "SMUC",
+   "region": "Méditerranée (PACA)",
+   "city": "",
+   "categories": [
+    "U15"
+   ],
+   "logo": "/clubs/smuc.webp"
+  },
+  {
+   "id": "racing-besancon",
+   "name": "Racing Besançon",
+   "initials": "RB",
+   "region": "Bourgogne-Franche-Comté",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "thouars-foot-79",
+   "name": "Thouars Foot 79",
+   "initials": "TF7",
+   "region": "Nouvelle-Aquitaine",
+   "city": "Thouars",
+   "categories": [
+    "U14",
+    "U15"
+   ],
+   "logo": "/clubs/thouars-foot-79.webp"
+  },
+  {
+   "id": "grand-ouest-association-lyonnaise",
+   "name": "Grand Ouest Association Lyonnaise",
+   "initials": "GOA",
+   "region": "Auvergne-Rhône-Alpes",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15"
+   ]
+  },
+  {
+   "id": "fc-mas-31",
+   "name": "FC Mas 31",
+   "initials": "FM3",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U18"
+   ],
+   "logo": "/clubs/fc-mas-31.webp"
+  },
+  {
+   "id": "ujs-toulouse",
+   "name": "UJS Toulouse",
+   "initials": "UJS",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ],
+   "logo": "/clubs/ujs-toulouse.webp"
+  },
+  {
+   "id": "ac-garona",
+   "name": "AC Garona",
+   "initials": "AG",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U15"
+   ]
+  },
+  {
+   "id": "rc-lons-le-saunier",
+   "name": "RC Lons-le-Saunier",
+   "initials": "RLS",
+   "region": "Bourgogne-Franche-Comté",
+   "city": "",
+   "categories": [
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "so-chatellerault",
+   "name": "SO Châtellerault",
+   "initials": "SC",
+   "region": "Nouvelle-Aquitaine",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16"
+   ]
+  },
+  {
+   "id": "us-orleans",
+   "name": "US Orléans",
+   "initials": "UO",
+   "region": "Centre-Val de Loire",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "aj-auxerre",
+   "name": "AJ Auxerre",
+   "initials": "AA",
+   "region": "Bourgogne-Franche-Comté",
+   "city": "",
+   "categories": [
+    "U15",
+    "U16",
+    "U18"
+   ],
+   "logo": "/clubs/aj-auxerre.webp"
+  },
+  {
+   "id": "arras-fa",
+   "name": "Arras FA",
+   "initials": "AF",
+   "region": "Hauts-de-France",
+   "city": "",
+   "categories": [
+    "U15",
+    "U16"
+   ],
+   "logo": "/clubs/arras-fa.webp"
+  },
+  {
+   "id": "as-aix-en-provence",
+   "name": "AS Aix-en-Provence",
+   "initials": "AAP",
+   "region": "Méditerranée (PACA)",
+   "city": "",
+   "categories": [
+    "U15",
+    "U16",
+    "U18"
+   ],
+   "logo": "/clubs/as-aix-en-provence.webp"
+  },
+  {
+   "id": "as-beauvais-oise",
+   "name": "AS Beauvais Oise",
+   "initials": "ABO",
+   "region": "Hauts-de-France",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U18"
+   ],
+   "logo": "/clubs/as-beauvais-oise.webp"
+  },
+  {
+   "id": "as-montchat-lyon",
+   "name": "AS Montchat Lyon",
+   "initials": "AML",
+   "region": "Auvergne-Rhône-Alpes",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15"
+   ],
+   "logo": "/clubs/as-montchat-lyon.webp"
+  },
+  {
+   "id": "as-montferrandaise",
+   "name": "AS Montferrandaise",
+   "initials": "AM",
+   "region": "Auvergne-Rhône-Alpes",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ],
+   "logo": "/clubs/as-montferrandaise.webp"
+  },
+  {
+   "id": "as-saint-etienne",
+   "name": "AS Saint-Étienne",
+   "initials": "ASÉ",
+   "region": "Auvergne-Rhône-Alpes",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16"
+   ],
+   "logo": "/clubs/as-saint-etienne.webp"
+  },
+  {
+   "id": "as-steenvoorde",
+   "name": "AS Steenvoorde",
+   "initials": "AS",
+   "region": "Hauts-de-France",
+   "city": "",
+   "categories": [
+    "U14"
+   ],
+   "logo": "/clubs/as-steenvoorde.webp"
+  },
+  {
+   "id": "as-strasbourg",
+   "name": "AS Strasbourg",
+   "initials": "AS",
+   "region": "Grand Est",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16",
+    "U18"
+   ],
+   "logo": "/clubs/as-strasbourg.webp"
+  },
+  {
+   "id": "asptt-la-rochelle-cap-aunis",
+   "name": "ASPTT la Rochelle / Cap Aunis",
+   "initials": "ASPT",
+   "region": "Nouvelle-Aquitaine",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15"
+   ],
+   "logo": "/clubs/asptt-la-rochelle-cap-aunis.webp"
+  },
+  {
+   "id": "bergerac-perigord-fc",
+   "name": "Bergerac Périgord FC",
+   "initials": "BPF",
+   "region": "Nouvelle-Aquitaine",
+   "city": "",
+   "categories": [
+    "U14",
+    "U18"
+   ],
+   "logo": "/clubs/bergerac-perigord-fc.webp"
+  },
+  {
+   "id": "biesheim-asc",
+   "name": "Biesheim ASC",
+   "initials": "ASC",
+   "region": "Grand Est",
+   "city": "",
+   "categories": [
+    "U15",
+    "U18"
+   ],
+   "logo": "/clubs/biesheim-asc.webp"
+  },
+  {
+   "id": "chambery-savoie-football",
+   "name": "Chambéry Savoie Football",
+   "initials": "CSF",
+   "region": "Auvergne-Rhône-Alpes",
+   "city": "Chambery",
+   "categories": [
+    "U14",
+    "U16",
+    "U18"
+   ],
+   "logo": "/clubs/chambery-savoie-football.webp"
+  },
+  {
+   "id": "cholet-so",
+   "name": "Cholet SO",
+   "initials": "CS",
+   "region": "Pays de la Loire",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16",
+    "U18"
+   ],
+   "logo": "/clubs/cholet-so.webp"
+  },
+  {
+   "id": "cs-feytiat",
+   "name": "CS Feytiat",
+   "initials": "CF",
+   "region": "Nouvelle-Aquitaine",
+   "city": "Feytiat",
+   "categories": [
+    "U18"
+   ],
+   "logo": "/clubs/cs-feytiat.webp"
+  },
+  {
+   "id": "fc-93-bobigny-bagnolet-gagny",
+   "name": "FC 93 Bobigny-Bagnolet-Gagny",
+   "initials": "F9B",
+   "region": "Paris Île-de-France",
+   "city": "",
+   "categories": [
+    "U16"
+   ],
+   "logo": "/clubs/fc-93-bobigny-bagnolet-gagny.webp"
+  },
+  {
+   "id": "fc-drouais",
+   "name": "FC Drouais",
+   "initials": "FD",
+   "region": "Centre-Val de Loire",
+   "city": "",
+   "categories": [
+    "U14"
+   ],
+   "logo": "/clubs/fc-drouais.webp"
+  },
+  {
+   "id": "fc-fleury-91",
+   "name": "FC Fleury 91",
+   "initials": "FF9",
+   "region": "Paris Île-de-France",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16",
+    "U18"
+   ],
+   "logo": "/clubs/fc-fleury-91.webp"
+  },
+  {
+   "id": "fc-mougins",
+   "name": "FC Mougins",
+   "initials": "FM",
+   "region": "Méditerranée (PACA)",
+   "city": "",
+   "categories": [
+    "U16",
+    "U18"
+   ],
+   "logo": "/clubs/fc-mougins.webp"
+  },
+  {
+   "id": "gc-lunel",
+   "name": "GC Lunel",
+   "initials": "GL",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U18"
+   ],
+   "logo": "/clubs/gc-lunel.webp"
+  },
+  {
+   "id": "jura-dolois-football",
+   "name": "Jura Dolois Football",
+   "initials": "JDF",
+   "region": "Bourgogne-Franche-Comté",
+   "city": "Dole",
+   "categories": [
+    "U14",
+    "U18"
+   ],
+   "logo": "/clubs/jura-dolois-football.webp"
+  },
+  {
+   "id": "le-puy-foot-43-auvergne",
+   "name": "Le Puy Foot 43 Auvergne",
+   "initials": "LPF",
+   "region": "Auvergne-Rhône-Alpes",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ],
+   "logo": "/clubs/le-puy-foot-43-auvergne.webp"
+  },
+  {
+   "id": "les-sables-vf",
+   "name": "Les Sables VF",
+   "initials": "LSV",
+   "region": "Pays de la Loire",
+   "city": "",
+   "categories": [
+    "U15"
+   ],
+   "logo": "/clubs/les-sables-vf.webp"
+  },
+  {
+   "id": "limoges-football",
+   "name": "Limoges Football",
+   "initials": "LF",
+   "region": "Nouvelle-Aquitaine",
+   "city": "Limoges",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ],
+   "logo": "/clubs/limoges-football.webp"
+  },
+  {
+   "id": "losc-lille",
+   "name": "LOSC Lille",
+   "initials": "LOSC",
+   "region": "Hauts-de-France",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15"
+   ],
+   "logo": "/clubs/losc-lille.webp"
+  },
+  {
+   "id": "lyon-la-duchere",
+   "name": "Lyon - la Duchère",
+   "initials": "LD",
+   "region": "Auvergne-Rhône-Alpes",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ],
+   "logo": "/clubs/lyon-la-duchere.webp"
+  },
+  {
+   "id": "montauban-fc-tarn-et-garonne",
+   "name": "Montauban FC Tarn-et-Garonne",
+   "initials": "MFT",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16"
+   ],
+   "logo": "/clubs/montauban-fc-tarn-et-garonne.webp"
+  },
+  {
+   "id": "rodez-aveyron-football",
+   "name": "Rodez Aveyron Football",
+   "initials": "RAF",
+   "region": "Occitanie",
+   "city": "Onet le Chateau",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ],
+   "logo": "/clubs/rodez-aveyron-football.webp"
+  },
+  {
+   "id": "saint-pryve-saint-hilaire-fc",
+   "name": "Saint-Pryvé Saint-Hilaire FC",
+   "initials": "SPS",
+   "region": "Centre-Val de Loire",
+   "city": "",
+   "categories": [
+    "U15"
+   ],
+   "logo": "/clubs/saint-pryve-saint-hilaire-fc.webp"
+  },
+  {
+   "id": "saran-fc",
+   "name": "Saran FC",
+   "initials": "SF",
+   "region": "Centre-Val de Loire",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ],
+   "logo": "/clubs/saran-fc.webp"
+  },
+  {
+   "id": "senart-moissy",
+   "name": "Senart Moissy",
+   "initials": "SM",
+   "region": "Paris Île-de-France",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16"
+   ],
+   "logo": "/clubs/senart-moissy.webp"
+  },
+  {
+   "id": "stade-bordelais",
+   "name": "Stade Bordelais",
+   "initials": "SB",
+   "region": "Nouvelle-Aquitaine",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16"
+   ],
+   "logo": "/clubs/stade-bordelais.webp"
+  },
+  {
+   "id": "toulouse-metropole-fc",
+   "name": "Toulouse Métropole FC",
+   "initials": "TMF",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U15"
+   ],
+   "logo": "/clubs/toulouse-metropole-fc.webp"
+  },
+  {
+   "id": "us-boulogne-cote-d-opale",
+   "name": "US Boulogne Côte d’Opale",
+   "initials": "UBC",
+   "region": "Hauts-de-France",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16"
+   ],
+   "logo": "/clubs/us-boulogne-cote-d-opale.webp"
+  },
+  {
+   "id": "us-granvillaise",
+   "name": "US Granvillaise",
+   "initials": "UG",
+   "region": "Normandie",
+   "city": "",
+   "categories": [
+    "U14"
+   ],
+   "logo": "/clubs/us-granvillaise.webp"
+  },
+  {
+   "id": "usl-dunkerque",
+   "name": "USL Dunkerque",
+   "initials": "USL",
+   "region": "Hauts-de-France",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16"
+   ],
+   "logo": "/clubs/usl-dunkerque.webp"
+  },
+  {
+   "id": "usm-montargis",
+   "name": "Usm Montargis",
+   "initials": "UM",
+   "region": "Centre-Val de Loire",
+   "city": "",
+   "categories": [
+    "U18"
+   ],
+   "logo": "/clubs/usm-montargis.webp"
+  },
+  {
+   "id": "ussa-vertou",
+   "name": "USSA Vertou",
+   "initials": "USSA",
+   "region": "Pays de la Loire",
+   "city": "",
+   "categories": [
+    "U15",
+    "U16",
+    "U18"
+   ],
+   "logo": "/clubs/ussa-vertou.webp"
+  },
+  {
+   "id": "valenciennes-fc",
+   "name": "Valenciennes FC",
+   "initials": "VF",
+   "region": "Hauts-de-France",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16"
+   ],
+   "logo": "/clubs/valenciennes-fc.webp"
+  },
+  {
+   "id": "vendee-fontenay-foot-le-poire-sur-vie",
+   "name": "Vendée Fontenay Foot / le Poiré-sur-Vie",
+   "initials": "VFF",
+   "region": "Pays de la Loire",
+   "city": "",
+   "categories": [
+    "U18"
+   ],
+   "logo": "/clubs/vendee-fontenay-foot-le-poire-sur-vie.webp"
+  },
+  {
+   "id": "ac-ajaccio",
+   "name": "AC Ajaccio",
+   "initials": "AA",
+   "region": "Corse",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "academie-univers",
+   "name": "Académie Univers",
+   "initials": "AU",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U15",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "afc-creil",
+   "name": "AFC Creil",
+   "initials": "AFC",
+   "region": "Hauts-de-France",
+   "city": "",
+   "categories": [
+    "U15",
+    "U16"
+   ]
+  },
+  {
+   "id": "albi-marssac-tarn-football-asptt",
+   "name": "Albi Marssac Tarn Football ASPTT",
+   "initials": "ASPT",
+   "region": "Occitanie",
+   "city": "Albi",
+   "categories": [
+    "U14"
+   ]
+  },
+  {
+   "id": "angouleme-charente-fc",
+   "name": "Angoulême Charente FC",
+   "initials": "ACF",
+   "region": "Nouvelle-Aquitaine",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "arrats-gimone",
+   "name": "Arrats Gimone",
+   "initials": "AG",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U18"
+   ]
+  },
+  {
+   "id": "as-beziers",
+   "name": "AS Béziers",
+   "initials": "AB",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "as-fabregues",
+   "name": "AS Fabrègues",
+   "initials": "AF",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U15"
+   ]
+  },
+  {
+   "id": "as-muret",
+   "name": "AS Muret",
+   "initials": "AM",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U18"
+   ]
+  },
+  {
+   "id": "as-portet-carrefour-recebedou",
+   "name": "AS Portet Carrefour Recebedou",
+   "initials": "APC",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U15"
+   ]
+  },
+  {
+   "id": "as-saint-priest",
+   "name": "AS Saint-Priest",
+   "initials": "ASP",
+   "region": "Auvergne-Rhône-Alpes",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "as-toulouse-lardenne",
+   "name": "AS Toulouse Lardenne",
+   "initials": "ATL",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15"
+   ]
+  },
+  {
+   "id": "as-toulouse-mirail",
+   "name": "AS Toulouse Mirail",
+   "initials": "ATM",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U16"
+   ]
+  },
+  {
+   "id": "asptt-marseille",
+   "name": "ASPTT Marseille",
+   "initials": "ASPT",
+   "region": "Méditerranée (PACA)",
+   "city": "",
+   "categories": [
+    "U14",
+    "U18"
+   ]
+  },
+  {
+   "id": "auch-foot",
+   "name": "Auch Foot",
+   "initials": "AF",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16"
+   ]
+  },
+  {
+   "id": "aurillac-football-club",
+   "name": "Aurillac Football Club",
+   "initials": "AFC",
+   "region": "Auvergne-Rhône-Alpes",
+   "city": "Aurillac",
+   "categories": [
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "avenir-sportif-rousson",
+   "name": "Avenir Sportif Rousson",
+   "initials": "ASR",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U18"
+   ]
+  },
+  {
+   "id": "balma-sc",
+   "name": "Balma SC",
+   "initials": "BS",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "blagnac-fc",
+   "name": "Blagnac FC",
+   "initials": "BF",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "bordeaux-coqs",
+   "name": "Bordeaux Coqs",
+   "initials": "BC",
+   "region": "Nouvelle-Aquitaine",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16"
+   ]
+  },
+  {
+   "id": "bourges-fc",
+   "name": "Bourges FC",
+   "initials": "BF",
+   "region": "Centre-Val de Loire",
+   "city": "",
+   "categories": [
+    "U14",
+    "U18"
+   ]
+  },
+  {
+   "id": "cas-cheminots-oullins-lyon",
+   "name": "Cas Cheminots Oullins Lyon",
+   "initials": "CCO",
+   "region": "Auvergne-Rhône-Alpes",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16"
+   ]
+  },
+  {
+   "id": "clermont-foot-63",
+   "name": "Clermont Foot 63",
+   "initials": "CF6",
+   "region": "Auvergne-Rhône-Alpes",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16"
+   ]
+  },
+  {
+   "id": "croises-de-bayonne",
+   "name": "Croisés de Bayonne",
+   "initials": "CB",
+   "region": "Nouvelle-Aquitaine",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15"
+   ]
+  },
+  {
+   "id": "cs-bretigny-football",
+   "name": "CS Brétigny Football",
+   "initials": "CBF",
+   "region": "Paris Île-de-France",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16"
+   ]
+  },
+  {
+   "id": "evreux-fc-27",
+   "name": "Évreux FC 27",
+   "initials": "ÉF2",
+   "region": "Normandie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "fc-3mtkd",
+   "name": "FC 3MTKD",
+   "initials": "F3",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U14"
+   ]
+  },
+  {
+   "id": "fc-annecy",
+   "name": "FC Annecy",
+   "initials": "FA",
+   "region": "Auvergne-Rhône-Alpes",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "fc-bassin-d-arcachon",
+   "name": "FC Bassin d’Arcachon",
+   "initials": "FBD",
+   "region": "Nouvelle-Aquitaine",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16"
+   ]
+  },
+  {
+   "id": "fc-bourgoin-jallieu",
+   "name": "FC Bourgoin-Jallieu",
+   "initials": "FBJ",
+   "region": "Auvergne-Rhône-Alpes",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "fc-chalon",
+   "name": "FC Chalon",
+   "initials": "FC",
+   "region": "Bourgogne-Franche-Comté",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "fc-nantes",
+   "name": "FC Nantes",
+   "initials": "FN",
+   "region": "Pays de la Loire",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15"
+   ]
+  },
+  {
+   "id": "fc-rouen-1899",
+   "name": "FC Rouen 1899",
+   "initials": "FR1",
+   "region": "Normandie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "fc-rouen-sapins",
+   "name": "FC Rouen Sapins",
+   "initials": "FRS",
+   "region": "Normandie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15"
+   ]
+  },
+  {
+   "id": "fc-villefranche-beaujolais",
+   "name": "FC Villefranche Beaujolais",
+   "initials": "FVB",
+   "region": "Auvergne-Rhône-Alpes",
+   "city": "Villefranche-Sur-Saone",
+   "categories": [
+    "U14",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "fcsr-haguenau",
+   "name": "FCSR Haguenau",
+   "initials": "FCSR",
+   "region": "Grand Est",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "fontaine-les-dijon-football",
+   "name": "Fontaine-Lès-Dijon Football",
+   "initials": "FLD",
+   "region": "Bourgogne-Franche-Comté",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "istres-fc",
+   "name": "Istres FC",
+   "initials": "IF",
+   "region": "Méditerranée (PACA)",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U18"
+   ]
+  },
+  {
+   "id": "jeune-entente",
+   "name": "Jeune Entente",
+   "initials": "JE",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15"
+   ]
+  },
+  {
+   "id": "montlucon-football",
+   "name": "Montluçon Football",
+   "initials": "MF",
+   "region": "Auvergne-Rhône-Alpes",
+   "city": "Montlucon",
+   "categories": [
+    "U14",
+    "U15",
+    "U16"
+   ]
+  },
+  {
+   "id": "montrouge-fc-92",
+   "name": "Montrouge FC 92",
+   "initials": "MF9",
+   "region": "Paris Île-de-France",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U18"
+   ]
+  },
+  {
+   "id": "ogc-nice",
+   "name": "OGC Nice",
+   "initials": "OGC",
+   "region": "Méditerranée (PACA)",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15"
+   ]
+  },
+  {
+   "id": "pau-fc",
+   "name": "Pau FC",
+   "initials": "PF",
+   "region": "Nouvelle-Aquitaine",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16"
+   ]
+  },
+  {
+   "id": "qrm",
+   "name": "Qrm",
+   "initials": "Q",
+   "region": "Normandie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16"
+   ]
+  },
+  {
+   "id": "quevilly-rouen-metropole",
+   "name": "Quevilly Rouen Métropole",
+   "initials": "QRM",
+   "region": "Normandie",
+   "city": "",
+   "categories": [
+    "U15",
+    "U18"
+   ]
+  },
+  {
+   "id": "rc-strasbourg-alsace",
+   "name": "RC Strasbourg Alsace",
+   "initials": "RSA",
+   "region": "Grand Est",
+   "city": "",
+   "categories": [
+    "U14"
+   ]
+  },
+  {
+   "id": "rco-agde",
+   "name": "RCO Agde",
+   "initials": "RCO",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "sas-epinal",
+   "name": "Sas Épinal",
+   "initials": "SÉ",
+   "region": "Grand Est",
+   "city": "",
+   "categories": [
+    "U15",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "sc-bastia",
+   "name": "SC Bastia",
+   "initials": "SB",
+   "region": "Corse",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16"
+   ]
+  },
+  {
+   "id": "so-millau",
+   "name": "SO Millau",
+   "initials": "SM",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15"
+   ]
+  },
+  {
+   "id": "stade-briochin",
+   "name": "Stade Briochin",
+   "initials": "SB",
+   "region": "Bretagne",
+   "city": "",
+   "categories": [
+    "U15",
+    "U16"
+   ]
+  },
+  {
+   "id": "stade-pessacais",
+   "name": "Stade Pessacais",
+   "initials": "SP",
+   "region": "Nouvelle-Aquitaine",
+   "city": "",
+   "categories": [
+    "U14"
+   ]
+  },
+  {
+   "id": "tarbes-pyrenees-football",
+   "name": "Tarbes Pyrénées Football",
+   "initials": "TPF",
+   "region": "Occitanie",
+   "city": "Tarbes",
+   "categories": [
+    "U14",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "trelissac-apfc",
+   "name": "Trélissac Apfc",
+   "initials": "TA",
+   "region": "Nouvelle-Aquitaine",
+   "city": "",
+   "categories": [
+    "U14",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "ua-niort-saint-florent",
+   "name": "Ua Niort Saint-Florent",
+   "initials": "UNS",
+   "region": "Nouvelle-Aquitaine",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "us-chauvigny",
+   "name": "US Chauvigny",
+   "initials": "UC",
+   "region": "Nouvelle-Aquitaine",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15"
+   ]
+  },
+  {
+   "id": "us-colomiers-football",
+   "name": "US Colomiers Football",
+   "initials": "UCF",
+   "region": "Occitanie",
+   "city": "",
+   "categories": [
+    "U14",
+    "U15",
+    "U16",
+    "U18"
+   ]
+  },
+  {
+   "id": "us-creteil-lusitanos",
+   "name": "US Créteil-Lusitanos",
+   "initials": "UCL",
+   "region": "Paris Île-de-France",
+   "city": "",
+   "categories": [
+    "U14",
+    "U18"
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "as-montchat-lyon--d919b1",
+   "clubId": "as-montchat-lyon",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "as-montferrandaise--d70922",
+   "clubId": "as-montferrandaise",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "as-saint-priest--27496b",
+   "clubId": "as-saint-priest",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "as-saint-etienne--c9901f",
+   "clubId": "as-saint-etienne",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "aurillac-football-club--10f0ef",
+   "clubId": "aurillac-football-club",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "cas-cheminots-oullins-lyon--22bda8",
+   "clubId": "cas-cheminots-oullins-lyon",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "chambery-savoie-football--7d6c8d",
+   "clubId": "chambery-savoie-football",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "clermont-foot-63--5f2372",
+   "clubId": "clermont-foot-63",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "fc-annecy--957bb7",
+   "clubId": "fc-annecy",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "fc-bourgoin-jallieu--bfa686",
+   "clubId": "fc-bourgoin-jallieu",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "fc-villefranche-beaujolais--bfb218",
+   "clubId": "fc-villefranche-beaujolais",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "grand-ouest-association-lyonnaise--f5d908",
+   "clubId": "grand-ouest-association-lyonnaise",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "grand-ouest-association-lyonnaise--bb7961",
+   "clubId": "grand-ouest-association-lyonnaise",
+   "tier": "classic",
+   "character": "coach",
+   "channel": "email",
+   "role": "Responsable des jeunes",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 2,
+   "initials": "RJ",
+   "color": "mint"
+  },
+  {
+   "id": "grand-ouest-association-lyonnaise--57e13a",
+   "clubId": "grand-ouest-association-lyonnaise",
+   "tier": "classic",
+   "character": "coach",
+   "channel": "email",
+   "role": "Responsable des jeunes",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 2,
+   "initials": "RJ",
+   "color": "mint"
+  },
+  {
+   "id": "le-puy-foot-43-auvergne--9a4b03",
+   "clubId": "le-puy-foot-43-auvergne",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "lyon-la-duchere--8b8682",
+   "clubId": "lyon-la-duchere",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "montlucon-football--dffb32",
+   "clubId": "montlucon-football",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Auvergne-Rhône-Alpes",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "aj-auxerre--7cb156",
+   "clubId": "aj-auxerre",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Bourgogne-Franche-Comté",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "fc-chalon--ce5d9b",
+   "clubId": "fc-chalon",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Bourgogne-Franche-Comté",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "fontaine-les-dijon-football--6f2916",
+   "clubId": "fontaine-les-dijon-football",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Bourgogne-Franche-Comté",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "jura-dolois-football--933b3d",
+   "clubId": "jura-dolois-football",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Bourgogne-Franche-Comté",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "racing-besancon--2cd7ab",
+   "clubId": "racing-besancon",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Bourgogne-Franche-Comté",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "racing-besancon--fb84b7",
+   "clubId": "racing-besancon",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Bourgogne-Franche-Comté",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "racing-besancon--6d7bd2",
+   "clubId": "racing-besancon",
+   "tier": "classic",
+   "character": "scout",
+   "channel": "email",
+   "role": "Recrutement",
+   "region": "Bourgogne-Franche-Comté",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 2,
+   "initials": "R",
+   "color": "amber"
+  },
+  {
+   "id": "racing-besancon--74cca6",
+   "clubId": "racing-besancon",
+   "tier": "classic",
+   "character": "staff",
+   "channel": "email",
+   "role": "Coordination sportive",
+   "region": "Bourgogne-Franche-Comté",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 2,
+   "initials": "CS",
+   "color": "blue"
+  },
+  {
+   "id": "racing-besancon--940a0d",
+   "clubId": "racing-besancon",
+   "tier": "classic",
+   "character": "coach",
+   "channel": "email",
+   "role": "Responsable formation",
+   "region": "Bourgogne-Franche-Comté",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 2,
+   "initials": "RF",
+   "color": "mint"
+  },
+  {
+   "id": "racing-besancon--96da6d",
+   "clubId": "racing-besancon",
+   "tier": "classic",
+   "character": "coach",
+   "channel": "email",
+   "role": "Responsable formation",
+   "region": "Bourgogne-Franche-Comté",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 2,
+   "initials": "RF",
+   "color": "mint"
+  },
+  {
+   "id": "rc-lons-le-saunier--52c4b2",
+   "clubId": "rc-lons-le-saunier",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Bourgogne-Franche-Comté",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "rc-lons-le-saunier--330395",
+   "clubId": "rc-lons-le-saunier",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Bourgogne-Franche-Comté",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "rc-lons-le-saunier--076e18",
+   "clubId": "rc-lons-le-saunier",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Bourgogne-Franche-Comté",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "rc-lons-le-saunier--7c399e",
+   "clubId": "rc-lons-le-saunier",
+   "tier": "premium",
+   "character": "coach",
+   "channel": "phone",
+   "role": "Responsable des jeunes",
+   "region": "Bourgogne-Franche-Comté",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 3,
+   "initials": "RJ",
+   "color": "mint"
+  },
+  {
+   "id": "stade-briochin--3e0553",
+   "clubId": "stade-briochin",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Bretagne",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "bourges-fc--696bc9",
+   "clubId": "bourges-fc",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Centre-Val de Loire",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "fc-drouais--14da22",
+   "clubId": "fc-drouais",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Centre-Val de Loire",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "saint-pryve-saint-hilaire-fc--19a5d6",
+   "clubId": "saint-pryve-saint-hilaire-fc",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Centre-Val de Loire",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "saint-pryve-saint-hilaire-fc--97da17",
+   "clubId": "saint-pryve-saint-hilaire-fc",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Centre-Val de Loire",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "saran-fc--3fe3b6",
+   "clubId": "saran-fc",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Centre-Val de Loire",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "us-orleans--a59204",
+   "clubId": "us-orleans",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Centre-Val de Loire",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "us-orleans--01eb91",
+   "clubId": "us-orleans",
+   "tier": "classic",
+   "character": "coach",
+   "channel": "email",
+   "role": "Responsable des jeunes",
+   "region": "Centre-Val de Loire",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 2,
+   "initials": "RJ",
+   "color": "mint"
+  },
+  {
+   "id": "usm-montargis--fb9294",
+   "clubId": "usm-montargis",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Centre-Val de Loire",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "ac-ajaccio--d2c1cc",
+   "clubId": "ac-ajaccio",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Corse",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "sc-bastia--dd6040",
+   "clubId": "sc-bastia",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Corse",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "as-strasbourg--2aaaae",
+   "clubId": "as-strasbourg",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Grand Est",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "biesheim-asc--77dd07",
+   "clubId": "biesheim-asc",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Grand Est",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "fcsr-haguenau--66a85f",
+   "clubId": "fcsr-haguenau",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Grand Est",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "rc-strasbourg-alsace--c455a2",
+   "clubId": "rc-strasbourg-alsace",
+   "tier": "freemium",
+   "character": "coach",
+   "channel": "phone",
+   "role": "Responsable formation",
+   "region": "Grand Est",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "RF",
+   "color": "mint"
+  },
+  {
+   "id": "sas-epinal--480669",
+   "clubId": "sas-epinal",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Grand Est",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "afc-creil--50c3e7",
+   "clubId": "afc-creil",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Hauts-de-France",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "arras-fa--b75044",
+   "clubId": "arras-fa",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Hauts-de-France",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "as-beauvais-oise--fd2c33",
+   "clubId": "as-beauvais-oise",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Hauts-de-France",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "as-steenvoorde--88ee31",
+   "clubId": "as-steenvoorde",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Hauts-de-France",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "as-steenvoorde--de3470",
+   "clubId": "as-steenvoorde",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Hauts-de-France",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "losc-lille--1d320d",
+   "clubId": "losc-lille",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Hauts-de-France",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "us-boulogne-cote-d-opale--ca96fa",
+   "clubId": "us-boulogne-cote-d-opale",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Hauts-de-France",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "usl-dunkerque--63ae38",
+   "clubId": "usl-dunkerque",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Hauts-de-France",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "usl-dunkerque--b2a5d1",
+   "clubId": "usl-dunkerque",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Hauts-de-France",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "valenciennes-fc--6f3eb7",
+   "clubId": "valenciennes-fc",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Hauts-de-France",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "as-aix-en-provence--589e53",
+   "clubId": "as-aix-en-provence",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "asptt-marseille--c1567f",
+   "clubId": "asptt-marseille",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "fc-mougins--76b70b",
+   "clubId": "fc-mougins",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "istres-fc--6e0570",
+   "clubId": "istres-fc",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "ogc-nice--fbd379",
+   "clubId": "ogc-nice",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "smuc--f89711",
+   "clubId": "smuc",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "smuc--b31f23",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "coach",
+   "channel": "phone",
+   "role": "Entraîneur U17",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U17",
+   "cost": 3,
+   "initials": "EU",
+   "color": "mint"
+  },
+  {
+   "id": "smuc--12e692",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection Seniors",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "Seniors",
+   "cost": 4,
+   "initials": "DS",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--cad5f7",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection Seniors",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "Seniors",
+   "cost": 4,
+   "initials": "DS",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--598e4c",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U20",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U20",
+   "cost": 4,
+   "initials": "DU",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--60ae43",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U19",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U19",
+   "cost": 4,
+   "initials": "DU",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--295701",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U17",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U17",
+   "cost": 4,
+   "initials": "DU",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--5c4d04",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U16",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U16",
+   "cost": 4,
+   "initials": "DU",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--15a27f",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U15",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U15",
+   "cost": 4,
+   "initials": "DU",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--a7f731",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U14",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U14",
+   "cost": 4,
+   "initials": "DU",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--8b651d",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U13",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U13",
+   "cost": 4,
+   "initials": "DU",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--2ea7f7",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U12",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U12",
+   "cost": 4,
+   "initials": "DU",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--3a1aaf",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U11",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U11",
+   "cost": 4,
+   "initials": "DU",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--e8b3e8",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U10",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U10",
+   "cost": 4,
+   "initials": "DU",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--c5ec3f",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U9",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U9",
+   "cost": 4,
+   "initials": "DU",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--c5b843",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U8",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U8",
+   "cost": 4,
+   "initials": "DU",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--b44dc2",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U7",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U7",
+   "cost": 4,
+   "initials": "DU",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--aed7d8",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U6",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U6",
+   "cost": 4,
+   "initials": "DU",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--70f42c",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection Seniors féminines",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "Seniors féminines",
+   "cost": 4,
+   "initials": "DSF",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--f2ddc7",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U18 féminines",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U18 féminines",
+   "cost": 4,
+   "initials": "DUF",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--51b4b6",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U15 féminines",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U15 féminines",
+   "cost": 4,
+   "initials": "DUF",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--b52e04",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U13 féminines",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U13 féminines",
+   "cost": 4,
+   "initials": "DUF",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--7ef6ea",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U11 féminines",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U11 féminines",
+   "cost": 4,
+   "initials": "DUF",
+   "color": "amber"
+  },
+  {
+   "id": "smuc--1e072d",
+   "clubId": "smuc",
+   "tier": "premium",
+   "character": "scout",
+   "channel": "phone",
+   "role": "Détection U9",
+   "region": "Méditerranée (PACA)",
+   "level": "",
+   "category": "U9",
+   "cost": 4,
+   "initials": "DU",
+   "color": "amber"
+  },
+  {
+   "id": "fc-rouen-1899--aa9db5",
+   "clubId": "fc-rouen-1899",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Normandie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "fc-rouen-sapins--69559d",
+   "clubId": "fc-rouen-sapins",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Normandie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "qrm--0dccaa",
+   "clubId": "qrm",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Normandie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "quevilly-rouen-metropole--0dccaa",
+   "clubId": "quevilly-rouen-metropole",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Normandie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "us-granvillaise--7ac6af",
+   "clubId": "us-granvillaise",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Normandie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "evreux-fc-27--02486c",
+   "clubId": "evreux-fc-27",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Normandie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "angouleme-charente-fc--423973",
+   "clubId": "angouleme-charente-fc",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "asptt-la-rochelle-cap-aunis--638c91",
+   "clubId": "asptt-la-rochelle-cap-aunis",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "bergerac-perigord-fc--bf1d5f",
+   "clubId": "bergerac-perigord-fc",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "bordeaux-coqs--80a315",
+   "clubId": "bordeaux-coqs",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "croises-de-bayonne--b8f6f2",
+   "clubId": "croises-de-bayonne",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "cs-feytiat--f4ec0c",
+   "clubId": "cs-feytiat",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "fc-bassin-d-arcachon--751774",
+   "clubId": "fc-bassin-d-arcachon",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "limoges-football--408ab1",
+   "clubId": "limoges-football",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "pau-fc--43d9dd",
+   "clubId": "pau-fc",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "so-chatellerault--dfe1b9",
+   "clubId": "so-chatellerault",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "so-chatellerault--143097",
+   "clubId": "so-chatellerault",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "so-chatellerault--4cfe89",
+   "clubId": "so-chatellerault",
+   "tier": "premium",
+   "character": "coach",
+   "channel": "phone",
+   "role": "Responsable formation",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 3,
+   "initials": "RF",
+   "color": "mint"
+  },
+  {
+   "id": "stade-bordelais--be47b7",
+   "clubId": "stade-bordelais",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "stade-pessacais--06e62a",
+   "clubId": "stade-pessacais",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "thouars-foot-79--f99dea",
+   "clubId": "thouars-foot-79",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "thouars-foot-79--071fc0",
+   "clubId": "thouars-foot-79",
+   "tier": "classic",
+   "character": "director",
+   "channel": "email",
+   "role": "Direction du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 2,
+   "initials": "DC",
+   "color": "blue"
+  },
+  {
+   "id": "thouars-foot-79--7dddc2",
+   "clubId": "thouars-foot-79",
+   "tier": "classic",
+   "character": "coach",
+   "channel": "email",
+   "role": "Responsable des jeunes",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 2,
+   "initials": "RJ",
+   "color": "mint"
+  },
+  {
+   "id": "thouars-foot-79--7b9a0a",
+   "clubId": "thouars-foot-79",
+   "tier": "classic",
+   "character": "coach",
+   "channel": "email",
+   "role": "Responsable des jeunes",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 2,
+   "initials": "RJ",
+   "color": "mint"
+  },
+  {
+   "id": "trelissac-apfc--71f28d",
+   "clubId": "trelissac-apfc",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "ua-niort-saint-florent--ffada3",
+   "clubId": "ua-niort-saint-florent",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "us-chauvigny--d07992",
+   "clubId": "us-chauvigny",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Nouvelle-Aquitaine",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "ac-garona--f2a2f2",
+   "clubId": "ac-garona",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "ac-garona--075446",
+   "clubId": "ac-garona",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "ac-garona--ddec0d",
+   "clubId": "ac-garona",
+   "tier": "premium",
+   "character": "director",
+   "channel": "phone",
+   "role": "Direction du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 4,
+   "initials": "DC",
+   "color": "blue"
+  },
+  {
+   "id": "academie-univers--cc2f0f",
+   "clubId": "academie-univers",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "albi-marssac-tarn-football-asptt--0ef167",
+   "clubId": "albi-marssac-tarn-football-asptt",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "arrats-gimone--ba263a",
+   "clubId": "arrats-gimone",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "as-beziers--b24c15",
+   "clubId": "as-beziers",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "as-fabregues--65f7b5",
+   "clubId": "as-fabregues",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "as-muret--5ce069",
+   "clubId": "as-muret",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "as-portet-carrefour-recebedou--6fe54a",
+   "clubId": "as-portet-carrefour-recebedou",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "as-toulouse-lardenne--d5cd6c",
+   "clubId": "as-toulouse-lardenne",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "as-toulouse-mirail--d0edb1",
+   "clubId": "as-toulouse-mirail",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "auch-foot--78c7b0",
+   "clubId": "auch-foot",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "avenir-sportif-rousson--dd17d6",
+   "clubId": "avenir-sportif-rousson",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "balma-sc--b649c9",
+   "clubId": "balma-sc",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "blagnac-fc--020738",
+   "clubId": "blagnac-fc",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "fc-3mtkd--f0f998",
+   "clubId": "fc-3mtkd",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "fc-mas-31--b00bb9",
+   "clubId": "fc-mas-31",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "fc-mas-31--ac712f",
+   "clubId": "fc-mas-31",
+   "tier": "classic",
+   "character": "director",
+   "channel": "email",
+   "role": "Direction du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 2,
+   "initials": "DC",
+   "color": "blue"
+  },
+  {
+   "id": "gc-lunel--588d13",
+   "clubId": "gc-lunel",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "jeune-entente--114d8f",
+   "clubId": "jeune-entente",
+   "tier": "freemium",
+   "character": "director",
+   "channel": "email",
+   "role": "Direction du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "DC",
+   "color": "blue"
+  },
+  {
+   "id": "montauban-fc-tarn-et-garonne--317e95",
+   "clubId": "montauban-fc-tarn-et-garonne",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "rco-agde--2051ca",
+   "clubId": "rco-agde",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "rodez-aveyron-football--fd602b",
+   "clubId": "rodez-aveyron-football",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "so-millau--d39522",
+   "clubId": "so-millau",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "tarbes-pyrenees-football--418f6b",
+   "clubId": "tarbes-pyrenees-football",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "toulouse-metropole-fc--f3c6c5",
+   "clubId": "toulouse-metropole-fc",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "ujs-toulouse--6bf5b3",
+   "clubId": "ujs-toulouse",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "ujs-toulouse--58fb99",
+   "clubId": "ujs-toulouse",
+   "tier": "classic",
+   "character": "coach",
+   "channel": "email",
+   "role": "Responsable formation",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 2,
+   "initials": "RF",
+   "color": "mint"
+  },
+  {
+   "id": "us-colomiers-football--5b736d",
+   "clubId": "us-colomiers-football",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Occitanie",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "cs-bretigny-football--79bc36",
+   "clubId": "cs-bretigny-football",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Paris Île-de-France",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "fc-93-bobigny-bagnolet-gagny--dea5e2",
+   "clubId": "fc-93-bobigny-bagnolet-gagny",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Paris Île-de-France",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "fc-fleury-91--fbd45e",
+   "clubId": "fc-fleury-91",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Paris Île-de-France",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "montrouge-fc-92--97026d",
+   "clubId": "montrouge-fc-92",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Paris Île-de-France",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "senart-moissy--1073cf",
+   "clubId": "senart-moissy",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Paris Île-de-France",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "us-creteil-lusitanos--d0cdac",
+   "clubId": "us-creteil-lusitanos",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Paris Île-de-France",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "cholet-so--ff6342",
+   "clubId": "cholet-so",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Pays de la Loire",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "fc-nantes--4b118c",
+   "clubId": "fc-nantes",
+   "tier": "freemium",
+   "character": "coach",
+   "channel": "phone",
+   "role": "Responsable formation",
+   "region": "Pays de la Loire",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "RF",
+   "color": "mint"
+  },
+  {
+   "id": "les-sables-vf--43b5a3",
+   "clubId": "les-sables-vf",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Pays de la Loire",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "ussa-vertou--63a020",
+   "clubId": "ussa-vertou",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Pays de la Loire",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "ussa-vertou--885a3f",
+   "clubId": "ussa-vertou",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "email",
+   "role": "Secrétariat du club",
+   "region": "Pays de la Loire",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  },
+  {
+   "id": "vendee-fontenay-foot-le-poire-sur-vie--5d5a38",
+   "clubId": "vendee-fontenay-foot-le-poire-sur-vie",
+   "tier": "freemium",
+   "character": "welcome",
+   "channel": "phone",
+   "role": "Secrétariat du club",
+   "region": "Pays de la Loire",
+   "level": "",
+   "category": "Toutes catégories",
+   "cost": 0,
+   "initials": "SC",
+   "color": "violet"
+  }
+ ]
+}

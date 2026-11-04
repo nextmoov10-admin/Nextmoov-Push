@@ -5,11 +5,13 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build --webpack",
+    "build:test": "NEXT_PUBLIC_CATALOGUE=demo next build --webpack",
+    "import:clubs": "node --import tsx scripts/import-clubs.ts",
     "start": "next start --hostname 127.0.0.1 --port 3310",
-    "preview": "next start --hostname 127.0.0.1 --port 3100",
+    "preview": "NEXT_PUBLIC_CATALOGUE=demo next start --hostname 127.0.0.1 --port 3100",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx tests/domain.test.ts",
-    "test:integration": "node --import tsx tests/moves.integration.ts && node --conditions=react-server --import tsx tests/server-libs.integration.ts && node --conditions=react-server --import tsx tests/webhook.integration.ts && node --conditions=react-server --import tsx tests/routes.integration.ts",
+    "test": "NEXT_PUBLIC_CATALOGUE=demo node --import tsx tests/domain.test.ts",
+    "test:integration": "export NEXT_PUBLIC_CATALOGUE=demo; node --import tsx tests/moves.integration.ts && node --conditions=react-server --import tsx tests/server-libs.integration.ts && node --conditions=react-server --import tsx tests/webhook.integration.ts && node --conditions=react-server --import tsx tests/routes.integration.ts && unset NEXT_PUBLIC_CATALOGUE && node --conditions=react-server --import tsx tests/contacts.integration.ts",
     "test:e2e": "playwright test",
     "test:live": "playwright test --config playwright.live.config.ts"
   },

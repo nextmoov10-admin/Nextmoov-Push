@@ -29,8 +29,8 @@ const LISTENED = [
 ] as const;
 const SHOTS = process.env.LIVE_SHOTS ?? "test-results/live-shots";
 mkdirSync(SHOTS, { recursive: true });
-const contact = contacts.find((c) => c.region === "Bretagne" && c.cost > 0);
-if (!contact) throw new Error("No paid contact in Bretagne.");
+const contact = contacts.find((c) => c.cost > 0);
+if (!contact) throw new Error("No paid contact.");
 
 const report = (info: TestInfo, step: string, facts: object) =>
   console.log(`[live ${info.project.name}] ${step} ${JSON.stringify(facts)}`);
@@ -245,10 +245,9 @@ test("Premium, pack, contact, guide, cancellation", async ({ page }, info) => {
     await shot(page, info, "04-pack-confirmed");
 
     // Contact: debit and coordinates.
-    await page.goto("/#network");
+    await page.goto(`/#network/${contact.clubId}`);
     await expectBalance(page, 55);
-    await page.getByLabel("Région des contacts").selectOption(contact.region);
-    await page.getByRole("button", { name: "Débloquer", exact: true }).click();
+    await page.locator(".connection-card", { hasText: contact.role }).first().getByRole("button", { name: "Débloquer", exact: true }).click();
     await page.locator(".contact-detail").getByRole("button", { name: "Débloquer" }).click();
     await page.locator(".spend-confirm").getByRole("button", { name: "Débloquer" }).click();
     await expect(page.locator(".contact-unlocked .contact-coordinate")).toBeVisible();

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { IconBadge, Credit, Badge, Modal, SectionHeading, Empty } from "./ui";
 import { Network } from "./network";
+import { ClubCarousel } from "./club-carousel";
 import { AuthEntry } from "./auth-entry";
 import { GuideBody } from "./guide-body";
 import { PlansPanel } from "./plans-panel";
@@ -78,6 +79,8 @@ import {
   type Profile,
   type View,
 } from "@/lib/demo";
+import { clubs } from "@/lib/catalogue";
+import { clubContacts, clubOf } from "@/lib/network";
 
 type ModalState =
   | { type: "opportunity"; id: string; fresh?: boolean }
@@ -87,32 +90,27 @@ type ModalState =
   | { type: "wallet"; missing?: number }
   | {
       type:
-        | "onboarding"
-        | "notifications"
-        | "more"
-        | "plans"
-        | "help"
-        | "reset";
+        "onboarding" | "notifications" | "more" | "plans" | "help" | "reset";
     }
   | null;
 const navItems = [
   {
     id: "dashboard",
     label: "Accueil",
-    description: "Profil et opportunités",
+    description: "Profil et réseau",
     icon: House,
-  },
-  {
-    id: "opportunities",
-    label: "Opportunités",
-    description: "Essais, stages et recrutement",
-    icon: Target,
   },
   {
     id: "network",
     label: "Réseau",
     description: "Contacts de clubs",
     icon: Globe2,
+  },
+  {
+    id: "opportunities",
+    label: "Opportunités",
+    description: "Essais, stages et recrutement",
+    icon: Target,
   },
   {
     id: "journey",
@@ -142,6 +140,7 @@ export default function NextMove() {
   const [state, setState] = useState<DemoState>(initialState);
   const [ready, setReady] = useState(false);
   const [view, setView] = useState<View>("dashboard");
+  const [clubId, setClubId] = useState<string | null>(null);
   const [modal, setModal] = useState<ModalState>(null);
   const [toast, setToast] = useState("");
   const [filter, setFilter] = useState("Toutes");
@@ -199,8 +198,9 @@ export default function NextMove() {
     } catch {}
     setReady(true);
     const sync = () => {
-      const next = location.hash.slice(1) || "dashboard";
+      const [next, club] = (location.hash.slice(1) || "dashboard").split("/");
       if (!Object.hasOwn(titles, next)) return;
+      setClubId(next === "network" && club ? club : null);
       setView(next as View);
       setModal(null);
     };
@@ -284,7 +284,7 @@ export default function NextMove() {
     if (state.unlocked.includes(id)) return;
     dispatch({ type: "unlock", id });
     notify(
-      `Contact fictif débloqué et ajouté à tes démarches.${c.cost > 0 ? ` +${activityXp.contact} XP.` : ""}`,
+      `Déblocage de démonstration ajouté à tes démarches.${c.cost > 0 ? ` +${activityXp.contact} XP.` : ""}`,
     );
   };
   const confirmSpend = async (item: PurchaseType, id: string, cost: number) => {
@@ -320,6 +320,12 @@ export default function NextMove() {
   const xp = careerXp(state.career);
   const level = careerLevel(xp);
   const openOpps = openOpportunities(opportunities, now);
+  const ownedByClub = (id: string) =>
+    clubContacts(id).filter((c) => unlocked.includes(c.id)).length;
+  const openClub = (id: string | null) => {
+    window.location.hash = id ? `network/${id}` : "network";
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
   const visibleOpps =
     view === "opportunities"
       ? openOpps
@@ -554,9 +560,9 @@ export default function NextMove() {
                       </p>
                       <button
                         className="button primary"
-                        onClick={() => go("opportunities")}
+                        onClick={() => go("network")}
                       >
-                        Explorer les opportunités <ArrowUpRight size={19} />
+                        Explorer le réseau <ArrowUpRight size={19} />
                       </button>
                     </div>
                     <div className="hero-visual" aria-hidden="true">
@@ -596,27 +602,27 @@ export default function NextMove() {
                   </section>
                   <div
                     className="career-shortcuts"
-                    aria-label="Accès aux opportunités et aux contacts"
+                    aria-label="Accès aux contacts et aux opportunités"
                   >
-                    <button onClick={() => go("opportunities")}>
+                    <button onClick={() => go("network")}>
                       <span className="shortcut-index" aria-hidden="true">
                         01
+                      </span>
+                      <span>
+                        <strong>Contacter un club</strong>
+                        <small>Des coordonnées pour démarcher toi-même.</small>
+                      </span>
+                      <ArrowUpRight size={19} />
+                    </button>
+                    <button onClick={() => go("opportunities")}>
+                      <span className="shortcut-index" aria-hidden="true">
+                        02
                       </span>
                       <span>
                         <strong>Répondre à une opportunité</strong>
                         <small>
                           Un essai, un stage ou un besoin de recrutement.
                         </small>
-                      </span>
-                      <ArrowUpRight size={19} />
-                    </button>
-                    <button onClick={() => go("network")}>
-                      <span className="shortcut-index" aria-hidden="true">
-                        02
-                      </span>
-                      <span>
-                        <strong>Contacter un club</strong>
-                        <small>Des coordonnées pour démarcher toi-même.</small>
                       </span>
                       <ArrowUpRight size={19} />
                     </button>
@@ -637,18 +643,6 @@ export default function NextMove() {
                         <i style={{ width: `${progress}%` }} />
                       </div>
                     </button>
-                    <button onClick={() => go("journey")}>
-                      <span className="stat-icon">
-                        <Flag size={19} />
-                      </span>
-                      <div>
-                        <strong>
-                          {String(applications.length).padStart(2, "0")}
-                        </strong>
-                        <span>Candidatures</span>
-                      </div>
-                      <ArrowUpRight size={16} />
-                    </button>
                     <button onClick={() => go("network")}>
                       <span className="stat-icon">
                         <UsersRound size={19} />
@@ -658,6 +652,18 @@ export default function NextMove() {
                           {String(unlocked.length).padStart(2, "0")}
                         </strong>
                         <span>Contacts débloqués</span>
+                      </div>
+                      <ArrowUpRight size={16} />
+                    </button>
+                    <button onClick={() => go("journey")}>
+                      <span className="stat-icon">
+                        <Flag size={19} />
+                      </span>
+                      <div>
+                        <strong>
+                          {String(applications.length).padStart(2, "0")}
+                        </strong>
+                        <span>Candidatures</span>
                       </div>
                       <ArrowUpRight size={16} />
                     </button>
@@ -683,22 +689,12 @@ export default function NextMove() {
                   />
                 </aside>
               </div>
-              {openOpps.length > 0 && (
-                <section
-                  className="dashboard-discover"
-                  aria-label="Opportunités du moment"
-                >
-                  <SectionHeading
-                    eyebrow="OPPORTUNITÉS"
-                    title="Les opportunités du moment"
-                    action="Tout voir"
-                    onAction={() => go("opportunities")}
-                  />
-                  <div className="opportunity-grid dashboard-opportunities">
-                    {openOpps.slice(0, 3).map(renderOpp)}
-                  </div>
-                </section>
-              )}
+              <ClubCarousel
+                items={clubs.slice(0, 6)}
+                ownedByClub={ownedByClub}
+                onOpen={openClub}
+                onAll={() => go("network")}
+              />
               <div className="bottom-discovery">
                 <div className="connection-mark" aria-hidden="true">
                   <span />
@@ -706,17 +702,14 @@ export default function NextMove() {
                   <span />
                 </div>
                 <div>
-                  <span className="eyebrow">02 / CRÉER LE CONTACT</span>
-                  <h3>Le bon interlocuteur.</h3>
-                  <p>
-                    Coachs, recruteurs, responsables sportifs. Explore le
-                    réseau.
-                  </p>
+                  <span className="eyebrow">OPPORTUNITÉS</span>
+                  <h3>Essais, stages et recrutements.</h3>
+                  <p>Les clubs qui cherchent, avec des places limitées.</p>
                 </div>
                 <button
                   className="round-arrow"
-                  onClick={() => go("network")}
-                  aria-label="Explorer le réseau"
+                  onClick={() => go("opportunities")}
+                  aria-label="Explorer les opportunités"
                 >
                   <ArrowUpRight size={23} />
                 </button>
@@ -818,6 +811,7 @@ export default function NextMove() {
                       dispatch({ type: "favorite", id })
                     }
                     onOpen={openOpp}
+                    onBuy={(id) => (signedIn ? apply(id) : openOpp(id))}
                     onFavorites={() => go("favorites")}
                   />
                 ) : (
@@ -855,6 +849,8 @@ export default function NextMove() {
 
           {view === "network" && (
             <Network
+              clubId={clubId}
+              onClub={openClub}
               acquired={unlocked}
               onContact={(id) => setModal({ type: "contact", id })}
               onJourney={() => go("journey")}
@@ -1129,7 +1125,7 @@ export default function NextMove() {
                         </IconBadge>
                         <div>
                           <h3>{c.role}</h3>
-                          <p>{c.region} · Contact fictif</p>
+                          <p>{clubOf(c).name}</p>
                         </div>
                         <button
                           className={`status-button ${state.contacted.includes(id) ? "done" : ""}`}
@@ -1307,7 +1303,9 @@ export default function NextMove() {
                   </div>
                   <div className="modal-content">
                     <span className="eyebrow">
-                      {signedIn ? "OPPORTUNITÉ" : "OPPORTUNITÉ DE DÉMONSTRATION"}
+                      {signedIn
+                        ? "OPPORTUNITÉ"
+                        : "OPPORTUNITÉ DE DÉMONSTRATION"}
                     </span>
                     <h2>{o.title}</h2>
                     <p className="detail-subtitle">
@@ -1380,7 +1378,10 @@ export default function NextMove() {
                         <button
                           className="button primary"
                           disabled={
-                            now === null || closed || credits === null || lacking
+                            now === null ||
+                            closed ||
+                            credits === null ||
+                            lacking
                           }
                           onClick={() => apply(o.id)}
                         >
@@ -1461,10 +1462,16 @@ export default function NextMove() {
               return (
                 <SpendConfirm
                   item={modal.item}
-                  title={"club" in item ? item.club : item.role}
+                  title={
+                    "club" in item
+                      ? item.club
+                      : `${item.role} · ${clubOf(item).name}`
+                  }
                   cost={item.cost}
                   balance={credits}
-                  onConfirm={() => confirmSpend(modal.item, modal.id, item.cost)}
+                  onConfirm={() =>
+                    confirmSpend(modal.item, modal.id, item.cost)
+                  }
                   onCancel={back}
                 />
               );
@@ -1620,28 +1627,29 @@ export default function NextMove() {
               <h2>Un aperçu pour construire la suite.</h2>
               {signedIn ? (
                 <p>
-                  Les clubs, contacts, dates et opportunités sont des exemples
-                  fictifs. Ton profil et tes favoris restent dans ce navigateur.
+                  Les contacts viennent de sources publiques et ont pu changer.
+                  Les opportunités sont encore des exemples. Ton profil et tes
+                  favoris restent dans ce navigateur.
                 </p>
               ) : (
                 <>
                   <p>
-                    Tu explores le premier prototype interactif de NEXT MOVE. Les
-                    profils, clubs, coordonnées, dates et Moves sont des exemples
-                    fictifs.
+                    Tu explores le premier prototype interactif de NEXT MOVE.
+                    Les clubs viennent de sources publiques. Les opportunités,
+                    les dates et les Moves de cet aperçu sont des exemples.
                   </p>
                   <p>
-                    Tu peux personnaliser le profil, télécharger un CV, enregistrer
-                    des favoris et tester une candidature ou un déblocage de
-                    contact. Les changements sont sauvegardés uniquement dans ce
-                    navigateur.
+                    Tu peux personnaliser le profil, télécharger un CV,
+                    enregistrer des favoris et tester une candidature ou un
+                    déblocage de contact. Les changements sont sauvegardés
+                    uniquement dans ce navigateur.
                   </p>
                   <p>
-                    La page Connexion permet de créer un compte réel et envoie les
-                    e-mails nécessaires à son activation. Les données de cet aperçu
-                    restent séparées du compte. Aucun paiement ou dossier de
-                    candidature n’est envoyé. Les abonnements et les données joueur
-                    seront raccordés dans les prochaines étapes.
+                    La page Connexion permet de créer un compte réel et envoie
+                    les e-mails nécessaires à son activation. Les données de cet
+                    aperçu restent séparées du compte. Aucun paiement ou dossier
+                    de candidature n’est envoyé. Les abonnements et les données
+                    joueur seront raccordés dans les prochaines étapes.
                   </p>
                 </>
               )}

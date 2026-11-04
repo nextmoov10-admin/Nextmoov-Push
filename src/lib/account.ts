@@ -107,6 +107,42 @@ async function api(path: string, body?: unknown): Promise<Response> {
 }
 
 /** The plan that gives rights today: a cancelled subscription is the free offer. */
+export type ContactCoordinates = {
+  name: string;
+  email: string;
+  phone: string;
+  source: string;
+  toVerify: boolean;
+};
+export type CoordinatesState =
+  | { state: "loading" }
+  | { state: "error" }
+  | { state: "ready"; coordinates: ContactCoordinates };
+
+/** Coordinates come from the server, once the contact is unlocked. */
+export function useContactCoordinates(id: string, enabled: boolean) {
+  const [loaded, setLoaded] = useState<CoordinatesState>({ state: "loading" });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    let current = true;
+    setLoaded({ state: "loading" });
+    api(`/api/contacts/${encodeURIComponent(id)}/`)
+      .then(async (res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        const coordinates = (await res.json()) as ContactCoordinates;
+        if (current) setLoaded({ state: "ready", coordinates });
+      })
+      .catch(() => {
+        if (current) setLoaded({ state: "error" });
+      });
+    return () => {
+      current = false;
+    };
+  }, [id, enabled, attempt]);
+  return { loaded, retry: () => setAttempt((n) => n + 1) };
+}
+
 export function currentPlan(account: Account | null): PlanId | null {
   return account?.plan && account.status && isActiveStatus(account.status)
     ? account.plan

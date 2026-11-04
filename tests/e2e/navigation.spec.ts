@@ -127,3 +127,60 @@ test("Favorites without saved offers show no useless filters", async ({
   ).toBeVisible();
   await expect(page.locator(".filter-toolbar")).toHaveCount(0);
 });
+
+test("The network comes first in both menus", async ({ page }) => {
+  await page.goto("/");
+  const menu =
+    page.viewportSize()!.width > 760 ? ".sidebar nav" : ".mobile-nav";
+  await expect(page.locator(`${menu} button`)).toHaveCount(5);
+  await expect(page.locator(`${menu} button`).nth(0)).toContainText("Accueil");
+  await expect(page.locator(`${menu} button`).nth(1)).toContainText("Réseau");
+  await expect(page.locator(`${menu} button`).nth(2)).toContainText(
+    "Opportunités",
+  );
+});
+
+test("The home page leads with a club carousel and ends on opportunities", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const carousel = page.locator(".club-carousel");
+  await expect(carousel.locator(".club-card")).toHaveCount(6);
+  await expect(page.locator(".nm-dashboard .opportunity-card")).toHaveCount(0);
+  const track = carousel.locator(".club-carousel-track");
+  const overflow = await track.evaluate(
+    (el) => el.scrollWidth > el.clientWidth,
+  );
+  expect(overflow).toBe(true);
+
+  await carousel
+    .locator(".club-card")
+    .first()
+    .getByRole("button", { name: "Voir le club" })
+    .click();
+  await expect(page.locator(".club-header")).toContainText("FC Horizon");
+  await page.goBack();
+
+  await page
+    .getByRole("button", { name: "Explorer les opportunités", exact: true })
+    .click();
+  await expect(page.locator(".opportunity-swipe")).toBeVisible();
+  await page.goBack();
+  await page.getByRole("button", { name: "Explorer le réseau" }).click();
+  await expect(page.locator(".network-page")).toBeVisible();
+});
+
+test("Carousel arrows move through the contacts on a large screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  const track = page.locator(".club-carousel-track");
+  const previous = page.getByRole("button", { name: "Clubs précédents" });
+  await expect(previous).toBeDisabled();
+  await page.getByRole("button", { name: "Clubs suivants" }).click();
+  await expect
+    .poll(() => track.evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(0);
+  await expect(previous).toBeEnabled();
+});

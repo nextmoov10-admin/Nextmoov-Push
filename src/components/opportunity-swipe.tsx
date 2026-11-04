@@ -1,11 +1,9 @@
 "use client";
 
 import { useRef, useState, type PointerEvent } from "react";
-import { ArrowLeft, Bookmark, Check, RotateCcw } from "lucide-react";
+import { ArrowRight, Bookmark, Check, RotateCcw, X } from "lucide-react";
 import type { Opportunity } from "@/lib/demo";
-import { OpportunityCard } from "./opportunity-card";
-
-type Decision = { id: string; addedFavorite: boolean };
+import { OpportunityFifaCard, OpportunityPeek } from "./opportunity-fifa-card";
 
 export function OpportunitySwipe({
   items,
@@ -14,6 +12,7 @@ export function OpportunitySwipe({
   applications,
   onToggleFavorite,
   onOpen,
+  onBuy,
   onFavorites,
 }: {
   items: Opportunity[];
@@ -22,9 +21,10 @@ export function OpportunitySwipe({
   applications: string[];
   onToggleFavorite: (id: string) => void;
   onOpen: (id: string) => void;
+  onBuy: (id: string) => void;
   onFavorites: () => void;
 }) {
-  const [history, setHistory] = useState<Decision[]>([]);
+  const [history, setHistory] = useState<string[]>([]);
   const [drag, setDrag] = useState(0);
   const [announcement, setAnnouncement] = useState("");
   const gesture = useRef<{
@@ -35,28 +35,32 @@ export function OpportunitySwipe({
   } | null>(null);
   const suppressClick = useRef(false);
   const decided = useRef<string | null>(null);
-  const current = items.find(
-    (item) => !history.some((entry) => entry.id === item.id),
+  // Bought offers leave the deck: there is nothing left to decide on them.
+  const remaining = items.filter(
+    (item) => !history.includes(item.id) && !applications.includes(item.id),
   );
+  const current = remaining[0];
+  const rightPeek = remaining[1];
+  const leftPeek = remaining[2] ?? remaining[1];
 
-  function decide(keep: boolean) {
+  function pass() {
     if (!current || decided.current === current.id) return;
     decided.current = current.id;
-    const addedFavorite = keep && !favorites.includes(current.id);
-    if (addedFavorite) onToggleFavorite(current.id);
-    setHistory((previous) => [...previous, { id: current.id, addedFavorite }]);
-    setAnnouncement(
-      `${current.club} : ${keep ? "ajouté aux favoris" : "opportunité passée"}.`,
-    );
+    setHistory((previous) => [...previous, current.id]);
+    setAnnouncement(`${current.club} : opportunité passée.`);
     setDrag(0);
     gesture.current = null;
   }
 
+  function buy() {
+    if (!current) return;
+    setDrag(0);
+    gesture.current = null;
+    onBuy(current.id);
+  }
+
   function undo() {
-    const last = history.at(-1);
-    if (!last) return;
-    if (last.addedFavorite && favorites.includes(last.id))
-      onToggleFavorite(last.id);
+    if (!history.length) return;
     decided.current = null;
     gesture.current = null;
     setDrag(0);
@@ -105,10 +109,13 @@ export function OpportunitySwipe({
     if (!start || start.id !== event.pointerId) return;
     const distance = event.clientX - start.x;
     const threshold = Math.min(100, event.currentTarget.clientWidth * 0.24);
-    if (start.axis === "x" && Math.abs(distance) >= threshold)
-      decide(distance > 0);
+    const decided = start.axis === "x" && Math.abs(distance) >= threshold;
     gesture.current = null;
     setDrag(0);
+    if (decided) {
+      if (distance > 0) buy();
+      else pass();
+    }
   }
 
   return (
@@ -117,9 +124,12 @@ export function OpportunitySwipe({
       aria-label="Découvrir les opportunités une par une"
     >
       <div className="swipe-caption">
-        <span>GLISSE POUR EXPLORER</span>
+        <span>← NON</span>
+        <span>CANDIDATER →</span>
       </div>
       <div className={`swipe-stack ${current ? "" : "is-finished"}`}>
+        {leftPeek && <OpportunityPeek opp={leftPeek} side="left" />}
+        {rightPeek && <OpportunityPeek opp={rightPeek} side="right" />}
         {current ? (
           <div
             key={current.id}
@@ -147,11 +157,10 @@ export function OpportunitySwipe({
               }
             }}
           >
-            <OpportunityCard
+            <OpportunityFifaCard
               opp={current}
               now={now}
               saved={favorites.includes(current.id)}
-              applied={applications.includes(current.id)}
               onSave={() => onToggleFavorite(current.id)}
               onOpen={() => onOpen(current.id)}
             />
@@ -161,7 +170,7 @@ export function OpportunitySwipe({
                 className={`swipe-stamp ${drag > 0 ? "keep" : "pass"}`}
                 style={{ opacity: Math.min(1, Math.abs(drag) / 90) }}
               >
-                {drag > 0 ? "À GARDER" : "JE PASSE"}
+                {drag > 0 ? "CANDIDATER" : "NON"}
               </span>
             )}
           </div>
@@ -200,10 +209,10 @@ export function OpportunitySwipe({
         <button
           className="swipe-choice pass"
           disabled={!current}
-          onClick={() => decide(false)}
+          onClick={pass}
         >
-          <ArrowLeft size={20} />
-          <span>Passer</span>
+          <X size={20} />
+          <span>Non</span>
         </button>
         <button
           className="swipe-undo"
@@ -214,13 +223,9 @@ export function OpportunitySwipe({
         >
           <RotateCcw size={19} />
         </button>
-        <button
-          className="swipe-choice keep"
-          disabled={!current}
-          onClick={() => decide(true)}
-        >
-          <span>Garder</span>
-          <Bookmark size={19} />
+        <button className="swipe-choice keep" disabled={!current} onClick={buy}>
+          <span>Candidater</span>
+          <ArrowRight size={19} />
         </button>
       </div>
       <span className="swipe-live" role="status" aria-live="polite">

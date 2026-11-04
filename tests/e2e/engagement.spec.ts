@@ -28,12 +28,8 @@ test("Purchases award XP automatically once and survive reload", async ({
     }),
   ).toBeVisible();
   await page.reload();
-  await offer.getByRole("button", { name: "Candidature envoyée" }).click();
-  await expect(
-    page.getByRole("button", { name: "Tester la candidature" }),
-  ).toHaveCount(0);
-  await page.getByRole("button", { name: "Fermer", exact: true }).click();
-  await page.goto("/#network");
+  await expect(offer).not.toContainText("FC Horizon");
+  await page.goto("/#network/fc-horizon");
   await page
     .locator(".connection-card")
     .first()
@@ -92,9 +88,7 @@ test("Closed offers leave discovery but stay in favorites", async ({
   await page
     .getByRole("button", { name: "Ajouter FC Horizon aux favoris" })
     .click();
-  await expect(page.locator(".opportunity-card")).toContainText(
-    "3 joueurs retenus",
-  );
+  await expect(page.locator(".opportunity-card")).toContainText("Retenus");
   await expect(
     page.getByRole("button", { name: "Retirer FC Horizon des favoris" }),
   ).toBeVisible();
@@ -110,9 +104,6 @@ test("Closed offers leave discovery but stay in favorites", async ({
     page.locator(".opportunity-card", { hasText: "FC Horizon" }),
   ).toHaveCount(0);
   await page.goto("/#dashboard");
-  await expect(page.locator(".dashboard-opportunities")).not.toContainText(
-    "FC Horizon",
-  );
   await page.goto("/#favorites");
   await expect(page.locator(".opportunity-card")).toContainText(
     "Candidatures closes",

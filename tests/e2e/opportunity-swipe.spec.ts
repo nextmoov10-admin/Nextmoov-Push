@@ -33,32 +33,37 @@ async function gesture(page: Page, dx: number, dy = 0, cancel = false) {
   });
 }
 
-test("Swipe saves without spending, undo restores, and favorites survive reload", async ({
+test("Swiping right opens the purchase, the bookmark saves, and neither spends", async ({
   page,
 }) => {
   await page.goto("/#opportunities");
+  await expect(page.locator(".swipe-peek")).toHaveCount(2);
   await gesture(page, 130);
+  await expect(page.getByRole("dialog")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Mes favoris (1)", exact: true }),
+    page.getByRole("button", { name: "Tester la candidature" }),
   ).toBeVisible();
-  await expect(page.locator(".opportunity-card")).toContainText(
-    "Stage Performance",
-  );
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await expect(page.locator(".opportunity-card")).toContainText("FC Horizon");
   await expect(
     page.getByRole("button", {
       name: "Portefeuille : 20 Moves de démonstration",
     }),
   ).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("button", { name: "Annuler le dernier choix" }).click();
-  await expect(page.locator(".opportunity-card")).toContainText("FC Horizon");
   await expect(
     page.getByRole("button", { name: "Mes favoris (0)", exact: true }),
   ).toBeVisible();
+
   await page
     .getByRole("button", { name: "Ajouter FC Horizon aux favoris" })
     .click();
-  await page.getByRole("button", { name: "Garder", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Retirer FC Horizon des favoris" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Non", exact: true }).click();
+  await expect(page.locator(".opportunity-card")).toContainText(
+    "Stage Performance",
+  );
   await page.getByRole("button", { name: "Annuler le dernier choix" }).click();
   await expect(
     page.getByRole("button", { name: "Retirer FC Horizon des favoris" }),
@@ -70,6 +75,23 @@ test("Swipe saves without spending, undo restores, and favorites survive reload"
   await expect(page.locator(".opportunity-card")).toHaveCount(1);
 });
 
+test("The Candidater button buys and a bought offer leaves the deck", async ({
+  page,
+}) => {
+  await page.goto("/#opportunities");
+  await page.getByRole("button", { name: "Candidater", exact: true }).click();
+  await page.getByRole("button", { name: "Tester la candidature" }).click();
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await expect(page.locator(".opportunity-card")).toContainText(
+    "Stage Performance",
+  );
+  await expect(
+    page.getByRole("button", {
+      name: "Portefeuille : 16 Moves de démonstration",
+    }),
+  ).toBeVisible();
+});
+
 test("All opportunities can be passed, undone and replayed", async ({
   page,
 }) => {
@@ -78,15 +100,15 @@ test("All opportunities can be passed, undone and replayed", async ({
   await expect(page.locator(".opportunity-card")).toContainText(
     "Stage Performance",
   );
-  await page.getByRole("button", { name: "Passer", exact: true }).click();
+  await page.getByRole("button", { name: "Non", exact: true }).click();
   await expect(page.locator(".opportunity-card")).toContainText(
     "Union Atlantique",
   );
-  await page.getByRole("button", { name: "Passer", exact: true }).click();
+  await page.getByRole("button", { name: "Non", exact: true }).click();
   await expect(page.locator(".opportunity-card")).toContainText(
     "Sporting des Alpes",
   );
-  await page.getByRole("button", { name: "Passer", exact: true }).click();
+  await page.getByRole("button", { name: "Non", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "À toi de jouer." }),
   ).toBeVisible();
@@ -94,7 +116,7 @@ test("All opportunities can be passed, undone and replayed", async ({
   await expect(page.locator(".opportunity-card")).toContainText(
     "Sporting des Alpes",
   );
-  await page.getByRole("button", { name: "Passer", exact: true }).click();
+  await page.getByRole("button", { name: "Non", exact: true }).click();
   await page.getByRole("button", { name: "Revoir les opportunités" }).click();
   await expect(page.locator(".opportunity-card")).toContainText("FC Horizon");
 });
@@ -132,7 +154,7 @@ test("Real horizontal drag keeps the card and touch scrolling stays vertical", a
   const surface = page.locator(".swipe-surface");
   await surface.scrollIntoViewIfNeeded();
   const box = (await surface.boundingBox())!;
-  const x = box.x + box.width * (isMobile ? 0.5 : 0.22);
+  const x = box.x + box.width * 0.5;
   const y = box.y + 85;
   if (isMobile) {
     const cdp = await page.context().newCDPSession(page);
@@ -143,16 +165,16 @@ test("Real horizontal drag keeps the card and touch scrolling stays vertical", a
     for (let step = 1; step <= 8; step++) {
       await cdp.send("Input.dispatchTouchEvent", {
         type: "touchMove",
-        touchPoints: [{ x: x + step * 16, y }],
+        touchPoints: [{ x: x - step * 16, y }],
       });
     }
     await cdp.send("Input.dispatchTouchEvent", {
       type: "touchEnd",
       touchPoints: [],
     });
-    await expect(
-      page.getByRole("button", { name: "Mes favoris (1)", exact: true }),
-    ).toBeVisible();
+    await expect(page.locator(".opportunity-card")).toContainText(
+      "Stage Performance",
+    );
     const before = await page.evaluate(() => window.scrollY);
     const nextBox = (await surface.boundingBox())!;
     const startY = Math.min(650, nextBox.y + 240);
@@ -176,14 +198,14 @@ test("Real horizontal drag keeps the card and touch scrolling stays vertical", a
   } else {
     await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(x + 150, y, { steps: 10 });
+    await page.mouse.move(x - 150, y, { steps: 10 });
     await page.mouse.up();
   }
   await expect(page.locator(".opportunity-card")).toContainText(
     "Stage Performance",
   );
   await expect(
-    page.getByRole("button", { name: "Mes favoris (1)", exact: true }),
+    page.getByRole("button", { name: "Mes favoris (0)", exact: true }),
   ).toBeVisible();
   await page
     .locator(".opportunity-card")

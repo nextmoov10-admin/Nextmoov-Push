@@ -42,15 +42,7 @@ test("Opportunity favorite and application debit once", async ({ page }) => {
       name: "Portefeuille : 16 Moves de démonstration",
     }),
   ).toBeVisible();
-  await page
-    .locator(".opportunity-card")
-    .first()
-    .getByRole("button", { name: "Candidature envoyée" })
-    .click();
-  await expect(
-    page.getByRole("button", { name: "Tester la candidature" }),
-  ).toHaveCount(0);
-  await page.getByRole("button", { name: "Voir ma démarche" }).click();
+  await page.goto("/#journey");
   await expect(
     page.locator(".activity-row").filter({ hasText: "FC Horizon" }),
   ).toBeVisible();
@@ -61,13 +53,15 @@ test("Opportunity favorite and application debit once", async ({ page }) => {
 test("Contact purchase, tracking and persistent credit balance", async ({
   page,
 }) => {
-  await page.goto("/#network");
-  await page.getByLabel("Région des contacts").selectOption("Bretagne");
-  await expect(page.locator(".connection-card")).toHaveCount(1);
-  await page.getByRole("button", { name: "Débloquer", exact: true }).click();
+  await page.goto("/#network/stade-d-armor");
+  await page
+    .locator(".connection-card")
+    .first()
+    .getByRole("button", { name: "Débloquer", exact: true })
+    .click();
   await page.getByRole("button", { name: "Tester le déblocage" }).click();
   await expect(
-    page.getByText("Contact fictif débloqué", { exact: true }),
+    page.getByText("Déblocage de démonstration", { exact: true }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Retrouver dans mes démarches" })

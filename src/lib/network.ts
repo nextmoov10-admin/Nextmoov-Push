@@ -1,4 +1,10 @@
-import { contacts, type Contact, type ContactTier } from "./catalogue";
+import {
+  clubs,
+  contacts,
+  type Club,
+  type Contact,
+  type ContactTier,
+} from "./catalogue";
 
 export const contactTiers = [
   {
@@ -15,7 +21,7 @@ export const contactTiers = [
     stars: 2,
     subtitle: "Construis tes connexions",
     description: "E-mails du staff, jeunes et agents.",
-    price: "Dès 10 Moves",
+    price: "Dès 2 Moves",
   },
   {
     id: "premium",
@@ -23,7 +29,7 @@ export const contactTiers = [
     stars: 3,
     subtitle: "Une ligne directe",
     description: "Téléphones des coachs et décideurs.",
-    price: "Dès 15 Moves",
+    price: "Dès 3 Moves",
   },
 ] as const;
 export const contactTier = (tier: ContactTier) =>
@@ -63,6 +69,8 @@ export function networkMatches(c: Contact, filters: NetworkFilters) {
   const searchable = normalize(
     [
       c.role,
+      clubOf(c).name,
+      clubOf(c).city,
       c.region,
       c.category,
       c.level,
@@ -80,16 +88,40 @@ export function networkMatches(c: Contact, filters: NetworkFilters) {
   return (
     (filters.region === "Toutes les régions" || c.region === filters.region) &&
     (filters.category === "Toutes les catégories" ||
-      c.category === "Toutes catégories" ||
-      c.category === filters.category) &&
+      c.category === filters.category ||
+      (c.category === "Toutes catégories" &&
+        (clubOf(c).categories?.includes(filters.category) ?? true))) &&
     (filters.level === "Tous les niveaux" || c.level === filters.level) &&
     (filters.channel === "all" || c.channel === filters.channel) &&
     (filters.tier === "all" || c.tier === filters.tier) &&
     matchesQuery
   );
 }
-export function availableContacts(filters: NetworkFilters, acquired: string[]) {
-  return contacts.filter(
-    (c) => !acquired.includes(c.id) && networkMatches(c, filters),
+/** What a club card says about its teams: categories, or levels without them. */
+export function clubTeams(club: Club) {
+  return club.categories?.length ? club.categories : clubLevels(club.id);
+}
+export const clubPlace = (club: Club) =>
+  [club.city, club.region].filter(Boolean).join(" · ");
+export function clubOf(c: Contact) {
+  return clubs.find((club) => club.id === c.clubId)!;
+}
+export function clubContacts(clubId: string) {
+  return contacts.filter((c) => c.clubId === clubId);
+}
+export function clubLevels(clubId: string) {
+  return [...new Set(clubContacts(clubId).map((c) => c.level).filter(Boolean))];
+}
+/** Lowest paying price at this club, null when every contact is free. */
+export function lowestClubPrice(clubId: string) {
+  const prices = clubContacts(clubId)
+    .map((c) => c.cost)
+    .filter((cost) => cost > 0);
+  return prices.length ? Math.min(...prices) : null;
+}
+/** A club matches as soon as one of its contacts does. */
+export function matchingClubs(filters: NetworkFilters): Club[] {
+  return clubs.filter((club) =>
+    clubContacts(club.id).some((c) => networkMatches(c, filters)),
   );
 }

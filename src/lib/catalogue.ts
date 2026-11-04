@@ -1,4 +1,8 @@
-// Fictional editorial catalogue for the prototype. Closing dates are fixed.
+// Opportunities stay fictional. Clubs and contacts come from the import, without
+// their coordinates: this file reaches the browser, coordinates never do.
+import generated from "./catalogue.generated.json";
+import { demoClubs, demoContacts } from "./catalogue-demo";
+
 export type Opportunity = {
   id: string;
   title: string;
@@ -123,7 +127,20 @@ export const opportunities: Opportunity[] = [
 export type ContactTier = "freemium" | "classic" | "premium";
 export type ContactCharacter =
   "welcome" | "coach" | "staff" | "trainer" | "scout" | "director";
+export type Club = {
+  id: string;
+  name: string;
+  initials: string;
+  region: string;
+  /** Empty when the city could not be confirmed. */
+  city: string;
+  /** Path of the logo under /public, initials are shown without one. */
+  logo?: string;
+  /** Youth categories the club plays in. */
+  categories?: string[];
+};
 export type Contact = {
+  clubId: string;
   tier: ContactTier;
   character: ContactCharacter;
   channel: "phone" | "email";
@@ -136,135 +153,10 @@ export type Contact = {
   initials: string;
   color: string;
 };
-export const contacts: Contact[] = [
-  {
-    id: "contact-1",
-    tier: "premium",
-    character: "coach",
-    channel: "phone",
-    role: "Entraîneur principal",
-    region: "Île-de-France",
-    level: "Régional 1",
-    category: "Seniors",
-    cost: 4,
-    initials: "EP",
-    color: "mint",
-  },
-  {
-    id: "contact-2",
-    tier: "premium",
-    character: "scout",
-    channel: "phone",
-    role: "Responsable du recrutement",
-    region: "Auvergne-Rhône-Alpes",
-    level: "National U19",
-    category: "U19",
-    cost: 5,
-    initials: "RR",
-    color: "amber",
-  },
-  {
-    id: "contact-3",
-    tier: "classic",
-    character: "coach",
-    channel: "phone",
-    role: "Responsable de catégorie",
-    region: "Pays de la Loire",
-    level: "Régional 1",
-    category: "U18",
-    cost: 3,
-    initials: "RC",
-    color: "blue",
-  },
-  {
-    id: "contact-4",
-    tier: "freemium",
-    character: "welcome",
-    channel: "email",
-    role: "Secrétariat sportif",
-    region: "Île-de-France",
-    level: "Régional 2",
-    category: "Toutes catégories",
-    cost: 0,
-    initials: "SS",
-    color: "violet",
-  },
-  {
-    id: "contact-5",
-    tier: "premium",
-    character: "staff",
-    channel: "phone",
-    role: "Entraîneur adjoint",
-    region: "Bretagne",
-    level: "Régional 1",
-    category: "Seniors",
-    cost: 3,
-    initials: "EA",
-    color: "mint",
-  },
-  {
-    id: "contact-6",
-    tier: "premium",
-    character: "director",
-    channel: "phone",
-    role: "Directeur sportif",
-    region: "Occitanie",
-    level: "Régional 1",
-    category: "Seniors",
-    cost: 4,
-    initials: "DS",
-    color: "blue",
-  },
-  {
-    id: "contact-7",
-    tier: "classic",
-    character: "scout",
-    channel: "email",
-    role: "Cellule de recrutement",
-    region: "Île-de-France",
-    level: "Régional 1",
-    category: "Seniors",
-    cost: 2,
-    initials: "CR",
-    color: "blue",
-  },
-  {
-    id: "contact-8",
-    tier: "classic",
-    character: "trainer",
-    channel: "email",
-    role: "Préparateur physique",
-    region: "Auvergne-Rhône-Alpes",
-    level: "National U19",
-    category: "U19",
-    cost: 2,
-    initials: "PP",
-    color: "mint",
-  },
-  {
-    id: "contact-9",
-    tier: "classic",
-    character: "director",
-    channel: "email",
-    role: "Agent sportif",
-    region: "Occitanie",
-    level: "Régional 1",
-    category: "Seniors",
-    cost: 3,
-    initials: "AS",
-    color: "blue",
-  },
-  {
-    id: "contact-10",
-    tier: "freemium",
-    character: "welcome",
-    channel: "phone",
-    role: "Secrétariat du club",
-    region: "Pays de la Loire",
-    level: "Régional 1",
-    category: "Toutes catégories",
-    cost: 0,
-    initials: "SC",
-    color: "violet",
-  },
-];
+
+// Tests run on the fixed fictional catalogue, whatever the last import produced.
+const demo = process.env.NEXT_PUBLIC_CATALOGUE === "demo";
+export const clubs: Club[] = demo ? demoClubs : (generated.clubs as Club[]);
+export const contacts: Contact[] = demo
+  ? demoContacts
+  : (generated.contacts as Contact[]);
