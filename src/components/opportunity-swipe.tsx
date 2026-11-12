@@ -123,6 +123,7 @@ export function OpportunitySwipe({
       className="opportunity-swipe"
       aria-label="Découvrir les opportunités une par une"
     >
+      <h2 className="visually-hidden">L’opportunité à découvrir</h2>
       <div className="swipe-caption">
         <span>← NON</span>
         <span>CANDIDATER →</span>

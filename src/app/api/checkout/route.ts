@@ -107,8 +107,8 @@ export async function POST(request: Request) {
       ...(isPlan
         ? { subscription_data: { metadata } }
         : { payment_intent_data: { metadata } }),
-      success_url: `${site}/?paiement=ok#dashboard`,
-      cancel_url: `${site}/?paiement=annule#dashboard`,
+      success_url: `${site}/app/?paiement=ok#dashboard`,
+      cancel_url: `${site}/app/?paiement=annule#dashboard`,
     };
     // The newest session id changes once a session exists, so a key never
     // replays a session that has since been expired; parallel clicks share it.

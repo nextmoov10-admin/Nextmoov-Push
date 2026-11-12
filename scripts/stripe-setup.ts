@@ -68,7 +68,7 @@ const items: Item[] = [
   ...Object.entries(packs).map(([id, p]) => ({
     id,
     lookupKey: p.lookupKey,
-    name: `NEXT MOVE Pack ${p.moves} Moves`,
+    name: `NEXT MOVE Recharge ${p.moves} Moves`,
     priceCents: p.priceCents,
     recurring: false,
   })),
@@ -76,11 +76,13 @@ const items: Item[] = [
 
 async function ensureProductItem(productId: string, item: Item) {
   const product = await stripe.products.retrieve(productId);
-  if (product.metadata.nextmove_item === item.id) return;
+  // The name is shown on the Checkout page: it must match what gets credited.
+  if (product.metadata.nextmove_item === item.id && product.name === item.name) return;
   await stripe.products.update(productId, {
+    name: item.name,
     metadata: { nextmove_item: item.id },
   });
-  console.log(`~ produit ${item.lookupKey} : nextmove_item`);
+  console.log(`~ produit ${item.lookupKey} : ${item.name}`);
 }
 
 async function ensurePrice(item: Item) {

@@ -47,12 +47,16 @@ export function Modal({
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = ref.current;
+    // Closing brings keyboard and screen reader users back where they were.
+    const opener = document.activeElement;
     el?.showModal();
     const prior = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prior;
       el?.close();
+      if (opener instanceof HTMLElement && opener.isConnected)
+        opener.focus({ preventScroll: true });
     };
   }, []);
   useEffect(() => {

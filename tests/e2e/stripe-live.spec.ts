@@ -78,7 +78,7 @@ async function signIn(page: Page, player: { email: string; password: string }) {
   await page.locator("#auth-email").fill(player.email);
   await page.locator("#auth-password").fill(player.password);
   await page.locator('.auth-form button[type="submit"]').click();
-  await page.waitForURL((url) => url.pathname === "/");
+  await page.waitForURL((url) => url.pathname === "/app/");
   await expect(page.getByRole("button", { name: "Mon compte", exact: true })).toBeVisible();
 }
 
@@ -245,7 +245,7 @@ test("Premium, pack, contact, guide, cancellation", async ({ page }, info) => {
     await shot(page, info, "04-pack-confirmed");
 
     // Contact: debit and coordinates.
-    await page.goto(`/#network/${contact.clubId}`);
+    await page.goto(`/app/#network/${contact.clubId}`);
     await expectBalance(page, 55);
     await page.locator(".connection-card", { hasText: contact.role }).first().getByRole("button", { name: "Débloquer", exact: true }).click();
     await page.locator(".contact-detail").getByRole("button", { name: "Débloquer" }).click();
@@ -256,7 +256,7 @@ test("Premium, pack, contact, guide, cancellation", async ({ page }, info) => {
 
     // Guide: the text comes from the server for a Premium player.
     const readGuide = async () => {
-      await page.goto("/#guides");
+      await page.goto("/app/#guides");
       await page.reload();
       await expectBalance(page, 55 - contact.cost);
       await page.locator(".guide-card").first().click();
@@ -297,7 +297,7 @@ test("Premium, pack, contact, guide, cancellation", async ({ page }, info) => {
     ).catch(() => subscriptionOf(player.id));
     expect(sub?.cancel_at_period_end, "journal: end of period recorded").toBe(true);
     // The window opened by the return link must show the end date, on a fresh read.
-    await page.goto("/#dashboard");
+    await page.goto("/app/#dashboard");
     await page.reload();
     await wallet(page).click();
     const status = page.getByRole("dialog").locator(".subscription-status");
@@ -442,7 +442,7 @@ test("A refused renewal keeps the rights and invites to change card", async ({
     expect(late).toBe("past_due");
     await until("past_due synced", () => subscriptionOf(player.id), (s) => s?.status === "past_due");
 
-    await page.goto("/#guides");
+    await page.goto("/app/#guides");
     await page.reload();
     const notice = page.locator(".billing-notice");
     await expect(notice).toContainText("Paiement refusé. Change de carte");
@@ -500,7 +500,7 @@ test("A refused renewal keeps the rights and invites to change card", async ({
       );
       report(info, "end of retries", { timeline, final: status, supabase: synced?.status });
       if (status === "canceled") {
-        await page.goto("/#guides");
+        await page.goto("/app/#guides");
         await page.reload();
         await page.locator(".guide-card").first().click();
         await expect(page.locator(".guide-lock")).toBeVisible();

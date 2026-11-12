@@ -36,7 +36,7 @@ async function gesture(page: Page, dx: number, dy = 0, cancel = false) {
 test("Swiping right opens the purchase, the bookmark saves, and neither spends", async ({
   page,
 }) => {
-  await page.goto("/#opportunities");
+  await page.goto("/app/#opportunities");
   await expect(page.locator(".swipe-peek")).toHaveCount(2);
   await gesture(page, 130);
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -78,7 +78,7 @@ test("Swiping right opens the purchase, the bookmark saves, and neither spends",
 test("The Candidater button buys and a bought offer leaves the deck", async ({
   page,
 }) => {
-  await page.goto("/#opportunities");
+  await page.goto("/app/#opportunities");
   await page.getByRole("button", { name: "Candidater", exact: true }).click();
   await page.getByRole("button", { name: "Tester la candidature" }).click();
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
@@ -95,7 +95,7 @@ test("The Candidater button buys and a bought offer leaves the deck", async ({
 test("All opportunities can be passed, undone and replayed", async ({
   page,
 }) => {
-  await page.goto("/#opportunities");
+  await page.goto("/app/#opportunities");
   await gesture(page, -130);
   await expect(page.locator(".opportunity-card")).toContainText(
     "Stage Performance",
@@ -124,7 +124,7 @@ test("All opportunities can be passed, undone and replayed", async ({
 test("Short, vertical and cancelled gestures never make a decision", async ({
   page,
 }) => {
-  await page.goto("/#opportunities");
+  await page.goto("/app/#opportunities");
   for (const [dx, dy, cancel] of [
     [20, 0, false],
     [130, 200, false],
@@ -150,7 +150,7 @@ test("Real horizontal drag keeps the card and touch scrolling stays vertical", a
   page,
   isMobile,
 }) => {
-  await page.goto("/#opportunities");
+  await page.goto("/app/#opportunities");
   const surface = page.locator(".swipe-surface");
   await surface.scrollIntoViewIfNeeded();
   const box = (await surface.boundingBox())!;

@@ -34,17 +34,6 @@ h1 {
 .sidebar .nav-count {
   border-radius: 50%;
 }
-.member-card h3 {
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: -0.2px;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-.sidebar-footer > span:first-child {
-  font-family: var(--font);
-  font-weight: 700;
-}
 .wallet-button {
   border-radius: 999px;
 }
@@ -89,13 +78,6 @@ h1 {
   background: none;
   border-color: var(--green);
 }
-.career-shortcuts > button > .shortcut-index {
-  flex: 0 0 auto;
-  display: block;
-  color: #929892;
-  font: 600 24px/1 var(--display);
-  letter-spacing: -0.3px;
-}
 .career-shortcuts strong {
   font-size: 12px;
   font-weight: 700;
@@ -133,15 +115,6 @@ h1 {
 .nm-dashboard .hero-content {
   padding: 28px 24px;
 }
-.nm-dashboard .hero-eyebrow {
-  color: #abb1a7;
-  font-size: 8px;
-  letter-spacing: 1.2px;
-  font-weight: 700;
-}
-.nm-dashboard .hero-eyebrow:before {
-  display: none;
-}
 .nm-dashboard .hero h2 {
   font: 700 clamp(42px, 4.3vw, 65px)/1 var(--display);
   letter-spacing: -1.8px;
@@ -149,24 +122,6 @@ h1 {
 }
 .nm-dashboard .hero h2 > span {
   display: block;
-  color: var(--ink);
-}
-.nm-dashboard .hero h2 .hero-move {
-  position: relative;
-  z-index: 0;
-}
-.nm-dashboard .hero-move:before {
-  content: "";
-  position: absolute;
-  inset: auto auto -9px 0;
-  width: 36px;
-  height: 3px;
-  background: var(--green);
-  z-index: -1;
-  transform: none;
-  border-radius: 3px 14px 14px 3px;
-}
-.nm-dashboard .hero h2 .hero-stop {
   color: var(--ink);
 }
 .nm-dashboard .hero-content > p {
@@ -188,43 +143,6 @@ h1 {
 .nm-dashboard .hero .button:hover {
   background: #80ff8c;
 }
-.nm-dashboard .hero-visual {
-  border: 0;
-  border-radius: 0;
-  background: #202420;
-}
-.nm-dashboard .hero-image {
-  filter: grayscale(1) contrast(1.05) brightness(0.9);
-  object-position: 72% center;
-}
-.nm-dashboard .hero-visual:after {
-  display: none;
-}
-.nm-dashboard .move-trajectory {
-  opacity: 1;
-}
-.nm-dashboard .hero-photo-caption {
-  inset: auto 20px 26px;
-  width: fit-content;
-  padding: 8px 11px;
-  color: white;
-  background: #0a0a0a;
-  border-left: 3px solid var(--green);
-  font-size: 7px;
-  letter-spacing: 0.8px;
-}
-.nm-dashboard .hero-visual-index {
-  top: 25px;
-  right: 20px;
-  font: 600 7px/1.8 var(--font);
-  letter-spacing: 1px;
-  text-align: right;
-  color: white;
-}
-.hero-visual-index strong {
-  font: 700 21px/1.1 var(--display);
-  letter-spacing: 0.2px;
-}
 .nm-dashboard .stat-strip {
   padding-block: 27px;
   border-bottom: 1px solid #464b46;
@@ -241,76 +159,9 @@ h1 {
 .nm-dashboard .stat-strip > button > svg {
   display: none;
 }
-.nm-dashboard .career-hub {
-  background: none;
-  border: 0;
-  border-radius: 0;
-  overflow: visible;
-  margin-top: 32px;
-}
-.nm-dashboard .career-header {
-  padding: 0 0 22px;
-  align-items: flex-end;
-}
-.nm-dashboard .career-header h2,
 .nm-dashboard .section-heading h2 {
   font: 700 24px/1.25 var(--display);
   letter-spacing: -0.3px;
-}
-.nm-dashboard .career-header .eyebrow {
-  color: #a5aca3;
-}
-.nm-dashboard .career-header .chapter-count {
-  font: 600 36px/1 var(--display);
-  color: var(--green);
-}
-.nm-dashboard .career-level {
-  background: #191c19;
-  border: 0;
-  border-radius: 10px;
-  padding: 20px;
-}
-.nm-dashboard .level-emblem {
-  border: 1px solid #71846d;
-  border-radius: 50%;
-  width: 44px;
-  height: 44px;
-}
-.nm-dashboard .level-emblem > svg {
-  display: none;
-}
-.nm-dashboard .level-emblem strong {
-  font-size: 28px;
-  padding: 0;
-}
-.nm-dashboard .xp-track {
-  height: 4px;
-  border-radius: 999px;
-  transform: none;
-}
-.nm-dashboard .mission-details summary {
-  padding-inline: 0;
-  min-height: 66px;
-}
-.nm-dashboard .mission-details summary:hover {
-  background: none;
-  color: var(--green);
-}
-.nm-dashboard .mission-list {
-  padding-inline: 0;
-}
-.nm-dashboard .career-reward {
-  margin: 0;
-}
-.nm-dashboard .reward-chip {
-  background: #c8e8eb;
-  font-family: var(--font);
-}
-.nm-dashboard .xp-explainer {
-  padding-inline: 0;
-}
-.nm-dashboard .dashboard-opportunities {
-  gap: 22px;
 }
 .nm-dashboard .opportunity-card {
   border: 0;
@@ -345,23 +196,6 @@ h1 {
 .nm-dashboard .club-monogram {
   font-family: var(--font);
 }
-.nm-dashboard .guide-teaser {
-  background: #1a1d19;
-  color: #f1f2ec;
-  border: 0;
-  border-radius: 10px;
-}
-.nm-dashboard .guide-teaser:hover {
-  background: #252b22;
-}
-.nm-dashboard .guide-teaser-top,
-.nm-dashboard .guide-teaser-bottom {
-  color: #aebba5;
-}
-.nm-dashboard .guide-teaser h3 {
-  font-size: 24px;
-  line-height: 1.3;
-}
 .nm-dashboard .aside-heading {
   padding-top: 4px;
   color: #b9c0b5;
@@ -376,9 +210,6 @@ h1 {
 }
 .nm-dashboard .aside-heading > span {
   margin-right: auto;
-}
-.nm-dashboard .next-step h3 {
-  font-size: 23px;
 }
 /* NEXT MOVE player identity: a dark collectible with a personal portrait. */
 .career-player.player-card {
@@ -453,37 +284,6 @@ h1 {
   height: 100%;
   object-fit: cover;
   object-position: center 35%;
-}
-.player-identity {
-  height: 100%;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-}
-.player-identity > img {
-  position: absolute;
-  width: 145px;
-  height: 145px;
-  object-fit: contain;
-  right: -15px;
-  top: 5px;
-  opacity: 0.24;
-}
-.player-identity > span {
-  position: relative;
-  font: 700 64px/1 var(--font);
-  letter-spacing: -5px;
-  color: var(--card-ink);
-  padding-top: 8px;
-}
-.player-identity > small {
-  position: relative;
-  font-size: 6px;
-  letter-spacing: 1.5px;
-  margin-top: 12px;
-  color: var(--card-detail);
 }
 .portrait-edit {
   position: absolute;
@@ -644,13 +444,8 @@ h1 {
 }
 @media (prefers-reduced-motion: no-preference) {
   .nm-dashboard .hero-content,
-  .nm-dashboard .dashboard-aside > .career-player,
-  .nm-dashboard .mobile-career-card {
+  .nm-dashboard .dashboard-aside > .career-player {
     animation: move-in 0.65s var(--ease-move) both;
-  }
-  .nm-dashboard .trajectory-line {
-    stroke-dasharray: 1;
-    animation: connect 1.1s 0.25s var(--ease-move) both;
   }
   @keyframes move-in {
     from {
@@ -690,9 +485,6 @@ h1 {
   .career-shortcuts {
     gap: 18px;
   }
-  .career-shortcuts > button > .shortcut-index {
-    display: none;
-  }
   .career-player .fut-name > strong {
     font-size: 26px;
   }
@@ -718,13 +510,6 @@ h1 {
     min-height: 38px;
     border: 1px solid #454545;
   }
-  .nm-dashboard .mobile-career-card {
-    max-width: 330px;
-    margin-bottom: 30px;
-  }
-  .nm-dashboard .mobile-career-card .fut-art {
-    height: 194px;
-  }
   .career-shortcuts {
     gap: 18px;
     margin-bottom: 4px;
@@ -732,14 +517,6 @@ h1 {
   .career-shortcuts > button {
     padding: 0 0 16px;
     gap: 12px 8px;
-  }
-  .career-shortcuts > button > .shortcut-index {
-    display: block;
-    order: 0;
-    font-size: 25px;
-  }
-  .career-shortcuts > button > span:not(.shortcut-index) {
-    flex-basis: 100%;
   }
   .career-shortcuts > button > svg:last-child {
     width: 30px;
@@ -755,21 +532,8 @@ h1 {
   .nm-dashboard .stat-strip strong {
     font-size: 34px;
   }
-  .nm-dashboard .career-header {
-    gap: 15px;
-  }
-  .nm-dashboard .career-header h2,
   .nm-dashboard .section-heading h2 {
     font-size: 23px;
-  }
-  .nm-dashboard .career-header .chapter-count {
-    font-size: 36px;
-  }
-  .nm-dashboard .career-level {
-    padding: 18px 15px;
-  }
-  .nm-dashboard .dashboard-opportunities {
-    gap: 28px;
   }
   .nm-dashboard .opportunity-body h3 {
     min-height: 0;

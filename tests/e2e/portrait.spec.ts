@@ -8,13 +8,13 @@ const pixel = Buffer.from(
 test("A player can save, reload and remove a local portrait", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/app/");
   await expect(
     page
-      .locator(".player-default-portrait .mascot-player")
+      .locator(".player-default-portrait .player-initials")
       .filter({ visible: true }),
   ).toBeVisible();
-  await expect(page.locator(".avatar-button .mascot-player")).toBeVisible();
+  await expect(page.locator(".avatar-button .player-initials")).toBeVisible();
   await page
     .getByRole("button", { name: "Ajouter ma photo", exact: true })
     .filter({ visible: true })
@@ -47,7 +47,7 @@ test("A player can save, reload and remove a local portrait", async ({
   ).toBeVisible();
   await expect(page.locator(".player-default-portrait")).toHaveCount(0);
   await expect(page.locator(".avatar-button > img")).toBeVisible();
-  await expect(page.locator(".avatar-button .mascot-player")).toHaveCount(0);
+  await expect(page.locator(".avatar-button .player-initials")).toHaveCount(0);
   await page
     .getByRole("button", { name: "Changer ma photo", exact: true })
     .filter({ visible: true })
@@ -57,7 +57,7 @@ test("A player can save, reload and remove a local portrait", async ({
     .click();
   await expect(page.getByAltText("Aperçu de ta photo")).toHaveCount(0);
   await expect(
-    page.locator(".photo-picker-preview .mascot-player"),
+    page.locator(".photo-picker-preview .player-initials"),
   ).toBeVisible();
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
@@ -68,10 +68,10 @@ test("A player can save, reload and remove a local portrait", async ({
   await expect(page.getByAltText("Portrait de Alex Martin")).toHaveCount(0);
   await expect(
     page
-      .locator(".player-default-portrait .mascot-player")
+      .locator(".player-default-portrait .player-initials")
       .filter({ visible: true }),
   ).toBeVisible();
-  await expect(page.locator(".avatar-button .mascot-player")).toBeVisible();
+  await expect(page.locator(".avatar-button .player-initials")).toBeVisible();
   await expect(
     page
       .getByRole("button", { name: "Ajouter ma photo", exact: true })

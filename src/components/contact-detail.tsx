@@ -12,7 +12,7 @@ import { useContactCoordinates } from "@/lib/account";
 import type { Contact } from "@/lib/catalogue";
 import { clubOf, contactChannel, contactTier } from "@/lib/network";
 import { Credit } from "./ui";
-import { NextMoveMascot } from "./next-move-mascot";
+import { RoleMark } from "./role-mark";
 
 export function ContactDetail({
   contact: c,
@@ -43,10 +43,7 @@ export function ContactDetail({
   return (
     <div className={`contact-detail tier-${c.tier}`}>
       <div className="contact-detail-top">
-        <div className="contact-detail-portrait">
-          <NextMoveMascot role={c.character} closeUp />
-          <span aria-hidden="true">NM / CONNECTIONS</span>
-        </div>
+        <RoleMark role={c.character} />
         <div>
           <span className="connection-access">{contactTier(c.tier).label}</span>
           <h2>{c.role}</h2>
@@ -85,7 +82,6 @@ export function ContactDetail({
               </strong>
             </div>
             <div className="contact-reveal">
-              <span className="eyebrow">TA NOUVELLE CONNEXION</span>
               <h3>{c.role}</h3>
               <p>
                 {clubOf(c).name} · {c.region}

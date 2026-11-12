@@ -1,294 +1,6 @@
 /* Compatibility layer. The active visual system is foundation.css. */
 @layer legacy {
 /* Career experience: preparation XP and original NEXT MOVE player cards. */
-.career-hub {
-  position: relative;
-  margin: 28px 0 38px;
-  border: 1px solid #353b35;
-  background: #121512;
-  border-radius: 5px;
-  overflow: hidden;
-}
-.career-header {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 24px 24px 20px;
-  align-items: center;
-}
-.career-header .eyebrow {
-  font-size: 8px;
-  color: #acb8a9;
-}
-.career-header h2 {
-  font: 700 28px/1.1 var(--display);
-  letter-spacing: -0.8px;
-  margin-top: 9px;
-}
-.chapter-count {
-  font: 700 27px var(--display);
-  white-space: nowrap;
-}
-.chapter-count > span {
-  font: 400 12px var(--font);
-  color: #9fa99b;
-}
-.career-level {
-  display: flex;
-  align-items: center;
-  gap: 17px;
-  padding: 18px 24px;
-  border-block: 1px solid #303930;
-  background: #192019;
-}
-.level-emblem {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 47px;
-  height: 54px;
-  flex-shrink: 0;
-  color: var(--green);
-}
-.level-emblem > svg {
-  position: absolute;
-  width: 47px;
-  height: 54px;
-  stroke-width: 1;
-}
-.level-emblem > strong {
-  font: 700 24px var(--display);
-  padding-bottom: 4px;
-}
-.level-track {
-  flex: 1;
-  min-width: 0;
-}
-.level-track > div:first-child {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 11px;
-}
-.level-track strong {
-  font-size: 12px;
-  font-weight: 600;
-}
-.level-track > div > span {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--green);
-  white-space: nowrap;
-}
-.level-track small {
-  font-size: 10px;
-  font-weight: 400;
-  color: #b3bdb0;
-}
-.xp-track {
-  height: 5px;
-  background: #394137;
-  overflow: hidden;
-  transform: skewX(-20deg);
-}
-.xp-track i {
-  display: block;
-  height: 100%;
-  background: var(--green);
-  transition: width 0.6s ease;
-}
-.level-track > p {
-  font-size: 10px;
-  color: #adb6a8;
-  margin-top: 8px;
-  line-height: 1.5;
-}
-.mission-list {
-  padding: 0 24px;
-}
-.mission-row {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 14px;
-  padding: 19px 0;
-  border-bottom: 1px solid #2b312b;
-}
-.mission-row:last-child {
-  border: 0;
-}
-.mission-icon {
-  width: 32px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  background: #222a21;
-  color: #bdc8b8;
-  border: 1px solid #3b4438;
-  clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%);
-}
-.mission-copy {
-  min-width: 0;
-}
-.mission-number {
-  font-size: 7px;
-  letter-spacing: 1px;
-  color: #a5b09f;
-}
-.mission-copy h3 {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.5;
-  margin: 4px 0;
-}
-.mission-copy p {
-  font-size: 10px;
-  line-height: 1.6;
-  color: #a6b1a1;
-}
-.mission-xp {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  color: #c7d8bd;
-  font-size: 10px;
-  white-space: nowrap;
-}
-.mission-action {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border: 1px solid #454f40;
-  border-radius: 3px;
-  min-height: 34px;
-  min-width: 103px;
-  padding: 8px 10px;
-  font-size: 9px;
-  white-space: nowrap;
-}
-.mission-action:hover {
-  background: #2e382b;
-  color: white;
-}
-.mission-action.claim {
-  color: #0a0a0a;
-  background: var(--green);
-  border-color: var(--green);
-}
-.mission-action.claim:hover {
-  background: #7aff89;
-}
-.mission-row.claimed .mission-icon {
-  color: #101710;
-  background: var(--green);
-}
-.mission-row.claimed .mission-action {
-  opacity: 1;
-  border-color: transparent;
-  color: #a6be9a;
-  background: transparent;
-}
-.mission-row.claimed .mission-xp {
-  color: #9aaa91;
-}
-.career-reward {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  border-top: 1px solid #323a2e;
-  margin: 0 24px;
-  padding: 19px 0;
-}
-.career-reward > span:first-child {
-  color: #a3b19a;
-}
-.career-reward > div {
-  flex: 1;
-}
-.career-reward strong {
-  font-size: 11px;
-  font-weight: 600;
-  color: #e0e8dc;
-}
-.career-reward p {
-  font-size: 10px;
-  line-height: 1.6;
-  margin-top: 5px;
-  color: #a8b39f;
-}
-.reward-chip {
-  width: 34px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  clip-path: polygon(15% 0, 85% 0, 100% 15%, 92% 85%, 50% 100%, 8% 85%, 0 15%);
-  background: linear-gradient(130deg, #e1f5f9, #839da4);
-  font: 700 9px var(--display);
-  color: #1b3035;
-}
-.career-reward.unlocked > span:first-child {
-  color: var(--green);
-}
-.xp-explainer {
-  font-size: 9px;
-  line-height: 1.6;
-  color: #a7b09f;
-  padding: 0 24px 19px;
-}
-.career-celebration {
-  pointer-events: none;
-  position: sticky;
-  bottom: 18px;
-  margin: 0 auto;
-  width: 0;
-  height: 0;
-  opacity: 0;
-}
-.career-celebration.visible {
-  position: fixed;
-  left: 50%;
-  bottom: 100px;
-  transform: translateX(-50%);
-  z-index: 110;
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  height: auto;
-  background: var(--green);
-  color: #0a130a;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 18px 23px;
-  border: 1px solid #b1ffba;
-  box-shadow: 0 12px 55px #000a;
-  opacity: 1;
-  animation: reward-in 0.3s ease-out;
-}
-.career-celebration span {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.6;
-}
-.career-celebration i {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  background: var(--green);
-  top: -18px;
-  left: 20%;
-  transform: rotate(30deg);
-}
-.career-celebration i:nth-last-child(2) {
-  left: 70%;
-  top: -30px;
-}
-.career-celebration i:last-child {
-  left: 90%;
-  top: -12px;
-  background: white;
-}
 
 /* Original shield frame. No football rating is generated. */
 .career-player.player-card {
@@ -658,15 +370,6 @@
 .article > .button + .button {
   margin-left: 10px;
 }
-.hero-eyebrow:before {
-  content: "";
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  background: var(--green);
-  margin-right: 7px;
-  transform: rotate(45deg);
-}
 @keyframes reward-in {
   from {
     opacity: 0;
@@ -683,41 +386,6 @@
   }
 }
 @media (max-width: 1250px) {
-  .mission-row {
-    grid-template-columns: 27px minmax(0, 1fr) auto;
-    gap: 11px;
-  }
-  .mission-xp {
-    grid-column: 2;
-    grid-row: auto;
-    margin-top: -5px;
-  }
-  .mission-action {
-    grid-column: 3;
-    grid-row: 1/3;
-    min-width: 90px;
-  }
-  .mission-icon {
-    width: 27px;
-    height: 32px;
-    grid-row: 1/3;
-  }
-  .mission-copy {
-    grid-column: 2;
-  }
-  .career-header,
-  .career-level {
-    padding-inline: 20px;
-  }
-  .mission-list {
-    padding-inline: 20px;
-  }
-  .career-reward {
-    margin-inline: 20px;
-  }
-  .xp-explainer {
-    padding-inline: 20px;
-  }
 
   .fut-position strong {
     font-size: 30px;
@@ -742,74 +410,6 @@
   }
 }
 @media (max-width: 760px) {
-  .career-hub {
-    margin-top: 25px;
-  }
-  .career-header {
-    padding: 22px 20px;
-  }
-  .career-header h2 {
-    font-size: 27px;
-  }
-  .career-header .eyebrow {
-    font-size: 8px;
-  }
-  .career-level {
-    padding: 18px 20px;
-    gap: 13px;
-  }
-  .level-track strong {
-    font-size: 11px;
-  }
-  .level-track > div > span {
-    font-size: 11px;
-  }
-  .level-emblem {
-    width: 40px;
-    height: 48px;
-  }
-  .level-emblem > svg {
-    width: 40px;
-    height: 48px;
-  }
-  .level-track small {
-    font-size: 9px;
-  }
-  .mission-row {
-    padding: 18px 0;
-    grid-template-columns: 27px minmax(0, 1fr) auto;
-    gap: 9px;
-  }
-  .mission-copy h3 {
-    font-size: 12px;
-  }
-  .mission-copy p {
-    font-size: 10px;
-  }
-  .mission-action {
-    font-size: 9px;
-    padding: 8px;
-    min-width: 90px;
-    min-height: 40px;
-  }
-  .mission-number {
-    font-size: 7px;
-  }
-  .mission-xp {
-    font-size: 10px;
-  }
-  .career-reward {
-    gap: 12px;
-  }
-  .career-reward strong {
-    font-size: 11px;
-  }
-  .career-reward p {
-    font-size: 10px;
-  }
-  .xp-explainer {
-    font-size: 9px;
-  }
   .fut-card {
     padding: 22px 22px 29px;
   }
@@ -849,79 +449,12 @@
     min-height: 40px;
     font-size: 10px;
   }
-  .career-celebration.visible {
-    padding: 16px 18px;
-  }
-  .career-celebration span {
-    font-size: 12px;
-  }
   .article > .button + .button {
     margin-left: 0;
     display: flex;
   }
 }
 @media (max-width: 480px) {
-  .mission-row {
-    grid-template-columns: 27px minmax(0, 1fr) auto;
-    gap: 10px;
-  }
-  .mission-icon {
-    grid-row: 1;
-  }
-  .mission-copy {
-    grid-column: 2/4;
-  }
-  .mission-action {
-    grid-row: 2;
-    grid-column: 3;
-    min-width: 110px;
-  }
-  .mission-xp {
-    grid-row: 2;
-    grid-column: 2;
-    margin: 0;
-  }
-  .mission-copy h3 {
-    font-size: 13px;
-  }
-  .mission-copy p {
-    font-size: 11px;
-  }
-  .mission-list {
-    padding-inline: 18px;
-  }
-  .mission-number {
-    font-size: 8px;
-  }
-  .mission-action {
-    font-size: 10px;
-  }
-  .career-header {
-    padding-inline: 18px;
-  }
-  .career-header h2 {
-    font-size: 25px;
-  }
-  .chapter-count {
-    font-size: 24px;
-  }
-  .career-level {
-    padding-inline: 18px;
-  }
-  .level-track > div:first-child {
-    align-items: flex-start;
-    gap: 7px;
-  }
-  .level-track strong {
-    max-width: 125px;
-    line-height: 1.5;
-  }
-  .career-reward {
-    margin-inline: 18px;
-  }
-  .xp-explainer {
-    padding-inline: 18px;
-  }
   .fut-art {
     height: 207px;
   }
@@ -955,45 +488,6 @@
   }
 }
 @media (max-width: 359px) {
-  .career-header h2 {
-    font-size: 23px;
-  }
-  .chapter-count {
-    font-size: 20px;
-  }
-  .career-header .eyebrow {
-    font-size: 7px;
-  }
-  .career-header {
-    gap: 10px;
-  }
-  .level-track > div:first-child {
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-  .level-track strong {
-    max-width: none;
-  }
-  .mission-copy h3 {
-    font-size: 12px;
-  }
-  .mission-copy p {
-    font-size: 10px;
-  }
-  .mission-action {
-    font-size: 9px;
-    min-width: 103px;
-  }
-  .career-reward strong {
-    font-size: 10px;
-  }
-  .career-reward p {
-    font-size: 9px;
-  }
-  .reward-chip {
-    width: 27px;
-    height: 35px;
-  }
   .fut-art {
     height: 187px;
   }
@@ -1005,41 +499,18 @@
     font-size: 30px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .career-celebration.visible,
-  .xp-track i {
-    animation: none;
-    transition: none;
-  }
-}
 
 /* Put the player identity first on a phone, in the same DOM order as focus. */
-.mobile-career-card {
-  display: none;
-}
 @media (max-width: 760px) {
-  .mobile-career-card {
-    display: block;
-    max-width: 340px;
-    margin: 0 auto 15px;
-  }
   .dashboard-main > .hero {
     display: none;
   }
   .dashboard-aside > .career-player,
-  .dashboard-aside > .aside-heading,
-  .dashboard-aside > .next-step {
+  .dashboard-aside > .aside-heading {
     display: none;
   }
   .dashboard-aside {
     display: block;
-  }
-  .dashboard-aside > .guide-teaser {
-    width: 100%;
-    margin: 0;
-  }
-  .mobile-career-card .fut-art {
-    height: 170px;
   }
 }
 }

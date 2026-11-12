@@ -19,21 +19,6 @@
   position: relative;
   z-index: 2;
 }
-.network-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #b3b8b1;
-  font-size: 8px;
-  font-weight: 500;
-  letter-spacing: 1.1px;
-}
-.network-eyebrow i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--green);
-}
 .network-header h1 {
   font: 700 clamp(33px, 3.3vw, 49px)/1.1 var(--font);
   letter-spacing: -1.9px;
@@ -70,65 +55,6 @@
 }
 .network-owned:hover {
   background: #2b312a;
-}
-.network-header-art {
-  position: relative;
-  min-width: 0;
-  height: 270px;
-  isolation: isolate;
-  overflow: clip;
-}
-.network-header-word {
-  position: absolute;
-  right: 0;
-  top: 40px;
-  font-size: clamp(80px, 10vw, 150px);
-  font-weight: 700;
-  letter-spacing: -9px;
-  line-height: 1;
-  color: #202520;
-  transform: rotate(-8deg);
-  z-index: -1;
-}
-.network-trajectory {
-  position: absolute;
-  width: 115%;
-  height: 100%;
-  left: -12%;
-  top: -4px;
-  color: #28532d;
-}
-.network-hero-coach {
-  position: absolute;
-  width: 290px;
-  height: 265px;
-  left: 0;
-  top: -7px;
-  transform: rotate(-7deg);
-}
-.network-hero-scout {
-  position: absolute;
-  width: 205px;
-  height: 190px;
-  right: -10px;
-  bottom: 10px;
-  transform: rotate(9deg);
-}
-.network-art-signature {
-  position: absolute;
-  bottom: 0;
-  left: 7%;
-  right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  color: #9ca99a;
-  font-size: 7px;
-  letter-spacing: 1px;
-}
-.network-art-signature > svg {
-  color: var(--green);
 }
 .network-toolbar {
   display: grid;
@@ -268,23 +194,6 @@
   background: #171917;
   isolation: isolate;
 }
-.connection-art {
-  position: relative;
-  height: 215px;
-  overflow: hidden;
-  border-radius: 12px 12px 0 0;
-  background: #202720;
-  isolation: isolate;
-}
-.connection-art-labels {
-  position: absolute;
-  inset: 16px 17px auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  z-index: 3;
-}
 .connection-access {
   display: inline-flex;
   align-items: center;
@@ -293,125 +202,8 @@
   font-size: 10px;
   font-weight: 500;
 }
-.connection-stars {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
 .tier-premium .connection-access {
   color: #9bf79f;
-}
-.connection-channel {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 10px;
-  color: #c7d1c1;
-}
-.connection-role-word {
-  position: absolute;
-  inset: 47px 0 auto;
-  text-align: center;
-  color: #364535;
-  font: 700 clamp(44px, 5.3vw, 77px)/1 var(--font);
-  letter-spacing: -4px;
-  transform: rotate(-7deg);
-  pointer-events: none;
-}
-.connection-character {
-  position: absolute;
-  width: 230px;
-  height: 207px;
-  bottom: -3px;
-  left: calc(50% - 115px);
-  z-index: 2;
-  transform: rotate(-5deg);
-}
-.connection-scene {
-  position: absolute;
-  bottom: -15px;
-  left: 0;
-  width: 100%;
-  height: 190px;
-  color: #3b513b;
-  z-index: 1;
-}
-.connection-edition {
-  position: absolute;
-  bottom: 14px;
-  left: 17px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: #a3b09b;
-  font-size: 6px;
-  letter-spacing: 1px;
-  z-index: 3;
-}
-.role-scout .connection-art {
-  background: #1c2422;
-}
-.role-scout .connection-role-word {
-  text-align: left;
-  left: 21px;
-  top: 64px;
-  color: #33443f;
-  transform: rotate(-90deg);
-  transform-origin: 40% 70%;
-}
-.role-scout .connection-character {
-  left: calc(50% - 94px);
-  transform: rotate(5deg);
-}
-.role-scout .connection-scene {
-  color: #344b42;
-}
-.role-staff .connection-art {
-  background: #262823;
-}
-.role-staff .connection-role-word {
-  color: #434739;
-  transform: rotate(0);
-  top: 71px;
-}
-.role-staff .connection-character {
-  transform: rotate(-8deg);
-}
-.role-staff .connection-scene {
-  color: #4a503e;
-}
-.role-director .connection-art {
-  background: #222523;
-}
-.role-director .connection-role-word {
-  color: #3b423c;
-  font-size: 43px;
-  letter-spacing: -2px;
-  top: 60px;
-  transform: rotate(-8deg);
-}
-.role-director .connection-scene {
-  color: #3c4b3e;
-}
-.role-director .connection-character {
-  transform: rotate(6deg);
-  left: calc(50% - 123px);
-}
-.role-welcome .connection-art {
-  background: #242725;
-}
-.role-welcome .connection-role-word {
-  color: #3b453f;
-  left: 76px;
-  top: 60px;
-  transform: rotate(9deg);
-}
-.role-welcome .connection-character {
-  left: calc(50% - 128px);
-  transform: rotate(-4deg);
-}
-.role-welcome .connection-scene {
-  color: #455449;
 }
 .connection-info {
   padding: 20px 20px 18px;
@@ -538,28 +330,9 @@
   font-size: inherit;
   padding: 0;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .connection-character {
-    transition: translate 0.35s var(--ease-move);
-  }
-  .connection-card:hover .connection-character {
-    translate: 0 -5px;
-  }
-  .network-hero-coach .mascot-character {
-    animation: mascot-arrive 0.7s ease-out 1;
-  }
-}
 @media (max-width: 1250px) {
   .network-contact-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .network-hero-scout {
-    width: 150px;
-    right: -15px;
-  }
-  .network-hero-coach {
-    width: 250px;
-    left: -25px;
   }
   .network-header h1 {
     font-size: 38px;
@@ -573,10 +346,6 @@
   }
   .network-header-copy {
     padding-top: 2px;
-  }
-  .network-eyebrow {
-    font-size: 7px;
-    letter-spacing: 0.8px;
   }
   .network-header h1 {
     font-size: clamp(27px, 7.6vw, 36px);
@@ -595,33 +364,6 @@
     padding-inline: 12px;
     font-size: 10px;
     gap: 6px;
-  }
-  .network-header-art {
-    position: absolute;
-    width: 156px;
-    height: 155px;
-    right: -15px;
-    bottom: 0;
-    z-index: 1;
-    pointer-events: none;
-  }
-  .network-hero-coach {
-    width: 168px;
-    height: 151px;
-    left: -8px;
-    top: 18px;
-    transform: rotate(8deg);
-  }
-  .network-hero-scout,
-  .network-art-signature,
-  .network-header-word {
-    display: none;
-  }
-  .network-trajectory {
-    width: 180px;
-    left: 0;
-    height: 160px;
-    color: #29472b;
   }
   .network-toolbar {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -667,49 +409,6 @@
     grid-template-columns: 1fr;
     gap: 22px;
   }
-  .connection-art {
-    height: 160px;
-  }
-  .connection-art-labels {
-    inset: 14px 17px auto;
-  }
-  .connection-character {
-    height: 166px;
-    width: 195px;
-    left: calc(50% - 97px);
-    bottom: -6px;
-  }
-  .connection-role-word {
-    font-size: 70px;
-    top: 48px;
-  }
-  .connection-scene {
-    height: 155px;
-    bottom: -12px;
-  }
-  .role-scout .connection-character {
-    left: calc(50% - 75px);
-  }
-  .role-director .connection-character {
-    left: calc(50% - 105px);
-  }
-  .role-welcome .connection-character {
-    left: calc(50% - 111px);
-  }
-  .role-scout .connection-role-word {
-    top: 49px;
-    left: 5px;
-    font-size: 58px;
-  }
-  .role-staff .connection-role-word {
-    top: 57px;
-  }
-  .role-director .connection-role-word {
-    top: 53px;
-  }
-  .role-welcome .connection-role-word {
-    top: 49px;
-  }
   .connection-info {
     padding: 15px 19px;
   }
@@ -730,17 +429,6 @@
 @media (max-width: 360px) {
   .network-header p {
     max-width: 160px;
-  }
-  .network-header-art {
-    right: -13px;
-    width: 125px;
-  }
-  .network-hero-coach {
-    width: 145px;
-    left: -10px;
-  }
-  .network-trajectory {
-    width: 140px;
   }
   .network-contact-grid {
     gap: 18px;
@@ -766,29 +454,6 @@
   padding: 30px 35px 24px;
   background: #171c17;
   border-bottom: 1px solid #30372f;
-}
-.contact-detail-portrait {
-  position: relative;
-  height: 180px;
-  border: 1px solid #3e493c;
-  overflow: hidden;
-  border-radius: 4px 18px 4px 4px;
-}
-.contact-detail-portrait > .nm-mascot {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.contact-detail-portrait > span {
-  position: absolute;
-  bottom: 0;
-  inset-inline: 0;
-  padding: 8px;
-  text-align: center;
-  background: #171c17;
-  font-size: 6px;
-  letter-spacing: 1px;
-  color: #c4d2b6;
 }
 .contact-detail-top h2 {
   font: 600 25px/1.2 var(--font);
@@ -936,9 +601,6 @@
   grid-template-columns: 105px 1fr;
   padding-top: 40px;
 }
-.contact-detail-portrait {
-  height: 125px;
-}
 .contact-detail-top h2 {
   font-size: 23px;
 }
@@ -951,9 +613,6 @@
     grid-template-columns: 82px 1fr;
     gap: 15px;
     padding: 48px 20px 20px;
-  }
-  .contact-detail-portrait {
-    height: 104px;
   }
   .contact-detail-top h2 {
     font-size: 20px;

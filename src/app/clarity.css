@@ -25,23 +25,11 @@
   min-width: 19px;
   height: 19px;
 }
-.sidebar-season {
-  padding-bottom: 25px;
-}
 .sidebar .nav-divider {
   margin-block: 19px;
 }
 .sidebar-bottom {
   padding-top: 24px;
-}
-.member-card {
-  padding-top: 16px;
-}
-.member-card h3 {
-  font-size: 20px;
-}
-.sidebar-footer {
-  padding-top: 12px;
 }
 .nav-item.active .nav-copy small {
   color: #bebebe;
@@ -124,30 +112,6 @@
   color: #aaa;
   margin-top: 6px;
 }
-.catalogue-note {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px;
-  font-size: 12px;
-  line-height: 1.8;
-  color: #aaa;
-  margin-top: -10px;
-}
-.catalogue-note > svg {
-  align-self: center;
-  margin-right: 5px;
-}
-.catalogue-note button {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 0;
-  color: var(--green);
-  font-size: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .guide-read {
   display: flex;
   align-items: center;
@@ -155,56 +119,6 @@
   font-size: 10px;
   color: #96eca0;
   margin: -10px 0 20px;
-}
-.career-intro {
-  font-size: 11px;
-  color: #aeb8a8;
-  line-height: 1.7;
-  margin-top: 11px;
-  max-width: 400px;
-}
-.career-header h2 {
-  font-size: 24px;
-  line-height: 1.2;
-}
-.mission-details summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 18px 24px;
-  cursor: pointer;
-  list-style: none;
-  color: #eee;
-  font-size: 12px;
-  min-height: 56px;
-}
-.mission-details summary::-webkit-details-marker {
-  display: none;
-}
-.mission-details summary > span:last-child {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #b1bca9;
-  font-size: 10px;
-  white-space: nowrap;
-}
-.mission-details summary:focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: -4px;
-}
-.mission-details[open] summary {
-  border-bottom: 1px solid #303930;
-}
-.mission-details[open] summary svg {
-  transform: rotate(180deg);
-}
-.mission-details summary:hover {
-  background: #1d241a;
-}
-.career-header > .chapter-count {
-  font-size: 24px;
 }
 .dashboard-grid .section-heading h2 {
   font-size: 25px;
@@ -222,9 +136,6 @@
   }
   .career-shortcuts small {
     font-size: 10px;
-  }
-  .sidebar-season {
-    display: none;
   }
   .process-steps {
     gap: 16px;
@@ -293,25 +204,6 @@
     font-size: 11px;
     margin-top: 3px;
   }
-  .catalogue-note {
-    font-size: 11px;
-  }
-  .career-header h2 {
-    font-size: 23px;
-  }
-  .career-header > .chapter-count {
-    font-size: 21px;
-  }
-  .career-intro {
-    font-size: 10px;
-  }
-  .mission-details summary {
-    padding: 17px 18px;
-    font-size: 11px;
-  }
-  .mission-details summary > span:last-child {
-    font-size: 9px;
-  }
   .mobile-nav > button {
     font-size: 9px;
   }
@@ -332,9 +224,6 @@
   .hero {
     display: none;
   }
-  .mission-details {
-    margin-bottom: 4px;
-  }
 }
 @media (max-width: 359px) {
   .career-shortcuts {
@@ -349,18 +238,8 @@
   .career-shortcuts small {
     font-size: 10px;
   }
-  .career-header h2 {
-    font-size: 21px;
-  }
-  .career-header {
-    align-items: flex-start;
-  }
   .mobile-nav > button {
     font-size: 8px;
-  }
-  .mission-details summary {
-    gap: 8px;
-    padding-inline: 16px;
   }
   .dashboard-grid .section-heading h2 {
     font-size: 21px;

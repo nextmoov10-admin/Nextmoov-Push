@@ -16,7 +16,7 @@ export async function POST(request: Request) {
       const session = await getStripe().billingPortal.sessions.create({
         customer,
         locale: "fr",
-        return_url: `${site}/#dashboard`,
+        return_url: `${site}/app/#dashboard`,
       });
       return Response.json({ url: session.url });
     }

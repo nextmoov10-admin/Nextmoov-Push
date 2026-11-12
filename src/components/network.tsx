@@ -14,22 +14,22 @@ import {
 import { clubs, contacts } from "@/lib/catalogue";
 import {
   clubContacts,
+  clubCountries,
   clubPlace,
+  clubRegions,
+  clubTeams,
+  lowestClubPrice,
   matchingClubs,
   contactTier,
   contactTiers,
   initialNetworkFilters,
   type NetworkFilters,
 } from "@/lib/network";
-import { NextMoveMascot } from "./next-move-mascot";
 import { ClubCard } from "./club-card";
 import { ClubCrest } from "./club-crest";
 import { ContactCard } from "./contact-card";
 
 const PAGE = 24;
-const regions = [...new Set(clubs.map((c) => c.region))].sort((a, b) =>
-  a.localeCompare(b, "fr"),
-);
 const categories = [
   ...new Set([
     ...clubs.flatMap((c) => c.categories ?? []),
@@ -64,7 +64,16 @@ export function Network({
     (key) => filters[key] !== initialNetworkFilters[key],
   );
   const change = (key: keyof NetworkFilters, value: string) => {
-    setFilters((f) => ({ ...f, [key]: value }));
+    setFilters((f) => {
+      const next = { ...f, [key]: value };
+      // A region from another country would leave an empty list.
+      if (
+        key === "country" &&
+        !clubRegions(value).includes(next.region)
+      )
+        next.region = initialNetworkFilters.region;
+      return next;
+    });
     setShown(PAGE);
   };
   const reset = () => setFilters(initialNetworkFilters);
@@ -84,7 +93,7 @@ export function Network({
     <label className="network-field">
       <span>{label}</span>
       <span className="network-select">
-        {key === "region" && <MapPin size={16} aria-hidden="true" />}
+        {(key === "region" || key === "country") && <MapPin size={16} aria-hidden="true" />}
         <select
           value={filters[key]}
           onChange={(e) => change(key, e.target.value)}
@@ -115,14 +124,23 @@ export function Network({
             <ClubCrest club={openClub} />
           </span>
           <div>
-            <span className="network-eyebrow">
-              <i /> LE RÉSEAU / CLUB
-            </span>
             <h1>{openClub.name}</h1>
-            <p>
-              {clubPlace(openClub)}
-            </p>
+            <p>{clubPlace(openClub)}</p>
           </div>
+          <dl className="club-facts">
+            <div>
+              <dd>{staff.length}</dd>
+              <dt>contact{staff.length > 1 ? "s" : ""}</dt>
+            </div>
+            <div>
+              <dd>{lowestClubPrice(openClub.id) ?? "0"}</dd>
+              <dt>{lowestClubPrice(openClub.id) === null ? "Move" : "Moves minimum"}</dt>
+            </div>
+            <div>
+              <dd>{clubTeams(openClub).length || "—"}</dd>
+              <dt>catégories</dt>
+            </div>
+          </dl>
         </header>
         <section className="network-results" aria-labelledby="club-staff-title">
           <div className="network-results-heading">
@@ -148,43 +166,14 @@ export function Network({
     <div className="network-page">
       <header className="network-header">
         <div className="network-header-copy">
-          <span className="network-eyebrow">
-            <i /> LE RÉSEAU / NEXT MOVE
-          </span>
-          <h1>
-            Le bon club.
-            <br />
-            <span>Le bon contact.</span>
-          </h1>
+          <h1>Le Réseau</h1>
           <p>Trouve ton club, puis la personne à appeler.</p>
-          <button className="network-owned" onClick={onJourney}>
-            <UsersRound size={15} aria-hidden="true" />
-            Mes contacts <span>{acquired.length}</span>
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </button>
         </div>
-        <div className="network-header-art" aria-hidden="true">
-          <svg className="network-trajectory" viewBox="0 0 600 280" fill="none">
-            <path
-              d="M-30 230h160q30 0 48-30L283 42q18-30 46-30h300"
-              stroke="currentColor"
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
-            <circle cx="130" cy="230" r="11" fill="currentColor" />
-            <circle cx="329" cy="12" r="11" fill="currentColor" />
-          </svg>
-          <span className="network-header-word">MOVE.</span>
-          <div className="network-hero-scout">
-            <NextMoveMascot role="scout" />
-          </div>
-          <div className="network-hero-coach">
-            <NextMoveMascot role="coach" />
-          </div>
-          <span className="network-art-signature">
-            UNE CONNEXION PEUT TOUT CHANGER. <ArrowUpRight size={13} />
-          </span>
-        </div>
+        <button className="network-owned" onClick={onJourney}>
+          <UsersRound size={15} aria-hidden="true" />
+          Mes contacts <span>{acquired.length}</span>
+          <ArrowUpRight size={14} aria-hidden="true" />
+        </button>
       </header>
       <section className="network-search" aria-label="Rechercher un club">
         <div className="network-toolbar">
@@ -200,9 +189,10 @@ export function Network({
               />
             </span>
           </label>
+          {select("country", "Pays", ["Tous les pays", ...clubCountries()])}
           {select("region", "Région du club", [
             "Toutes les régions",
-            ...regions,
+            ...clubRegions(filters.country),
           ])}
           <button
             className="network-filter-toggle"
@@ -255,9 +245,11 @@ export function Network({
         aria-labelledby="network-results-title"
       >
         <div className="network-results-heading">
-          <h2 id="network-results-title" role="status" aria-live="polite">
-            {visible.length} club{visible.length !== 1 ? "s" : ""} disponible
-            {visible.length !== 1 ? "s" : ""}
+          <h2 id="network-results-title">
+            <span role="status">
+              {visible.length} club{visible.length !== 1 ? "s" : ""} disponible
+              {visible.length !== 1 ? "s" : ""}
+            </span>
           </h2>
         </div>
         {visible.length > 0 ? (
@@ -278,7 +270,7 @@ export function Network({
           <div className="network-empty">
             <Search size={24} aria-hidden="true" />
             <h3>Aucun club pour cette recherche.</h3>
-            <p>Essaie une autre fonction ou élargis tes critères.</p>
+            <p>Essaie un autre nom ou élargis tes critères.</p>
             <button className="button secondary" onClick={reset}>
               Réinitialiser les filtres
             </button>

@@ -14,7 +14,7 @@ test("Main views and profile wizard pass automated accessibility checks", async 
     "guides",
     "favorites",
   ]) {
-    await page.goto("/#" + view);
+    await page.goto("/app/#" + view);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const scan = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
@@ -30,7 +30,7 @@ test("Main views and profile wizard pass automated accessibility checks", async 
       view,
     ).toEqual([]);
   }
-  await page.goto("/");
+  await page.goto("/app/");
   await page
     .getByRole("button", { name: "Modifier ma carte joueur", exact: true })
     .click();

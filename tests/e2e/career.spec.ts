@@ -7,7 +7,7 @@ test("Home has no missions and completed guides automatically unlock a style", a
   await page.route("**/api/guides/*", (route) =>
     route.fulfill({ json: { paragraphs: ["Texte du guide."] } }),
   );
-  await page.goto("/");
+  await page.goto("/app/");
   await expect(page.locator(".career-hub, .action-missions")).toHaveCount(0);
   await expect(
     page.getByText(/MODE CARRIÈRE|CHAPITRE|Récupérer.*XP/),
@@ -15,7 +15,7 @@ test("Home has no missions and completed guides automatically unlock a style", a
   await expect(
     page.getByRole("button", { name: "Glace, déblocage à 200 XP" }),
   ).toBeDisabled();
-  await page.goto("/#opportunities");
+  await page.goto("/app/#opportunities");
   await page
     .getByRole("button", { name: "Ajouter FC Horizon aux favoris" })
     .click();
@@ -23,7 +23,7 @@ test("Home has no missions and completed guides automatically unlock a style", a
     page.getByLabel("Niveau NEXT MOVE 1", { exact: true }),
   ).toBeVisible();
   for (let i = 0; i < 3; i++) {
-    await page.goto("/#guides");
+    await page.goto("/app/#guides");
     await page.locator(".guide-card").nth(i).click();
     await page
       .getByRole("button", { name: "Marquer ce guide comme terminé" })
@@ -33,7 +33,7 @@ test("Home has no missions and completed guides automatically unlock a style", a
     ).toBeDisabled();
     await page.getByRole("button", { name: "Fermer", exact: true }).click();
   }
-  await page.goto("/#network/fc-horizon");
+  await page.goto("/app/#network/fc-horizon");
   await page
     .locator(".connection-card")
     .first()
@@ -49,7 +49,7 @@ test("Home has no missions and completed guides automatically unlock a style", a
     .click();
   await expect(page.locator(".contact-unlocked")).toBeVisible();
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
-  await page.goto("/#dashboard");
+  await page.goto("/app/#dashboard");
   await page.getByRole("button", { name: "Style Glace", exact: true }).click();
   await page.reload();
   await expect(
@@ -60,7 +60,7 @@ test("Home has no missions and completed guides automatically unlock a style", a
   ).toBeVisible();
   await page.getByRole("button", { name: "Mon poste", exact: true }).click();
   await expect(page.getByLabel("Poste déclaré : Milieu central")).toBeVisible();
-  await page.goto("/#guides");
+  await page.goto("/app/#guides");
   await page.locator(".guide-card").first().click();
   await expect(
     page.getByRole("button", { name: "Guide terminé", exact: true }),

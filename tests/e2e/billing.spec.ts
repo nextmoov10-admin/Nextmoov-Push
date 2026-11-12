@@ -19,7 +19,7 @@ async function openOffers(page: Page) {
 
 /** The first contact of a region, opened from the network screen. */
 async function openContact(page: Page, region = "Bretagne") {
-  await page.goto("/#network");
+  await page.goto("/app/#network");
   await page.getByLabel("Région du club").selectOption(region);
   await page.getByRole("button", { name: "Voir le club" }).click();
   await page
@@ -31,7 +31,7 @@ async function openContact(page: Page, region = "Bretagne") {
 }
 
 async function openOpportunity(page: Page) {
-  await page.goto("/#opportunities");
+  await page.goto("/app/#opportunities");
   await page
     .locator(".opportunity-card")
     .first()
@@ -42,7 +42,7 @@ async function openOpportunity(page: Page) {
 test("Offers show the four cards, the French prices and the Moves", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/app/");
   await openOffers(page);
   const cards = page.locator(".plan-card");
   await expect(cards.nth(0)).toContainText("Gratuit");
@@ -64,7 +64,7 @@ test("Offers show the four cards, the French prices and the Moves", async ({
 
 test("The current offer is marked for a signed-in player", async ({ page }) => {
   await mockBilling(page, subscriber("medium"));
-  await page.goto("/");
+  await page.goto("/app/");
   await openOffers(page);
   const current = page.locator(".plan-card.is-current");
   await expect(current).toHaveCount(1);
@@ -74,7 +74,7 @@ test("The current offer is marked for a signed-in player", async ({ page }) => {
 
 test("A cancelled subscription counts as the free offer", async ({ page }) => {
   await mockBilling(page, subscriber("medium", { status: "canceled" }));
-  await page.goto("/");
+  await page.goto("/app/");
   await openOffers(page);
   await expect(page.locator(".plan-card.is-current")).toContainText("Gratuit");
   await expect(
@@ -85,16 +85,16 @@ test("A cancelled subscription counts as the free offer", async ({ page }) => {
 test("A visitor who picks an offer or a pack goes to the login page", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/app/");
   await openOffers(page);
   await page.getByRole("button", { name: "Choisir Medium" }).click();
   await expect(page).toHaveURL(/\/connexion\/$/);
-  await page.goto("/");
+  await page.goto("/app/");
   await wallet(page).click();
   await expect(
     page.getByRole("button", { name: "Ajouter 50 Moves de démonstration" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: /^Acheter 25 Moves/ }).click();
+  await page.getByRole("button", { name: /^Acheter 27 Moves/ }).click();
   await expect(page).toHaveURL(/\/connexion\/$/);
 });
 
@@ -102,7 +102,7 @@ test("Choosing an offer opens the payment page once, even on a double click", as
   page,
 }) => {
   const billing = await mockBilling(page, freeAccount);
-  await page.goto("/");
+  await page.goto("/app/");
   await openOffers(page);
   await page.getByRole("button", { name: "Choisir Starter" }).dblclick();
   await expect(page).toHaveURL(/\/stripe-test\/$/);
@@ -114,7 +114,7 @@ test("A checkout answered with the portal opens the portal", async ({
 }) => {
   const billing = await mockBilling(page, freeAccount);
   billing.checkoutReply = { json: { portal: true } };
-  await page.goto("/");
+  await page.goto("/app/");
   await openOffers(page);
   await page.getByRole("button", { name: "Choisir Starter" }).click();
   await expect(page).toHaveURL(/\/stripe-portail\/$/);
@@ -126,7 +126,7 @@ test("A failed checkout says so without a raw error", async ({ page }) => {
     status: 503,
     json: { error: "service_unavailable" },
   };
-  await page.goto("/");
+  await page.goto("/app/");
   await openOffers(page);
   await page.getByRole("button", { name: "Choisir Starter" }).click();
   const alert = page.getByRole("dialog").getByRole("alert");
@@ -141,7 +141,7 @@ test("A subscriber manages the offer in the portal and sees the next charge", as
   page,
 }) => {
   const billing = await mockBilling(page, subscriber("starter"));
-  await page.goto("/");
+  await page.goto("/app/");
   await openOffers(page);
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText(
@@ -156,7 +156,7 @@ test("A pending cancellation shows the end date instead of the next charge", asy
   page,
 }) => {
   await mockBilling(page, subscriber("starter", { cancelAtPeriodEnd: true }));
-  await page.goto("/");
+  await page.goto("/app/");
   await openOffers(page);
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Fin le 23 novembre 2026");
@@ -171,7 +171,7 @@ test("past_due invites to change card and keeps the access", async ({
     subscriber("medium", { status: "past_due" }),
   );
   await signInGuideRoute(page);
-  await page.goto("/");
+  await page.goto("/app/");
   await expect(page.locator(".billing-notice")).toContainText(
     "Change de carte",
   );
@@ -193,7 +193,7 @@ test("A signed-in player sees the real balance and history, without any demo wor
   page,
 }) => {
   await mockBilling(page, freeAccount);
-  await page.goto("/");
+  await page.goto("/app/");
   await expect(wallet(page)).toHaveAccessibleName("Portefeuille : 7 Moves");
   await wallet(page).click();
   const dialog = page.getByRole("dialog");
@@ -205,7 +205,7 @@ test("A signed-in player sees the real balance and history, without any demo wor
     page.getByRole("button", { name: "Ajouter 50 Moves de démonstration" }),
   ).toHaveCount(0);
   await expect(
-    dialog.getByRole("button", { name: /^Acheter 50 Moves/ }),
+    dialog.getByRole("button", { name: /^Acheter 55 Moves/ }),
   ).toBeVisible();
 });
 
@@ -213,7 +213,7 @@ test("A pack bought from the wallet posts only its product", async ({
   page,
 }) => {
   const billing = await mockBilling(page, freeAccount);
-  await page.goto("/");
+  await page.goto("/app/");
   await wallet(page).click();
   await page.getByRole("button", { name: /^Acheter 10 Moves/ }).click();
   await expect(page).toHaveURL(/\/stripe-test\/$/);
@@ -225,7 +225,7 @@ test("No invented balance appears while the account loads or if it fails", async
 }) => {
   const billing = await mockBilling(page, freeAccount);
   billing.accountStatus = 503;
-  await page.goto("/");
+  await page.goto("/app/");
   await expect(wallet(page)).toContainText("—");
   await wallet(page).click();
   const dialog = page.getByRole("dialog");
@@ -239,7 +239,7 @@ test("Payment return waits, then shows the updated balance and cleans the URL", 
   page,
 }) => {
   const billing = await mockBilling(page, freeAccount);
-  await page.goto("/?paiement=ok#dashboard");
+  await page.goto("/app/?paiement=ok#dashboard");
   await expect(page.locator(".billing-notice")).toContainText(
     "Confirmation du paiement",
   );
@@ -259,7 +259,7 @@ test("Payment return stays honest when the confirmation takes more than 20 secon
 }) => {
   test.setTimeout(60_000);
   const billing = await mockBilling(page, freeAccount);
-  await page.goto("/?paiement=ok");
+  await page.goto("/app/?paiement=ok");
   await expect(page.locator(".billing-notice")).toContainText(
     "Confirmation du paiement",
   );
@@ -295,7 +295,7 @@ test("Actualiser picks up a credit that lands after the window", async ({
 }) => {
   test.setTimeout(60_000);
   const billing = await mockBilling(page, freeAccount);
-  await page.goto("/?paiement=ok");
+  await page.goto("/app/?paiement=ok");
   const notice = page.locator(".billing-notice");
   await expect(notice).toContainText("en cours de confirmation", {
     timeout: 25_000,
@@ -309,7 +309,7 @@ test("A hung account read cannot freeze the payment band", async ({ page }) => {
   test.setTimeout(60_000);
   const billing = await mockBilling(page, freeAccount);
   billing.accountHangs = true;
-  await page.goto("/?paiement=ok");
+  await page.goto("/app/?paiement=ok");
   await expect(page.locator(".billing-notice")).toContainText(
     "en cours de confirmation",
     { timeout: 35_000 },
@@ -322,7 +322,7 @@ test("A spend during the payment window is not a confirmed payment", async ({
 }) => {
   const billing = await mockBilling(page, { ...freeAccount, balance: 20 });
   billing.spendReply = { result: "ok", balance: 17 };
-  await page.goto("/?paiement=ok#network");
+  await page.goto("/app/?paiement=ok#network");
   const notice = page.locator(".billing-notice");
   await expect(wallet(page)).toHaveAccessibleName("Portefeuille : 20 Moves");
   await page.getByLabel("Région du club").selectOption("Bretagne");
@@ -358,7 +358,7 @@ test("Signing out removes the real balance and never brings the band back", asyn
   page,
 }) => {
   const billing = await mockBilling(page, freeAccount);
-  await page.goto("/?paiement=ok");
+  await page.goto("/app/?paiement=ok");
   const notice = page.locator(".billing-notice");
   await expect(wallet(page)).toHaveAccessibleName("Portefeuille : 7 Moves");
   billing.account = { ...freeAccount, balance: 17 };
@@ -375,7 +375,7 @@ test("Signing out with the confirmation on screen removes it", async ({
   page,
 }) => {
   const billing = await mockBilling(page, freeAccount);
-  await page.goto("/?paiement=ok");
+  await page.goto("/app/?paiement=ok");
   const notice = page.locator(".billing-notice");
   await expect(wallet(page)).toHaveAccessibleName("Portefeuille : 7 Moves");
   billing.account = { ...freeAccount, balance: 17 };
@@ -388,7 +388,7 @@ test("A credit that lands before the return still counts as a success", async ({
   page,
 }) => {
   const billing = await mockBilling(page, freeAccount);
-  await page.goto("/");
+  await page.goto("/app/");
   await expect(wallet(page)).toHaveAccessibleName("Portefeuille : 7 Moves");
   billing.checkoutReply = { json: { url: "/?paiement=ok" } };
   await wallet(page).click();
@@ -410,7 +410,7 @@ test("The local wallet stays hidden while the session is unknown", async ({
     await gate;
     await route.fallback();
   });
-  await page.goto("/");
+  await page.goto("/app/");
   await expect(wallet(page)).toContainText("—");
   await wallet(page).click();
   const dialog = page.getByRole("dialog");
@@ -436,7 +436,7 @@ test("The local wallet stays hidden while the session is unknown", async ({
   ).toHaveCount(0);
   release();
   await expect(page.locator(".plan-card.is-current")).toContainText("Gratuit");
-  await expect(page).toHaveURL(/127\.0\.0\.1:3100\/$/);
+  await expect(page).toHaveURL(/127\.0\.0\.1:3100\/app\/$/);
 });
 
 realClockTest(
@@ -445,7 +445,7 @@ realClockTest(
     realClockTest.setTimeout(90_000);
     await mockBilling(page, freeAccount, { expired: true });
     await page.route("**/auth/v1/token*", (route) => route.abort("failed"));
-    await page.goto("/");
+    await page.goto("/app/");
     await wallet(page).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText("Solde indisponible", {
@@ -462,7 +462,7 @@ realClockTest(
 
 test("A cancelled payment shows a short neutral message", async ({ page }) => {
   await mockBilling(page, freeAccount);
-  await page.goto("/?paiement=annule#dashboard");
+  await page.goto("/app/?paiement=annule#dashboard");
   await expect(page.locator(".billing-notice")).toContainText(
     "Paiement annulé",
   );
@@ -472,7 +472,7 @@ test("A cancelled payment shows a short neutral message", async ({ page }) => {
 });
 
 test("A visitor back from payment gets no fake balance", async ({ page }) => {
-  await page.goto("/?paiement=ok");
+  await page.goto("/app/?paiement=ok");
   const notice = page.locator(".billing-notice");
   await expect(notice).toContainText("Connecte-toi");
   await expect(notice.getByRole("link")).toHaveAttribute("href", "/connexion/");
@@ -488,7 +488,7 @@ test("An expired session during a purchase goes to the login page and stays ther
   await page.route("**/auth/v1/logout*", (route) =>
     route.fulfill({ status: 500, json: {} }),
   );
-  await page.goto("/");
+  await page.goto("/app/");
   await openOffers(page);
   await page.getByRole("button", { name: "Choisir Starter" }).click();
   await expect(page).toHaveURL(/\/connexion\/$/);
@@ -502,7 +502,7 @@ test("An expired session on the account read goes to the login page", async ({
 }) => {
   const billing = await mockBilling(page, freeAccount);
   billing.accountStatus = 401;
-  await page.goto("/");
+  await page.goto("/app/");
   await expect(page).toHaveURL(/\/connexion\/$/);
 });
 
@@ -531,7 +531,7 @@ test("An expired session on a guide goes to the login page", async ({
   await page.route("**/api/guides/*", (route) =>
     route.fulfill({ status: 401, json: { error: "unauthorized" } }),
   );
-  await page.goto("/#guides");
+  await page.goto("/app/#guides");
   await page.locator(".guide-card").first().click();
   await expect(page).toHaveURL(/\/connexion\/$/);
 });
@@ -637,7 +637,7 @@ test("A lost spend answer reads the account again", async ({ page }) => {
 test("Local demo purchases never show for a signed-in player", async ({
   page,
 }) => {
-  await page.goto("/#opportunities");
+  await page.goto("/app/#opportunities");
   await page
     .locator(".opportunity-card")
     .first()
@@ -649,7 +649,7 @@ test("Local demo purchases never show for a signed-in player", async ({
   ).toBeVisible();
   await mockBilling(page, freeAccount);
   await page.evaluate(() => sessionStorage.removeItem("test.session-seeded"));
-  await page.goto("/#journey");
+  await page.goto("/app/#journey");
   await page.reload();
   await expect(wallet(page)).toHaveAccessibleName("Portefeuille : 7 Moves");
   await expect(page.locator(".activity-row")).toHaveCount(0);
@@ -662,7 +662,7 @@ test("A failed read puts no lock on a paying player's guides", async ({
   const billing = await mockBilling(page, subscriber("medium"));
   billing.accountStatus = 503;
   await signInGuideRoute(page);
-  await page.goto("/#guides");
+  await page.goto("/app/#guides");
   await expect(wallet(page)).toContainText("—");
   await page.locator(".guide-card").first().click();
   await expect(page.getByRole("dialog")).toContainText("Texte du guide.");
@@ -691,7 +691,7 @@ test("Purchases from the server drive the journey and the unlocked contact", asy
       { item_type: "contact", item_id: "contact-1" },
     ],
   });
-  await page.goto("/#journey");
+  await page.goto("/app/#journey");
   await expect(
     page.locator(".activity-row").filter({ hasText: "Essai en club" }),
   ).toContainText("FC Horizon");
@@ -727,7 +727,7 @@ test("The deck's buy action opens the purchase and spends nothing by itself", as
   page,
 }) => {
   const billing = await mockBilling(page, { ...freeAccount, balance: 20 });
-  await page.goto("/#opportunities");
+  await page.goto("/app/#opportunities");
   await page.locator(".swipe-choice.keep").click();
   const confirm = page.getByRole("dialog");
   await expect(confirm.locator(".spend-confirm")).toBeVisible();
@@ -825,7 +825,7 @@ test("Vestiaire: Starter sees the invitation, Medium reads the guide", async ({
   await page.route("**/api/guides/*", (route) =>
     route.fulfill({ status: 403, json: { error: "forbidden" } }),
   );
-  await page.goto("/#guides");
+  await page.goto("/app/#guides");
   await expect(page.locator(".guide-locked").first()).toBeVisible();
   await page.locator(".guide-card").first().click();
   const dialog = page.getByRole("dialog");
@@ -837,7 +837,7 @@ test("Vestiaire: Starter sees the invitation, Medium reads the guide", async ({
 test("Vestiaire: Medium reads the guide", async ({ page }) => {
   await mockBilling(page, subscriber("medium"));
   await signInGuideRoute(page);
-  await page.goto("/#guides");
+  await page.goto("/app/#guides");
   await expect(page.locator(".guide-card").first()).toBeVisible();
   await expect(page.locator(".guide-locked")).toHaveCount(0);
   await page.locator(".guide-card").first().click();
@@ -893,7 +893,7 @@ test("A token refresh leaves the guide being read on screen", async ({
 }) => {
   await mockBilling(page, subscriber("medium"));
   const tokens = await recordGuideReads(page);
-  await page.goto("/#guides");
+  await page.goto("/app/#guides");
   await page.locator(".guide-card").first().click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Texte du guide.");
@@ -917,7 +917,7 @@ test("A retry after a token refresh uses the new token", async ({ page }) => {
   await mockBilling(page, subscriber("medium"));
   let status = 500;
   const tokens = await recordGuideReads(page, () => status);
-  await page.goto("/#guides");
+  await page.goto("/app/#guides");
   await page.locator(".guide-card").first().click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("n’a pas pu être chargé");
@@ -934,7 +934,7 @@ test("A retry after a token refresh uses the new token", async ({ page }) => {
 test("The guide follows sign-out and a change of player", async ({ page }) => {
   await mockBilling(page, subscriber("medium"));
   const tokens = await recordGuideReads(page);
-  await page.goto("/#guides");
+  await page.goto("/app/#guides");
   await page.locator(".guide-card").first().click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Texte du guide.");
@@ -983,7 +983,7 @@ test("New windows pass axe and never overflow, from 320 to 1440 px", async ({
     page,
     subscriber("medium", { balance: 1234, status: "past_due" }),
   );
-  await page.goto("/");
+  await page.goto("/app/");
   const check = async (name: string) => {
     const scan = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
@@ -1027,7 +1027,7 @@ test("New windows pass axe and never overflow, from 320 to 1440 px", async ({
 });
 
 test("Visitor windows pass axe too", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app/");
   await openOffers(page);
   const scan = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])

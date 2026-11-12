@@ -13,6 +13,8 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:3100",
     headless: true,
     trace: "retain-on-failure",
+    // Entrance animations would make contrast checks depend on timing.
+    contextOptions: { reducedMotion: "reduce" },
     launchOptions: {
       executablePath: "/usr/bin/chromium",
       args: ["--no-sandbox"],

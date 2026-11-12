@@ -53,115 +53,6 @@
   font-size: 10px;
   line-height: 1.6;
 }
-.action-missions {
-  background: #191c19;
-  color: #eeeeea;
-  margin: 32px 0 38px;
-  padding: 26px;
-  border-radius: 12px;
-  border: 1px solid #30362d;
-}
-.action-missions-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-.action-missions .eyebrow {
-  color: #aeb4ab;
-  font-size: 8px;
-}
-.action-missions h2 {
-  font: 700 24px/1.25 var(--display);
-  letter-spacing: -0.4px;
-  margin-top: 9px;
-  max-width: 450px;
-}
-.action-missions-stamp {
-  font: 700 14px/1.3 var(--display);
-  letter-spacing: 1px;
-  color: #789773;
-}
-.action-missions-intro {
-  font-size: 11px;
-  line-height: 1.7;
-  color: #aeb4ab;
-  max-width: 490px;
-  margin-top: 14px;
-}
-.action-missions-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  margin-top: 26px;
-}
-.action-mission {
-  border-top: 1px solid #363c34;
-  display: flex;
-  flex-direction: column;
-  padding-top: 18px;
-  min-width: 0;
-}
-.action-mission-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.action-mission-top > span {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 6px 9px;
-  border: 1px solid #45513e;
-  border-radius: 999px;
-}
-.action-mission h3 {
-  font: 600 18px/1.4 var(--display);
-  margin: 18px 0 10px;
-}
-.action-mission p {
-  font-size: 11px;
-  line-height: 1.7;
-  color: #b8bdb4;
-  margin-bottom: 12px;
-}
-.action-mission > small {
-  font-size: 9px;
-  line-height: 1.7;
-  color: #aeb4ab;
-  display: block;
-  margin-top: auto;
-  padding-bottom: 18px;
-}
-.action-mission > .button {
-  background: #272d24;
-  color: #eeeeea;
-  border: 0;
-  width: 100%;
-  padding-inline: 12px;
-  font-size: 10px;
-  gap: 6px;
-  justify-content: space-between;
-  white-space: normal;
-  text-align: left;
-}
-.action-mission > .button:hover {
-  background: #30382c;
-}
-.action-mission.claimed > .button {
-  background: #243321;
-  color: #b8d7aa;
-  opacity: 1;
-}
-.action-missions-note {
-  font-size: 9px;
-  line-height: 1.7;
-  color: #aeb4ab;
-  margin-top: 19px;
-}
 .opportunity-card.with-cover {
   display: flex;
   flex-direction: column;
@@ -330,8 +221,7 @@
   outline: 2px solid var(--green);
   outline-offset: 3px;
 }
-.opportunity-card.with-cover button:focus-visible,
-.action-missions button:focus-visible {
+.opportunity-card.with-cover button:focus-visible {
   outline-color: #28f041;
   outline-offset: 3px;
 }
@@ -373,13 +263,6 @@
     transform: scale(1.035);
   }
 }
-@media (min-width: 1051px) and (max-width: 1250px) {
-  .nm-dashboard
-    .dashboard-opportunities
-    > .opportunity-card.with-cover:last-child {
-    grid-column: auto;
-  }
-}
 @media (max-width: 760px) {
   .topbar-actions {
     gap: 6px;
@@ -403,30 +286,6 @@
   }
   .mobile-brand img {
     width: 116px;
-  }
-  .action-missions {
-    padding: 22px 18px;
-    border-top-right-radius: 12px;
-  }
-  .action-missions h2 {
-    font-size: 23px;
-  }
-  .action-missions-stamp {
-    font-size: 13px;
-  }
-  .action-missions-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    margin-top: 23px;
-  }
-  .action-mission > small {
-    padding-bottom: 15px;
-  }
-  .action-mission > .button {
-    font-size: 12px;
-  }
-  .nm-dashboard .dashboard-opportunities {
-    gap: 16px;
   }
   .opportunity-visual {
     height: 180px;
@@ -469,15 +328,6 @@
   }
   .notifications-trigger {
     width: 26px;
-  }
-  .action-missions {
-    padding: 21px 16px;
-  }
-  .action-missions h2 {
-    font-size: 22px;
-  }
-  .action-missions-stamp {
-    display: none;
   }
 }
 }

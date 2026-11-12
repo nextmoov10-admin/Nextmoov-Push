@@ -118,8 +118,8 @@ test("plan session: amount, metadata, urls, locale", async () => {
     assert.equal(s.metadata?.user_id, p.id);
     assert.equal(s.locale, "fr");
     const site = process.env.NEXT_PUBLIC_SITE_URL;
-    assert.equal(s.success_url, `${site}/?paiement=ok#dashboard`);
-    assert.equal(s.cancel_url, `${site}/?paiement=annule#dashboard`);
+    assert.equal(s.success_url, `${site}/app/?paiement=ok#dashboard`);
+    assert.equal(s.cancel_url, `${site}/app/?paiement=annule#dashboard`);
     // The subscription only exists once paid: its metadata is on the session's setup.
     assert.equal(s.customer, await customerOf(p.id));
   });

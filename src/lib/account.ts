@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { isAuthRetryableFetchError, type User } from "@supabase/supabase-js";
 import { isActiveStatus, type PackId, type PlanId } from "./plans";
 import { getSupabase } from "./supabase";
+import { storedUser } from "./stored-user";
+
+export { storedUser };
 
 export type LedgerEntry = {
   amount: number;
@@ -63,18 +66,6 @@ export async function expireSession(): Promise<never> {
 }
 
 /** A session kept in storage: Supabase reports none when its refresh cannot get through. */
-export function storedUser(): User | null {
-  try {
-    for (const key of Object.keys(localStorage))
-      if (/^sb-.+-auth-token$/.test(key)) {
-        const user = (JSON.parse(localStorage.getItem(key) ?? "{}") as {
-          user?: User;
-        }).user;
-        if (user?.id) return user;
-      }
-  } catch {}
-  return null;
-}
 
 function within<T>(ms: number, work: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;

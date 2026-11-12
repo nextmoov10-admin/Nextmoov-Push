@@ -193,9 +193,9 @@ test("paid pack session credits its Moves once, even replayed", async () => {
       { user_id: user },
     );
     await delivered("checkout.session.completed", paid(session));
-    assert.equal(await balance(user), 25);
+    assert.equal(await balance(user), packs.pack_25.moves);
     await delivered("checkout.session.completed", paid(session));
-    assert.equal(await balance(user), 25);
+    assert.equal(await balance(user), packs.pack_25.moves);
     assert.equal(await customerLink(user), customer);
     await stripe().checkout.sessions.expire(session.id);
   });
@@ -267,7 +267,7 @@ test("a pack without a usable user is acknowledged and credits nothing, unless t
 
     await linkCustomer(user, customer);
     await delivered("checkout.session.completed", paid(session));
-    assert.equal(await balance(user), 50);
+    assert.equal(await balance(user), packs.pack_50.moves);
     await stripe().checkout.sessions.expire(session.id);
   });
 });
@@ -712,7 +712,7 @@ test("after a price change, the old price still renews, credits and syncs; packs
       { user_id: user },
     );
     await delivered("checkout.session.completed", paid(session));
-    assert.equal(await balance(user), 65);
+    assert.equal(await balance(user), 40 + packs.pack_25.moves);
     await stripe().checkout.sessions.expire(session.id);
 
     for (const id of [newPrice.id, packPrice.id])

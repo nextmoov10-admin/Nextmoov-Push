@@ -325,3 +325,15 @@
     transition: none !important;
   }
 }
+
+.auth-offer {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--green);
+  background: rgb(40 240 65 / 0.08);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.auth-offer strong {
+  color: var(--green);
+}

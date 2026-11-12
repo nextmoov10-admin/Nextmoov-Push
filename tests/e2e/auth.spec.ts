@@ -150,7 +150,7 @@ test("Login handles errors, persists session and signs out without importing dem
     .getByLabel("Mot de passe", { exact: true })
     .fill("Unique-password-123");
   await page.getByRole("button", { name: "Me connecter", exact: true }).click();
-  await expect(page).toHaveURL("http://127.0.0.1:3100/");
+  await expect(page).toHaveURL("http://127.0.0.1:3100/app/");
   const accountButton = page.getByRole("button", {
     name: "Mon compte",
     exact: true,
@@ -187,7 +187,7 @@ test("Login handles errors, persists session and signs out without importing dem
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await page.goto("/connexion/");
-  await expect(page).toHaveURL("http://127.0.0.1:3100/");
+  await expect(page).toHaveURL("http://127.0.0.1:3100/app/");
   await page.reload();
   await accountButton.click();
   await expect(menu.getByText(email, { exact: true })).toBeVisible();
@@ -197,7 +197,7 @@ test("Login handles errors, persists session and signs out without importing dem
   await expect(
     page.getByRole("link", { name: "Se connecter ou créer un compte" }),
   ).toBeVisible();
-  await expect(page).toHaveURL("http://127.0.0.1:3100/");
+  await expect(page).toHaveURL("http://127.0.0.1:3100/app/");
   await page.reload();
   await expect(accountButton).toHaveCount(0);
   expect(calls.filter((c) => c.path.includes("/rest/")).length).toBe(0);
@@ -219,7 +219,7 @@ test("Password recovery survives reload, validates matching passwords and clears
   expect(new URL(recover.url).searchParams.get("redirect_to")).toBe(
     "http://127.0.0.1:3100/connexion/",
   );
-  await page.goto("/");
+  await page.goto("/app/");
   await page.goto(
     `/connexion/#access_token=${jwt}&refresh_token=test-refresh-token&expires_in=3600&token_type=bearer&type=recovery`,
   );
@@ -240,7 +240,7 @@ test("Password recovery survives reload, validates matching passwords and clears
   await page
     .getByRole("button", { name: "Enregistrer mon mot de passe" })
     .click();
-  await expect(page).toHaveURL("http://127.0.0.1:3100/");
+  await expect(page).toHaveURL("http://127.0.0.1:3100/app/");
   expect(
     calls.some(
       (c) => c.path.endsWith("/user") && c.body.password === "New-password-123",
@@ -297,7 +297,7 @@ test("Email confirmation opens the app and never enables password recovery", asy
   ).toBeVisible();
   await expect(page).not.toHaveURL(/access_token/);
   await expect(page.getByLabel("Nouveau mot de passe")).toHaveCount(0);
-  await expect(page).toHaveURL("http://127.0.0.1:3100/");
+  await expect(page).toHaveURL("http://127.0.0.1:3100/app/");
   await page.getByRole("button", { name: "Mon compte", exact: true }).click();
   await expect(page.getByText(email, { exact: true })).toBeVisible();
   expect(
@@ -307,4 +307,19 @@ test("Email confirmation opens the app and never enables password recovery", asy
         .analyze()
     ).violations,
   ).toEqual([]);
+});
+
+test("Sign-up points at the field to fix, in French, without losing the input", async ({ page }) => {
+  await page.goto("/connexion/?offre=medium");
+  await expect(page.locator(".auth-steps li").first()).toHaveAttribute("aria-current", "step");
+  await page.getByRole("button", { name: "Créer mon compte gratuit" }).click();
+  await expect(page.locator("#auth-email-error")).toContainText("adresse e-mail valide");
+  await expect(page.locator("#auth-email")).toBeFocused();
+  await expect(page.locator("#auth-email")).toHaveAttribute("aria-invalid", "true");
+  await page.locator("#auth-email").fill("toi@exemple.fr");
+  await expect(page.locator("#auth-email-error")).toHaveCount(0);
+  await page.locator("#auth-password").fill("court");
+  await page.locator("#auth-password").blur();
+  await expect(page.locator("#auth-password-error")).toContainText("8 caractères");
+  await expect(page.locator("#auth-email")).toHaveValue("toi@exemple.fr");
 });

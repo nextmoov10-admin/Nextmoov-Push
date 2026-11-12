@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IconBadge, Credit, Badge, Modal, SectionHeading, Empty } from "./ui";
 import { Network } from "./network";
+import { OfferIntent } from "./offer-intent";
 import { ClubCarousel } from "./club-carousel";
 import { AuthEntry } from "./auth-entry";
 import { GuideBody } from "./guide-body";
 import { PlansPanel } from "./plans-panel";
 import { BillingNotice, SpendConfirm, WalletPanel } from "./wallet-panel";
-import { NextMoveMascot } from "./next-move-mascot";
+import { PitchBackdrop } from "./pitch-backdrop";
+import { PlayerInitials } from "./role-mark";
 import { ContactDetail } from "./contact-detail";
 import { OpportunityDeadline } from "./opportunity-deadline";
 import { openOpportunities, opportunityTiming } from "@/lib/opportunity-time";
@@ -230,6 +232,15 @@ export default function NextMove() {
     window.location.hash = next;
     window.scrollTo({ top: 0, behavior: "instant" });
   };
+  // A new screen takes the focus, as a real page would.
+  const shownScreen = useRef<string | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    const screen = `${view}/${clubId ?? ""}`;
+    if (shownScreen.current !== null && shownScreen.current !== screen)
+      document.getElementById("main-content")?.focus({ preventScroll: true });
+    shownScreen.current = screen;
+  }, [ready, view, clubId]);
   const openOpp = (id: string) => setModal({ type: "opportunity", id });
   const progress = completion(state.profile);
   const p = state.profile;
@@ -352,25 +363,24 @@ export default function NextMove() {
 
   return (
     <div className="app-shell">
+      <title>{`${titles[view]} — NEXT MOVE`}</title>
+      <PitchBackdrop />
       <a href="#main-content" className="skip-link">
         Aller au contenu
       </a>
-      <aside className="sidebar">
+      <aside className="sidebar" aria-label="Menu">
         <button
           className="brand"
           onClick={() => go("dashboard")}
           aria-label="NEXT MOVE, accueil"
         >
           <img
-            src="/images/brand-wordmark.png"
+            src="/images/brand-wordmark-sm.webp"
             alt=""
-            width={1774}
-            height={887}
+            width={360}
+            height={119}
           />
         </button>
-        <div className="sidebar-season">
-          <span className="status-dot" /> SAISON 2026 — 2027
-        </div>
         <span className="nav-label">EXPLORER</span>
         <nav aria-label="Navigation principale">
           {navItems.map(({ id, label, description, icon: Icon }) => (
@@ -416,30 +426,20 @@ export default function NextMove() {
           )}
         </button>
         <div className="sidebar-bottom">
-          <div className="member-card">
-            <span className="member-label">NEXT MOVE / MEMBERSHIP</span>
-            <h3>
-              Une longueur
-              <br />
-              d’avance.
-            </h3>
-            <p>Les services pour aller plus loin dans ton projet.</p>
-            <button onClick={() => setModal({ type: "plans" })}>
-              {plan ? "Mon abonnement" : "Découvrir les offres"}{" "}
-              <ArrowUpRight size={15} />
-            </button>
-          </div>
+          <button
+            className="nav-item"
+            onClick={() => setModal({ type: "plans" })}
+          >
+            <Sparkles size={18} />
+            {plan ? "Mon abonnement" : "Découvrir les offres"}
+          </button>
           <button
             className="nav-item help-link"
             onClick={() => setModal({ type: "help" })}
           >
             <CircleHelp size={18} />
-            Un coup de main ?<ArrowUpRight size={14} />
+            Un coup de main ?
           </button>
-          <div className="sidebar-footer">
-            <span>MAKE YOUR MOVE.</span>
-            <span>© NEXT MOVE 2026</span>
-          </div>
         </div>
       </aside>
 
@@ -456,10 +456,10 @@ export default function NextMove() {
             aria-label="NEXT MOVE, accueil"
           >
             <img
-              src="/images/brand-wordmark.png"
+              src="/images/brand-wordmark-sm.webp"
               alt=""
-              width={1774}
-              height={887}
+              width={360}
+              height={119}
             />
           </button>
           <div className="topbar-actions">
@@ -482,7 +482,9 @@ export default function NextMove() {
               }
             >
               <Coins size={16} />
-              <strong>{credits ?? "—"}</strong>
+              <strong key={credits} className="wallet-count">
+                {credits ?? "—"}
+              </strong>
               <span>Moves</span>
               <Plus size={14} />
             </button>
@@ -512,12 +514,13 @@ export default function NextMove() {
                 {p.photo ? (
                   <img src={p.photo} alt="" />
                 ) : (
-                  <NextMoveMascot role="player" avatar />
+                  <PlayerInitials firstName={p.firstName} lastName={p.lastName} />
                 )}
               </span>
             </button>
           </div>
         </header>
+        <OfferIntent user={user} account={account} />
         <BillingNotice
           phase={payment.phase}
           account={account}
@@ -528,6 +531,7 @@ export default function NextMove() {
 
         <main
           id="main-content"
+          tabIndex={-1}
           className={`main-content view-${view} ${view === "dashboard" ? "nm-dashboard" : ""}`}
         >
           {view === "dashboard" && (
@@ -536,77 +540,49 @@ export default function NextMove() {
                 <div className="dashboard-main">
                   <div className="page-heading">
                     <div>
-                      <span className="eyebrow">TON ESPACE / SAISON 26—27</span>
                       <h1>
                         Bonjour, <span>{p.firstName}.</span>
                       </h1>
+                      <p>Prêt pour ton prochain move ?</p>
                     </div>
                   </div>
-                  <section className="hero" aria-label="Make your move">
+                  <section className="hero" aria-labelledby="hero-title">
                     <div className="hero-content">
-                      <span className="hero-eyebrow">
-                        TA SAISON COMMENCE ICI.
-                      </span>
-                      <h2 aria-label="Make your move.">
-                        <span>MAKE YOUR</span>
-                        <span className="hero-move">
-                          MOVE<span className="hero-stop">.</span>
-                        </span>
+                      <h2 id="hero-title">
+                        Ton prochain club ne viendra pas te chercher.
                       </h2>
-                      <p>
-                        Ton talent mérite une rencontre.
-                        <br />
-                        Provoque la prochaine.
-                      </p>
+                      <p>Trouve le club, débloque le bon contact et appelle.</p>
                       <button
                         className="button primary"
                         onClick={() => go("network")}
                       >
-                        Explorer le réseau <ArrowUpRight size={19} />
+                        Explorer le réseau <ArrowRight size={16} />
                       </button>
                     </div>
-                    <div className="hero-visual" aria-hidden="true">
-                      <img
-                        className="hero-image"
-                        src="/images/football-dusk.webp"
-                        alt=""
-                        fetchPriority="high"
+                    <svg
+                      className="hero-move"
+                      viewBox="0 0 320 200"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <circle className="hero-move-mark" cx="160" cy="100" r="62" />
+                      <path className="hero-move-mark" d="M160 0V200M0 22H320M0 178H320" />
+                      <path
+                        className="hero-move-line"
+                        pathLength="1"
+                        d="M18 170C92 170 92 100 160 100S228 34 296 30"
                       />
-                      <svg
-                        className="move-trajectory"
-                        viewBox="0 0 300 400"
-                        fill="none"
-                      >
-                        <path
-                          className="trajectory-line"
-                          pathLength="1"
-                          d="M-20 330H55Q75 330 86 312L205 112Q216 94 236 94H270"
-                          stroke="currentColor"
-                          strokeWidth="9"
-                          strokeLinecap="round"
-                        />
-                        <circle cx="55" cy="330" r="12" fill="currentColor" />
-                        <circle cx="270" cy="94" r="12" fill="currentColor" />
-                      </svg>
-                      <span className="hero-photo-caption">
-                        UN JOUEUR. UNE CONNEXION.
-                        <br />
-                        UNE OPPORTUNITÉ.
-                      </span>
-                      <span className="hero-visual-index">
-                        LE PROCHAIN MOUVEMENT
-                        <br />
-                        <strong>C’EST LE TIEN.</strong>
-                      </span>
-                    </div>
+                      <circle className="hero-move-start" cx="18" cy="170" r="6" />
+                      <circle className="hero-move-end" cx="296" cy="30" r="8" />
+                    </svg>
                   </section>
                   <div
                     className="career-shortcuts"
                     aria-label="Accès aux contacts et aux opportunités"
                   >
                     <button onClick={() => go("network")}>
-                      <span className="shortcut-index" aria-hidden="true">
-                        01
+                      <span className="shortcut-icon" aria-hidden="true">
+                        <UsersRound size={20} />
                       </span>
                       <span>
                         <strong>Contacter un club</strong>
@@ -615,8 +591,8 @@ export default function NextMove() {
                       <ArrowUpRight size={19} />
                     </button>
                     <button onClick={() => go("opportunities")}>
-                      <span className="shortcut-index" aria-hidden="true">
-                        02
+                      <span className="shortcut-icon" aria-hidden="true">
+                        <Target size={20} />
                       </span>
                       <span>
                         <strong>Répondre à une opportunité</strong>
@@ -669,7 +645,7 @@ export default function NextMove() {
                     </button>
                   </div>
                 </div>
-                <aside className="dashboard-aside">
+                <aside className="dashboard-aside" aria-label="Ton profil">
                   <div className="aside-heading">
                     <span>TON PROFIL</span>
                     <button
@@ -702,7 +678,6 @@ export default function NextMove() {
                   <span />
                 </div>
                 <div>
-                  <span className="eyebrow">OPPORTUNITÉS</span>
                   <h3>Essais, stages et recrutements.</h3>
                   <p>Les clubs qui cherchent, avec des places limitées.</p>
                 </div>
@@ -721,7 +696,6 @@ export default function NextMove() {
             <>
               <div className="page-heading">
                 <div>
-                  <span className="eyebrow">EXPLORER / OPPORTUNITÉS</span>
                   <h1>
                     {view === "favorites"
                       ? "Mes favoris."
@@ -862,7 +836,6 @@ export default function NextMove() {
             <>
               <div className="page-heading">
                 <div>
-                  <span className="eyebrow">MON ESPACE / PROFIL JOUEUR</span>
                   <h1>Mon profil.</h1>
                 </div>
                 <div className="heading-buttons">
@@ -1050,7 +1023,6 @@ export default function NextMove() {
             <>
               <div className="page-heading">
                 <div>
-                  <span className="eyebrow">MON ESPACE / SUIVI</span>
                   <h1>Mes démarches.</h1>
                 </div>
                 <Badge color="mint">
@@ -1168,9 +1140,6 @@ export default function NextMove() {
             <>
               <div className="page-heading">
                 <div>
-                  <span className="eyebrow">
-                    RESSOURCES / LES GUIDES NEXT MOVE
-                  </span>
                   <h1>Le vestiaire.</h1>
                   <p>CV, prise de contact, préparation aux essais.</p>
                 </div>
@@ -1224,9 +1193,6 @@ export default function NextMove() {
           )}
 
           <footer className="content-footer">
-            <span>
-              NEXT MOVE <i>↗</i> MAKE YOUR MOVE.
-            </span>
             <button onClick={() => setModal({ type: "help" })}>
               À propos de cet aperçu <ArrowUpRight size={13} />
             </button>
@@ -1264,7 +1230,13 @@ export default function NextMove() {
                       ? "Mes Moves"
                       : modal.type === "spend"
                         ? "Confirmation"
-                        : "NEXT MOVE"
+                        : modal.type === "notifications"
+                          ? "Notifications"
+                          : modal.type === "more"
+                            ? "Mon espace"
+                            : modal.type === "help"
+                              ? "À propos"
+                              : "NEXT MOVE"
           }
           onClose={() => setModal(null)}
           wide={modal.type === "onboarding" || modal.type === "opportunity"}

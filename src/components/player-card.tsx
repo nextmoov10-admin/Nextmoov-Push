@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { NextMoveMascot } from "./next-move-mascot";
+import { useState, type PointerEvent } from "react";
+import { PlayerInitials } from "./role-mark";
 import { ArrowUpRight, Camera, Check, LockKeyhole } from "lucide-react";
 import type { Profile } from "@/lib/demo";
 import type { CardStyle } from "@/lib/career";
@@ -23,6 +23,21 @@ export function ProfileCard({
   xp?: number;
 }) {
   const [face, setFace] = useState<"card" | "pitch">("card");
+  // The card leans toward the pointer. Touch and reduced motion keep it still.
+  const tilt = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - box.left) / box.width;
+    const y = (e.clientY - box.top) / box.height;
+    e.currentTarget.style.setProperty("--tilt-x", `${(0.5 - y) * 7}deg`);
+    e.currentTarget.style.setProperty("--tilt-y", `${(x - 0.5) * 7}deg`);
+    e.currentTarget.style.setProperty("--glare-x", `${x * 100}%`);
+    e.currentTarget.style.setProperty("--glare-y", `${y * 100}%`);
+  };
+  const untilt = (e: PointerEvent<HTMLDivElement>) => {
+    for (const name of ["--tilt-x", "--tilt-y", "--glare-x", "--glare-y"])
+      e.currentTarget.style.removeProperty(name);
+  };
   const position = profile.position.startsWith("Milieu")
     ? "MC"
     : profile.position === "Gardien"
@@ -60,11 +75,11 @@ export function ProfileCard({
         </button>
         <span>26 / 27</span>
       </div>
-      <div className="fut-card">
+      <div className="fut-card" onPointerMove={tilt} onPointerLeave={untilt}>
         <div className="fut-card-header">
           <img
             className="card-wordmark"
-            src="/images/brand-wordmark.png"
+            src="/images/brand-wordmark-sm.webp"
             alt="NEXT MOVE"
           />
           <span className="card-edition">26—27</span>
@@ -90,7 +105,10 @@ export function ProfileCard({
                 />
               ) : (
                 <div className="player-default-portrait" aria-hidden="true">
-                  <NextMoveMascot role="player" closeUp />
+                  <PlayerInitials
+                    firstName={profile.firstName}
+                    lastName={profile.lastName}
+                  />
                 </div>
               )}
               <button className="portrait-edit" onClick={onPhoto}>

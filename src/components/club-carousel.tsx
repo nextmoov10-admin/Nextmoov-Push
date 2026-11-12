@@ -39,7 +39,6 @@ export function ClubCarousel({
     <section className="dashboard-discover club-carousel" aria-label="Réseau">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">LE RÉSEAU</span>
           <h2>Les clubs à explorer</h2>
         </div>
         <div className="club-carousel-actions">

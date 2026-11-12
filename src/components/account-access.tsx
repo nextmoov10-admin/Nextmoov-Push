@@ -1,15 +1,22 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { PitchBackdrop } from "./pitch-backdrop";
 import type { User } from "@supabase/supabase-js";
 import { ArrowLeft, ArrowUpRight, Eye, EyeOff } from "lucide-react";
-import { NextMoveMascot } from "./next-move-mascot";
 import { authError, authRedirectUrl, getSupabase } from "@/lib/supabase";
+import { isOffer, saveOfferIntent, type OfferId } from "@/lib/offer-intent";
+import { formatPrice, packs, plans } from "@/lib/plans";
 
 type Mode = "login" | "signup" | "forgot" | "reset";
 const recoveryKey = "nextmove.auth.recovery";
 
-export function AccountAccess() {
+const offerLabel = (offer: OfferId) =>
+  Object.hasOwn(plans, offer)
+    ? `${plans[offer as keyof typeof plans].name} · ${formatPrice(plans[offer as keyof typeof plans].priceCents)} par mois`
+    : `${packs[offer as keyof typeof packs].moves} Moves · ${formatPrice(packs[offer as keyof typeof packs].priceCents)}`;
+
+export function AccountAccess({ visual }: { visual?: ReactNode }) {
   const [mode, setMode] = useState<Mode>("signup");
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -20,7 +27,24 @@ export function AccountAccess() {
   const [confirm, setConfirm] = useState("");
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const errorBox = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error) errorBox.current?.focus();
+  }, [error]);
   const [notice, setNotice] = useState("");
+  const [offer, setOffer] = useState<OfferId | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const chosen = params.get("offre");
+    if (isOffer(chosen)) {
+      saveOfferIntent(chosen);
+      setOffer(chosen);
+    }
+    if (params.get("mode") === "connexion") setMode("login");
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -89,7 +113,23 @@ export function AccountAccess() {
     setVisible(false);
     setError("");
     setNotice("");
+    setEmailError("");
+    setPasswordError("");
   }
+
+  const asksEmail = mode !== "reset";
+  const asksPassword = mode !== "forgot";
+  const newPassword = mode === "signup" || mode === "reset";
+  const emailProblem = () =>
+    /^\S+@\S+\.\S+$/.test(email.trim())
+      ? ""
+      : "Indique une adresse e-mail valide, par exemple toi@exemple.fr.";
+  const passwordProblem = () =>
+    !password
+      ? "Indique ton mot de passe."
+      : newPassword && password.length < 8
+        ? "Ton mot de passe doit faire au moins 8 caractères."
+        : "";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -98,6 +138,14 @@ export function AccountAccess() {
     if (!client) return;
     setError("");
     setNotice("");
+    const badEmail = asksEmail ? emailProblem() : "";
+    const badPassword = asksPassword ? passwordProblem() : "";
+    setEmailError(badEmail);
+    setPasswordError(badPassword);
+    if (badEmail || badPassword) {
+      document.getElementById(badEmail ? "auth-email" : "auth-password")?.focus();
+      return;
+    }
     if (mode === "reset" && password !== confirm) {
       setError("Les deux mots de passe doivent être identiques.");
       return;
@@ -149,7 +197,7 @@ export function AccountAccess() {
 
   useEffect(() => {
     if (!loading && user && mode !== "reset" && !busy) {
-      window.location.replace("/");
+      window.location.replace("/app/");
     }
   }, [loading, user, mode, busy]);
 
@@ -165,36 +213,43 @@ export function AccountAccess() {
           : "Un nouveau départ.";
   return (
     <div className="auth-shell">
+      <PitchBackdrop />
       <header className="auth-header">
         <a className="auth-brand" href="/" aria-label="NEXT MOVE — accueil">
           <img
-            src="/images/brand-wordmark.png"
+            src="/images/brand-wordmark-sm.webp"
             alt="NEXT MOVE"
-            width="1774"
-            height="887"
+            width="360"
+            height="119"
           />
         </a>
-        <a className="auth-back" href="/">
+        <a className="auth-back" href="/app/">
           <ArrowLeft size={16} />
           <span>Explorer l’aperçu</span>
         </a>
       </header>
       <main id="main-content" className="auth-layout">
         <section className="auth-story" aria-labelledby="auth-title">
-          <span className="eyebrow">LE TERRAIN T’ATTEND</span>
           <h1 id="auth-title">{title}</h1>
+          {offer && (
+            <>
+              <p className="auth-offer">
+                Offre choisie : <strong>{offerLabel(offer)}</strong>
+                <br />
+                Le paiement suit la création de ton compte.
+              </p>
+              <ol className="auth-steps" aria-label="Les étapes">
+                <li aria-current="step">Ton compte</li>
+                <li>Paiement</li>
+                <li>Tes Moves</li>
+              </ol>
+            </>
+          )}
           <p>
-            Les bons contacts. Les bonnes opportunités.
-            <br />À toi de faire le prochain pas.
+            Les bons contacts. Les bonnes opportunités. À toi de faire le
+            prochain pas.
           </p>
-          <div className="auth-illustration">
-            <NextMoveMascot role="coach" />
-            <span>NEXT MOVE / FOOTBALL CONNECTIONS</span>
-          </div>
-          <div className="auth-story-footer">
-            <span>01 — REJOINS LE CLUB</span>
-            <span>À TON RYTHME.</span>
-          </div>
+          {visual}
         </section>
         <section className="auth-panel" aria-label="Accès au compte">
           {loading ? (
@@ -251,7 +306,17 @@ export function AccountAccess() {
                           ? "Indique ton e-mail pour recevoir un lien de récupération."
                           : "Au moins 8 caractères pour protéger ton compte."}
                   </p>
-                  <form onSubmit={submit} className="auth-form">
+              {error && (
+                <p className="auth-feedback auth-error" role="alert" ref={errorBox} tabIndex={-1}>
+                  {error}
+                </p>
+              )}
+              {notice && (
+                <p className="auth-feedback" role="status">
+                  {notice}
+                </p>
+              )}
+                  <form onSubmit={submit} className="auth-form" noValidate>
                     {mode !== "reset" && (
                       <label htmlFor="auth-email">
                         Adresse e-mail
@@ -263,10 +328,21 @@ export function AccountAccess() {
                           required
                           maxLength={254}
                           value={email}
-                          onChange={(event) => setEmail(event.target.value)}
+                          onChange={(event) => {
+                            setEmail(event.target.value);
+                            if (emailError) setEmailError("");
+                          }}
+                          onBlur={() => setEmailError(email ? emailProblem() : "")}
+                          aria-invalid={emailError ? true : undefined}
+                          aria-describedby={emailError ? "auth-email-error" : undefined}
                           disabled={busy}
                           placeholder="toi@exemple.fr"
                         />
+                        {emailError && (
+                          <small className="auth-field-error" id="auth-email-error">
+                            {emailError}
+                          </small>
+                        )}
                       </label>
                     )}
                     {mode !== "forgot" && (
@@ -289,12 +365,19 @@ export function AccountAccess() {
                             minLength={mode === "login" ? undefined : 8}
                             required
                             value={password}
-                            onChange={(event) =>
-                              setPassword(event.target.value)
-                            }
+                            onChange={(event) => {
+                              setPassword(event.target.value);
+                              if (passwordError) setPasswordError("");
+                            }}
+                            onBlur={() => setPasswordError(password ? passwordProblem() : "")}
+                            aria-invalid={passwordError ? true : undefined}
                             disabled={busy}
                             aria-describedby={
-                              mode === "signup" ? "password-hint" : undefined
+                              passwordError
+                                ? "auth-password-error"
+                                : mode === "signup"
+                                  ? "password-hint"
+                                  : undefined
                             }
                           />
                           <button
@@ -311,6 +394,11 @@ export function AccountAccess() {
                           </button>
                         </span>
                       </div>
+                    )}
+                    {passwordError && (
+                      <small className="auth-field-error" id="auth-password-error">
+                        {passwordError}
+                      </small>
                     )}
                     {mode === "signup" && (
                       <small id="password-hint">
@@ -370,16 +458,6 @@ export function AccountAccess() {
                     </button>
                   )}
                 </>
-              )}
-              {error && (
-                <p className="auth-feedback auth-error" role="alert">
-                  {error}
-                </p>
-              )}
-              {notice && (
-                <p className="auth-feedback" role="status">
-                  {notice}
-                </p>
               )}
             </>
           )}

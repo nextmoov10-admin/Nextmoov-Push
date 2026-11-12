@@ -288,13 +288,19 @@ test("Plans, packs and locker access follow the offer grid", () => {
     ],
   );
   assert.deepEqual(
-    Object.entries(packs).map(([k, p]) => [k, p.moves, p.priceCents]),
+    Object.entries(packs).map(([k, p]) => [k, p.moves, p.bonus, p.priceCents]),
     [
-      ["pack_10", 10, 1000],
-      ["pack_25", 25, 2500],
-      ["pack_50", 50, 5000],
+      ["pack_10", 10, 0, 1000],
+      ["pack_25", 27, 2, 2500],
+      ["pack_50", 55, 5, 5000],
     ],
   );
+  // A subscription Move always stays cheaper than a top-up Move.
+  const starterRate = plans.starter.priceCents / plans.starter.moves;
+  for (const p of Object.values(packs)) {
+    assert.ok(p.priceCents / p.moves > starterRate);
+    assert.equal(p.moves - p.bonus, p.priceCents / 100);
+  }
   assert.equal(isActiveStatus("past_due"), true);
   assert.equal(hasLockerAccess("starter", "active"), false);
   assert.equal(hasLockerAccess("medium", "past_due"), true);

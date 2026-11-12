@@ -15,10 +15,21 @@ const scanPage = async (page: Page) => {
   ).toEqual([]);
 };
 
+test("The country filter narrows clubs and regions", async ({ page }) => {
+  await page.goto("/app/#network");
+  const country = page
+    .locator(".network-field", { hasText: /^Pays/ })
+    .locator("select");
+  await expect(country).toHaveValue("Tous les pays");
+  await country.selectOption("France");
+  await expect(page.locator(".club-card")).toHaveCount(7);
+  await expect(page.getByLabel("Région du club")).toContainText("Bretagne");
+});
+
 test("Filters lead to a club, the club lists its staff, a contact is bought", async ({
   page,
 }) => {
-  await page.goto("/#network");
+  await page.goto("/app/#network");
   await expect(page.locator(".club-card")).toHaveCount(7);
   await page.getByLabel("Région du club").selectOption("Auvergne-Rhône-Alpes");
   await page.getByRole("button", { name: "Filtres", exact: true }).click();
@@ -86,14 +97,14 @@ test("Filters lead to a club, the club lists its staff, a contact is bought", as
 test("Back returns from a club to the list with its filters, a wrong club opens the list", async ({
   page,
 }) => {
-  await page.goto("/#network");
+  await page.goto("/app/#network");
   await page.getByLabel("Région du club").selectOption("Bretagne");
   await page.getByRole("button", { name: "Voir le club" }).click();
   await expect(page.locator(".club-header")).toContainText("Stade d’Armor");
   await page.goBack();
   await expect(page.locator(".club-card")).toHaveCount(1);
   await expect(page.getByLabel("Région du club")).toHaveValue("Bretagne");
-  await page.goto("/#network/inconnu");
+  await page.goto("/app/#network/inconnu");
   await expect(page.locator(".network-search")).toBeVisible();
 });
 
@@ -105,7 +116,7 @@ test("Freemium works at zero Moves and Premium remains blocked", async ({
       localStorage.setItem("nextmove.prototype.v1", JSON.stringify(state)),
     { ...initialState, credits: 0 },
   );
-  await page.goto("/#network/fc-horizon");
+  await page.goto("/app/#network/fc-horizon");
   await page
     .locator(".connection-card")
     .first()
@@ -140,7 +151,7 @@ test("Freemium works at zero Moves and Premium remains blocked", async ({
 test("Club search is immediate, understands unaccented terms and keeps filters visible", async ({
   page,
 }) => {
-  await page.goto("/#network");
+  await page.goto("/app/#network");
   await expect(
     page
       .locator(".club-card")
@@ -170,4 +181,11 @@ test("Club search is immediate, understands unaccented terms and keeps filters v
     .getByRole("button", { name: "Retirer le filtre Téléphone" })
     .click();
   await expect(page.locator(".club-card")).toHaveCount(5);
+});
+
+test("A contact is shown by their role, never by an invented face", async ({ page }) => {
+  await page.goto("/app/#network");
+  await page.getByRole("button", { name: "Voir le club" }).first().click();
+  await expect(page.locator(".connection-card .role-mark").first()).toBeVisible();
+  await expect(page.locator(".nm-mascot")).toHaveCount(0);
 });

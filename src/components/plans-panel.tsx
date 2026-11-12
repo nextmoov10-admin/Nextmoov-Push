@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import type { User } from "@supabase/supabase-js";
-import { ArrowUpRight, Check, Minus } from "lucide-react";
+import { ArrowUpRight, Check, Coins, Minus } from "lucide-react";
 import {
   currentPlan,
   formatDate,
@@ -11,6 +11,7 @@ import {
 } from "@/lib/account";
 import {
   formatPrice,
+  bestPack,
   packs,
   plans,
   type PackId,
@@ -35,21 +36,26 @@ export function PackStrip({
     <section className="pack-strip" aria-labelledby="pack-strip-title">
       <div className="pack-strip-head">
         <h3 id="pack-strip-title">Recharger</h3>
-        <span>1 Move = {formatPrice(100)}</span>
+        <span>Jusqu’à {packs[bestPack].bonus} Moves offerts</span>
       </div>
       <div className="pack-tiles">
         {packIds.map((id) => {
-          const { moves, priceCents } = packs[id];
+          const { moves, bonus, priceCents } = packs[id];
           return (
             <button
               key={id}
-              className="pack-tile"
-              aria-label={`Acheter ${moves} Moves pour ${formatPrice(priceCents)}`}
+              className={id === bestPack ? "pack-tile is-best" : "pack-tile"}
+              aria-label={`Acheter ${moves} Moves pour ${formatPrice(priceCents)}${bonus ? `, dont ${bonus} offerts` : ""}`}
               disabled={disabled || billing.busy !== null}
               onClick={() => billing.buy(id)}
               style={{ "--fill": `${(moves / biggestPack) * 100}%` } as React.CSSProperties}
             >
+              <Coins size={18} aria-hidden="true" />
+              {id === bestPack && <em className="pack-best">Top offre</em>}
               <strong>+{moves}</strong>
+              <small className={bonus ? "pack-bonus" : "pack-bonus is-empty"}>
+                {bonus ? `+${bonus} offerts` : "Moves"}
+              </small>
               <span>{billing.busy === id ? "Un instant…" : formatPrice(priceCents)}</span>
             </button>
           );
@@ -136,8 +142,7 @@ export function PlansPanel({
   return (
     <div className="offers">
       <header className="offers-head">
-        <span className="eyebrow">NEXT MOVE / MEMBERSHIP</span>
-        <h2>Les offres.</h2>
+        <h2>Les offres</h2>
       </header>
       <SubscriptionStatus account={account} billing={billing} />
       <div className="plan-grid">
@@ -149,15 +154,13 @@ export function PlansPanel({
             <h3>Gratuit</h3>
             {known && !plan && <span className="plan-current">Ton offre</span>}
           </header>
-          <p className="plan-moves">
-            <strong>0</strong>
-            <span>
-              Move <br />
-              par mois
-            </span>
-          </p>
           <p className="plan-price">
             {formatPrice(0)} <small>sans abonnement</small>
+          </p>
+          <p className="plan-moves">
+            <Coins size={18} aria-hidden="true" />
+            <strong>0 Move</strong>
+            <span>par mois</span>
           </p>
           <ul>
             <li>
@@ -192,17 +195,19 @@ export function PlansPanel({
             >
               <header>
                 <h3>{offer.name}</h3>
-                {current && <span className="plan-current">Ton offre</span>}
+                {current ? (
+                  <span className="plan-current">Ton offre</span>
+                ) : (
+                  id === "medium" && <span className="plan-advised">Recommandé</span>
+                )}
               </header>
-              <p className="plan-moves">
-                <strong>{offer.moves}</strong>
-                <span>
-                  Moves <br />
-                  par mois
-                </span>
-              </p>
               <p className="plan-price">
                 {formatPrice(offer.priceCents)} <small>par mois</small>
+              </p>
+              <p className="plan-moves">
+                <Coins size={18} aria-hidden="true" />
+                <strong>{offer.moves} Moves</strong>
+                <span>par mois</span>
               </p>
               <ul>
                 <li className={offer.lockerAccess ? "" : "is-off"}>

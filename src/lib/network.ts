@@ -37,6 +37,7 @@ export const contactTier = (tier: ContactTier) =>
 export const contactChannel = (c: Contact) =>
   c.channel === "phone" ? "Téléphone" : "E-mail";
 export type NetworkFilters = {
+  country: string;
   region: string;
   category: string;
   level: string;
@@ -45,6 +46,7 @@ export type NetworkFilters = {
   tier: string;
 };
 export const initialNetworkFilters: NetworkFilters = {
+  country: "Tous les pays",
   region: "Toutes les régions",
   category: "Toutes les catégories",
   level: "Tous les niveaux",
@@ -86,6 +88,8 @@ export function networkMatches(c: Contact, filters: NetworkFilters) {
     .split(/\s+/)
     .every((word) => searchable.includes(word));
   return (
+    (filters.country === "Tous les pays" ||
+      clubCountry(clubOf(c)) === filters.country) &&
     (filters.region === "Toutes les régions" || c.region === filters.region) &&
     (filters.category === "Toutes les catégories" ||
       c.category === filters.category ||
@@ -101,6 +105,17 @@ export function networkMatches(c: Contact, filters: NetworkFilters) {
 export function clubTeams(club: Club) {
   return club.categories?.length ? club.categories : clubLevels(club.id);
 }
+export const clubCountry = (club: Club) => club.country ?? "France";
+export const clubCountries = () =>
+  [...new Set(clubs.map(clubCountry))].sort((a, b) => a.localeCompare(b, "fr"));
+export const clubRegions = (country: string) =>
+  [
+    ...new Set(
+      clubs
+        .filter((c) => country === "Tous les pays" || clubCountry(c) === country)
+        .map((c) => c.region),
+    ),
+  ].sort((a, b) => a.localeCompare(b, "fr"));
 export const clubPlace = (club: Club) =>
   [club.city, club.region].filter(Boolean).join(" · ");
 export function clubOf(c: Contact) {

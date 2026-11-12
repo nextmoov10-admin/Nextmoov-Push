@@ -1,0 +1,76 @@
+"use client";
+import { useEffect } from "react";
+
+/**
+ * Scroll reveals, count-up numbers and the header's state. The page is complete without
+ * this file: nothing is hidden until it has run, and reduced motion skips it.
+ */
+export function LandingMotion() {
+  useEffect(() => {
+    const page = document.querySelector<HTMLElement>(".lp");
+    if (!page) return;
+    const onScroll = () => page.classList.toggle("is-scrolled", window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const stop = () => window.removeEventListener("scroll", onScroll);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return stop;
+
+    page.classList.add("lp-motion");
+    const reveal = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-in");
+          reveal.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -6% 0px" },
+    );
+    page.querySelectorAll("[data-reveal], [data-draw]").forEach((el) => reveal.observe(el));
+
+    const frames = new Set<number>();
+    const timers = new Set<number>();
+    const stats = [...page.querySelectorAll<HTMLElement>("[data-count]")];
+    const count = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          count.unobserve(entry.target);
+          const el = entry.target as HTMLElement;
+          const end = Number(el.dataset.count);
+          // One after the other, in step with their appearance.
+          const delay = stats.indexOf(el) * 120;
+          timers.add(
+            window.setTimeout(() => {
+              const start = performance.now();
+              const tick = (now: number) => {
+                const p = Math.min(1, (now - start) / 1400);
+                el.textContent = String(Math.round(end * (1 - (1 - p) ** 3)));
+                if (p < 1) frames.add(requestAnimationFrame(tick));
+              };
+              frames.add(requestAnimationFrame(tick));
+            }, delay),
+          );
+        }
+      },
+      { threshold: 0.6 },
+    );
+    stats.forEach((el) => {
+      el.textContent = "0";
+      count.observe(el);
+    });
+
+    return () => {
+      stop();
+      reveal.disconnect();
+      count.disconnect();
+      frames.forEach(cancelAnimationFrame);
+      timers.forEach(clearTimeout);
+      page.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
+        el.textContent = el.dataset.count ?? el.textContent;
+      });
+      page.classList.remove("lp-motion");
+    };
+  }, []);
+  return null;
+}

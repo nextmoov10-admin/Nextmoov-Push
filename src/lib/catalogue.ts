@@ -131,6 +131,8 @@ export type Club = {
   id: string;
   name: string;
   initials: string;
+  /** France when absent. */
+  country?: string;
   region: string;
   /** Empty when the city could not be confirmed. */
   city: string;

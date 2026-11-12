@@ -44,18 +44,18 @@ const plain = (v: string) =>
     .toLowerCase();
 
 const SIGLES =
-  /^(AC|AF|AJ|AS|ASC|ASM|CA|CS|CSSM|ES|FA|FC|FCSR|GC|GJ|JA|JS|OGC|OM|PSG|RC|RCO|SA|SAG|SC|SCS|SMUC|SO|SP|ST|SU|UF|UJS|US|USSA|APM|AFC|PF|II|III|VF|LOSC|FA|ASPTT|USL|RCS|GFA|SNAF)$/;
-const SMALL = /^(DE|DU|DES|LA|LE|LES|EN|ET|SUR|SOUS|LÈS|LES)$/;
+  /^(AC|AF|AJ|AS|ASC|ASM|CA|CS|CSSM|ES|FA|FC|FCSR|GC|GJ|JA|JS|OGC|OM|PSG|RC|RCO|SA|SAG|SC|SCS|SMUC|SO|SP|ST|SU|UF|UJS|US|USSA|APM|AFC|USM|QRM|SAS|CAS|PF|II|III|VF|LOSC|FA|ASPTT|USL|RCS|GFA|SNAF)$/;
+const SMALL = /^(AU|AUX|DE|DU|DES|LA|LE|LES|EN|ET|SUR|SOUS|LÈS)$/;
 export function clubName(raw: string) {
   return raw
     .split(" ")
     .map((word, i) =>
       word
         .split("-")
-        .map((part) => {
+        .map((part, j) => {
           if (!part) return part;
           if (/\d/.test(part) || SIGLES.test(part)) return part;
-          if (i > 0 && SMALL.test(part)) return part.toLowerCase();
+          if ((i > 0 || j > 0) && SMALL.test(part)) return part.toLowerCase();
           const m = /^([DL]['’])(.+)$/.exec(part);
           const cap = (w: string) => w[0] + w.slice(1).toLowerCase();
           return m ? `${m[1][0].toLowerCase()}’${cap(m[2])}` : cap(part);
@@ -108,7 +108,11 @@ export function classifyRole(raw: string): Kind | null {
     return { role: "Coordination sportive", character: "staff" };
   if (/president|directeur|direction/.test(r))
     return { role: "Direction du club", character: "director" };
-  return { role: "Secrétariat du club", character: "welcome", general: true };
+  return {
+    role: /secret/.test(r) ? "Secrétariat du club" : "Contact du club",
+    character: "welcome",
+    general: true,
+  };
 }
 
 export type Secret = {
@@ -134,6 +138,9 @@ function initials(name: string) {
     .join("")
     .toUpperCase();
 }
+
+/** Clubs playing in a French league from another country. */
+const COUNTRIES: Record<string, string> = { "AS MONACO": "Monaco" };
 
 const slug = (v: string) =>
   plain(v)
@@ -287,6 +294,7 @@ async function main() {
       id,
       name,
       initials: initials(name),
+      ...(COUNTRIES[entry.club] ? { country: COUNTRIES[entry.club] } : {}),
       region: entry.region,
       city: entry.verdict === "fiable" ? clubName(entry.ville ?? "") : "",
       categories: entry.categories.split(/,\s*/).filter(Boolean),

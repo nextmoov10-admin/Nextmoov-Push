@@ -35,14 +35,22 @@ export const plans: Record<
   },
 };
 
+/**
+ * Top-ups. `moves` is what the webhook credits, bonus included; `bonus` is the
+ * part offered on top of 1 Move per euro. Bonuses stay below Starter's rate
+ * (12 Moves for 9,99 €) so a subscription is always the cheaper Move.
+ */
 export const packs: Record<
   PackId,
-  { moves: number; priceCents: number; lookupKey: string }
+  { moves: number; bonus: number; priceCents: number; lookupKey: string }
 > = {
-  pack_10: { moves: 10, priceCents: 1000, lookupKey: "nextmove_pack_10" },
-  pack_25: { moves: 25, priceCents: 2500, lookupKey: "nextmove_pack_25" },
-  pack_50: { moves: 50, priceCents: 5000, lookupKey: "nextmove_pack_50" },
+  pack_10: { moves: 10, bonus: 0, priceCents: 1000, lookupKey: "nextmove_pack_10" },
+  pack_25: { moves: 27, bonus: 2, priceCents: 2500, lookupKey: "nextmove_pack_25" },
+  pack_50: { moves: 55, bonus: 5, priceCents: 5000, lookupKey: "nextmove_pack_50" },
 };
+
+/** The top-up flagged "Meilleure offre": the lowest price per Move. */
+export const bestPack: PackId = "pack_50";
 
 /** "9,99 €", "10 €": no decimals on a round amount. */
 export function formatPrice(cents: number): string {
