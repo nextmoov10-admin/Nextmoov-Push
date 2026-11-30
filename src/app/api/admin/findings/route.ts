@@ -34,12 +34,17 @@ const text = (v: unknown, max: number) =>
   typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
 
 /** What the reviewer is looking at: a kind of finding, a search, and how many clubs are shown. */
-// « ia »: what a model read again, whatever the sorting says of it.
-type View = { bucket: "all" | "ia" | FindingBucket; q: string; limit: number };
+// The queue to check holds what went through the whole method: a visit, then the reading by a
+// model. « all », « sure », « check » and « aside » (off topic or kept aside) look inside it.
+// « unread » is everything else: found by the engine, not read by a model yet. When « unread »
+// is empty, the whole search has been through the method.
+type Shelf = "all" | "sure" | "check" | "aside" | "unread";
+type View = { bucket: Shelf; q: string; limit: number };
+const wasRead = (f: { methods: string[] }) => f.methods.includes("ia");
 const firstView: View = { bucket: "all", q: "", limit: 12 };
 function viewOf(raw: unknown): View {
   const v = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
-  const bucket = ["sure", "check", "off", "hold", "ia"].find((b) => b === v.bucket) as FindingBucket | "ia" | undefined;
+  const bucket = ["sure", "check", "aside", "unread"].find((b) => b === v.bucket) as Shelf | undefined;
   const limit = Number(v.limit);
   return { bucket: bucket ?? "all", q: text(v.q, 80), limit: Number.isInteger(limit) && limit > 0 ? Math.min(limit, 200) : 12 };
 }
@@ -71,7 +76,13 @@ async function heavyData() {
     ]);
     const failed = pages.find((p) => p.error);
     if (failed?.error) throw failed.error;
-    const fresh: Heavy = { at: Date.now(), clubs, pending: pages.flatMap((p) => (p.data ?? []) as Finding[]) };
+    // What a model read is the queue to check: all of it is there, whatever its score.
+    const read = await everyRow<Finding>((from, to) =>
+      admin.from("contact_findings").select("*").eq("status", "pending").contains("methods", ["ia"]).order("id").range(from, to),
+    );
+    const best = pages.flatMap((p) => (p.data ?? []) as Finding[]);
+    const have = new Set(read.map((f) => f.id));
+    const fresh: Heavy = { at: Date.now(), clubs, pending: [...read, ...best.filter((f) => !have.has(f.id))] };
     heavy = fresh;
     return fresh;
   })().finally(() => {
@@ -154,18 +165,19 @@ async function queue(view: View = firstView) {
   const byKey = new Map(clubList.map((c) => [c.club_key, c]));
   const twins = duplicatesOf(pool, (key) => byKey.get(key)?.name ?? key);
   const sorted: Record<string, { bucket: FindingBucket; why: string }> = {};
-  const counts = { sure: 0, check: 0, off: 0, hold: 0, ia: 0 };
+  const counts = { all: 0, sure: 0, check: 0, aside: 0, unread: 0 };
+  const shelfOf = (f: Finding): Exclude<Shelf, "all"> =>
+    !wasRead(f) ? "unread" : sorted[f.id].bucket === "sure" ? "sure" : sorted[f.id].bucket === "check" ? "check" : "aside";
   for (const f of pool) {
     const club = byKey.get(f.club_key);
-    const verdict = findingBucket(f, { site: club?.site ?? "", agency: club?.origin === "agence", note: club?.note }, twins.get(f.id));
-    sorted[f.id] = verdict;
-    counts[verdict.bucket]++;
-    if (f.methods.includes("ia")) counts.ia++;
+    sorted[f.id] = findingBucket(f, { site: club?.site ?? "", agency: club?.origin === "agence", note: club?.note }, twins.get(f.id));
+    counts[shelfOf(f)]++;
+    if (wasRead(f)) counts.all++;
   }
   const offerKeys = new Set(view.bucket === "all" ? ((offers.data ?? []) as { club_key: string }[]).map((o) => o.club_key) : []);
   const inClub = new Map<string, Finding[]>();
   for (const f of pool) {
-    if (view.bucket === "ia" ? !f.methods.includes("ia") : view.bucket !== "all" && sorted[f.id].bucket !== view.bucket) continue;
+    if (view.bucket === "all" ? !wasRead(f) : shelfOf(f) !== view.bucket) continue;
     inClub.set(f.club_key, [...(inClub.get(f.club_key) ?? []), f]);
   }
   const namedKeys = new Set(named.map((c) => c.club_key));
@@ -185,6 +197,8 @@ async function queue(view: View = firstView) {
   for (const c of builtInCatalogue().clubs) catalogue.set(c.id, c);
   for (const r of rows) if (r.kind === "club") catalogue.set(r.id, r.data as unknown as Club);
   const [pendingCount, approved, rejected, month] = counted.map((r) => r.count ?? 0);
+  // The screen holds the best of what was not read: the true number is the whole queue's.
+  counts.unread = Math.max(counts.unread, pendingCount - counts.all);
   const totals = { pending: pendingCount, approved, rejected, month };
   // The search follows tens of thousands of sites: the page gets the ones it shows (something
   // to check, added by hand, an agency) and a first screen of the others, with the totals.

@@ -22,8 +22,8 @@ async function mockAdmin(page: Page, { admin = true } = {}) {
         { club_key: "fc-ferme", name: "FC Fermé", region: "Bretagne", site: "https://fc-ferme.example.org/", logo_url: null, platform: null, status: "blocked", pages: 0, note: "protection anti-robot (403)", last_crawl: "2026-10-22T03:10:00Z", inCatalogue: false, logo: null, country: "France", city: "", origin: "liste" },
       ],
       findings: [
-        { id: "f1", club_key: "stade-d-armor", kind: "phone", value: "06 39 98 00 11", mobile: true, person_name: "Paul Durand", role_raw: "Entraîneur U17", source_url: "https://stade-armor.example.org/staff", methods: ["tel_mailto"], score: 0.8 },
-        { id: "f2", club_key: "stade-d-armor", kind: "email", value: "tresorier@stade-armor.example.org", mobile: false, person_name: "", role_raw: "Trésorier", source_url: "https://stade-armor.example.org/bureau", methods: ["regex"], score: 0.5 },
+        { id: "f1", club_key: "stade-d-armor", kind: "phone", value: "06 39 98 00 11", mobile: true, person_name: "Paul Durand", role_raw: "Entraîneur U17", source_url: "https://stade-armor.example.org/staff", methods: ["tel_mailto", "ia", "accord"], score: 0.8 },
+        { id: "f2", club_key: "stade-d-armor", kind: "email", value: "tresorier@stade-armor.example.org", mobile: false, person_name: "", role_raw: "Trésorier", source_url: "https://stade-armor.example.org/bureau", methods: ["regex", "ia", "accord"], score: 0.5 },
       ],
       offers: [
         { id: "o1", club_key: "stade-d-armor", title: "Journée de détection U17", excerpt: "Le club organise une journée de détection pour les joueurs nés en 2010 et 2011.", date_text: "14 juin 2027", source_url: "https://stade-armor.example.org/detection" },
@@ -451,18 +451,24 @@ test("An admin checks what the scraper found, validates and rejects", async ({ p
 
 test("The queue is sorted by itself, and the sure contacts are validated in one go", async ({ page }) => {
   const state = await mockAdmin(page);
-  // An address at the club's own domain, only read in the text of a page: sure all the same.
-  state.queue.findings.push({ id: "f3", club_key: "stade-d-armor", kind: "email", value: "contact@stade-armor.example.org", mobile: false, person_name: "", role_raw: "", source_url: "https://stade-armor.example.org/contact", methods: ["regex"], score: 0.3 });
-  state.queue.findings.push({ id: "f4", club_key: "stade-d-armor", kind: "phone", value: "02 99 00 00 00", mobile: false, person_name: "", role_raw: "", source_url: "https://stade-armor.example.org/contact", methods: ["regex"], score: 0.3 });
+  // What a model read: sure when two readings gave the same function, to look at otherwise.
+  // A fifth finding was never read: it waits apart, under « Pas encore relus ».
+  state.queue.findings.push({ ...state.queue.findings[0], id: "f5", value: "06 39 98 00 55", methods: ["regex"], role_raw: "" });
+  state.queue.findings.push({ id: "f3", club_key: "stade-d-armor", kind: "email", value: "contact@stade-armor.example.org", mobile: false, person_name: "", role_raw: "Contact du club", source_url: "https://stade-armor.example.org/contact", methods: ["regex", "ia", "accord"], score: 0.3 });
+  state.queue.findings.push({ id: "f4", club_key: "stade-d-armor", kind: "phone", value: "02 99 00 00 00", mobile: false, person_name: "", role_raw: "", source_url: "https://stade-armor.example.org/contact", methods: ["regex", "ia"], score: 0.3 });
   page.on("dialog", (dialog) => void dialog.accept());
   await page.goto("/admin/");
   await page.getByRole("tab", { name: /À vérifier/ }).click();
   const sort = page.getByRole("group", { name: "Tri des contacts à vérifier" });
   await expect(sort.getByRole("button", { name: /^Sûrs/ })).toContainText("2");
   await expect(sort.getByRole("button", { name: /^À regarder/ })).toContainText("1");
-  await expect(sort.getByRole("button", { name: /^Hors sujet/ })).toContainText("1");
+  await expect(sort.getByRole("button", { name: /^Hors recherche/ })).toContainText("1");
+  await expect(sort.getByRole("button", { name: /^Pas encore relus/ })).toContainText("1");
+  await expect(sort.getByRole("button", { name: /^Tous/ })).toContainText("4");
   const club = page.getByRole("region", { name: "Stade d’Armor" });
-  await expect(club.getByRole("listitem").filter({ hasText: "contact@stade-armor" })).toContainText("Adresse au nom de domaine du site");
+  await expect(club.getByRole("listitem").filter({ hasText: "contact@stade-armor" })).toContainText("Fonction confirmée par deux lectures");
+  // The unread one is not in the queue to check.
+  await expect(club.getByRole("listitem").filter({ hasText: "06 39 98 00 55" })).toHaveCount(0);
   await expect(club.getByRole("listitem").filter({ hasText: "02 99 00 00 00" })).toContainText("À regarder");
   expect(await violations(page)).toEqual([]);
 

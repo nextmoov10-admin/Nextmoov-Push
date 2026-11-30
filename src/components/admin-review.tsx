@@ -49,14 +49,16 @@ const usualRoles = [
 
 /** What the catalogue will show for a role typed by the reviewer. */
 const bucketWords: Record<FindingBucket, string> = { sure: "Sûr", check: "À regarder", off: "Hors sujet", hold: "En réserve" };
+// What went through the whole method (visit, then reading by a model) is the queue to check.
+// The last filter is the rest: found by the engine, still waiting for its reading.
 const bucketFilters = [
   { id: "all", label: "Tous" },
   { id: "sure", label: "Sûrs" },
   { id: "check", label: "À regarder" },
-  { id: "off", label: "Hors sujet" },
-  { id: "hold", label: "En réserve" },
-  { id: "ia", label: "Relus par IA" },
+  { id: "aside", label: "Hors recherche" },
+  { id: "unread", label: "Pas encore relus" },
 ] as const;
+const wasRead = (f: { methods: string[] }) => f.methods.includes("ia");
 /** A batch holds what one request can publish while the admin waits. */
 const BATCH = 60;
 
@@ -159,19 +161,26 @@ export function AdminReview({
     }
     return map;
   }, [queue]);
+  const shelfOf = (f: QueueFinding) => {
+    const b = sorted.get(f.id)?.bucket;
+    return !wasRead(f) ? "unread" : b === "sure" ? "sure" : b === "check" ? "check" : "aside";
+  };
   const counts = useMemo(() => {
     if (queue?.counts) return queue.counts;
-    const n = { sure: 0, check: 0, off: 0, hold: 0, ia: 0 };
-    for (const v of sorted.values()) n[v.bucket]++;
-    for (const f of queue?.findings ?? []) if (f.methods.includes("ia")) n.ia++;
+    const n = { all: 0, sure: 0, check: 0, aside: 0, unread: 0 };
+    for (const f of queue?.findings ?? []) {
+      n[shelfOf(f)]++;
+      if (wasRead(f)) n.all++;
+    }
     return n;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sorted, queue]);
   const groups = useMemo(() => {
     if (!queue) return [];
     const words = plain(query).trim().split(/\s+/).filter(Boolean);
     const byClub = new Map<string, QueueFinding[]>();
     for (const f of queue.findings) {
-      if (bucket === "ia" ? !f.methods.includes("ia") : bucket !== "all" && sorted.get(f.id)?.bucket !== bucket) continue;
+      if (bucket === "all" ? !wasRead(f) : shelfOf(f) !== bucket) continue;
       byClub.set(f.club_key, [...(byClub.get(f.club_key) ?? []), f]);
     }
     const offersOf = new Map<string, QueueOffer[]>();
@@ -377,7 +386,7 @@ export function AdminReview({
               }}
             >
               {b.label}
-              {b.id !== "all" && <span> {(counts[b.id] ?? 0).toLocaleString("fr-FR")}</span>}
+              <span> {(counts[b.id] ?? 0).toLocaleString("fr-FR")}</span>
             </button>
           ))}
         </div>
@@ -416,13 +425,11 @@ export function AdminReview({
           );
         })()}
       </div>
-      {queue.slice && queue.slice.of > queue.slice.read && (
-        <p className="adm-note adm-sort-note">
-          Le moteur a trouvé {queue.slice.of.toLocaleString("fr-FR")} contacts. Cet écran travaille sur les{" "}
-          {queue.slice.read.toLocaleString("fr-FR")} meilleurs ; les suivants arrivent à mesure que tu valides ou rejettes. La recherche,
-          elle, porte sur tous les clubs.
-        </p>
-      )}
+      <p className="adm-note adm-sort-note">
+        {bucket === "unread"
+          ? `Ces contacts ont été trouvés par le moteur mais pas encore relus par l’IA : mieux vaut attendre leur relecture avant de les valider. Quand cette liste est vide, toute la recherche est passée par la méthode complète.`
+          : `Ici, uniquement les contacts passés par la méthode complète : visite du site, puis relecture par l’IA. ${(counts.unread ?? 0).toLocaleString("fr-FR")} autres attendent encore leur relecture, sous « Pas encore relus ».`}
+      </p>
       <p className="adm-note adm-sort-note">
         « Sûr » : le site présente lui-même ce numéro ou cette adresse comme un moyen de joindre le club (lien cliquable, ou adresse à son nom de
         domaine). Rien n’est publié sans ton clic.

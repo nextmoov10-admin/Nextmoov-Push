@@ -191,7 +191,7 @@ export type Queue = {
   /** What the sorting says of each finding shown, and why. */
   sorted?: Record<string, { bucket: "sure" | "check" | "off" | "hold"; why: string }>;
   /** How many findings of each kind wait, among the best of the queue. */
-  counts?: { sure: number; check: number; off: number; hold?: number; ia?: number };
+  counts?: { all: number; sure: number; check: number; aside: number; unread: number };
   /** Clubs that match what the reviewer asked for; `findings` holds the first of them only. */
   groupTotal?: number;
   /** For a club with more findings than the page shows at once: how many wait behind. */
@@ -231,7 +231,7 @@ export type Queue = {
   allCountries: string[];
   totals: { pending: number; approved: number; rejected: number; month: number };
 };
-export type QueueView = { bucket: "all" | "sure" | "check" | "off" | "hold" | "ia"; q: string; limit: number };
+export type QueueView = { bucket: "all" | "sure" | "check" | "aside" | "unread"; q: string; limit: number };
 export const readQueue = (view?: QueueView) =>
   send<Queue>(
     `/api/admin/findings/${view ? `?bucket=${view.bucket}&limit=${view.limit}&q=${encodeURIComponent(view.q)}` : ""}`,
