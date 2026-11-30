@@ -56,8 +56,9 @@ test("the scraper proposes, an admin decides, players only see what was approved
         club: { key, name: `Club Test ${tag}`, region: "Bretagne", site: "https://club-test.example.org/" },
         crawl: { status: "ok", pages: 3, platform: "wordpress", logo_url: "ftp://nope/logo.png", note: "" },
         findings: [
-          { kind: "phone", value: phone.replace(/ /g, ""), person_name: "Paul Durand", role_raw: "Entraîneur U17", source_url: "https://club-test.example.org/staff", methods: ["tel_mailto", "evil"], score: 3 },
-          { kind: "email", value: `Tresorier-${tag}@Club-Test.example.org`, role_raw: "Trésorier", source_url: "https://club-test.example.org/bureau", methods: ["regex"], score: 0.4 },
+          // Read by a model, as everything in the queue to check is: an unread finding waits apart.
+          { kind: "phone", value: phone.replace(/ /g, ""), person_name: "Paul Durand", role_raw: "Entraîneur U17", source_url: "https://club-test.example.org/staff", methods: ["tel_mailto", "evil", "ia"], score: 3 },
+          { kind: "email", value: `Tresorier-${tag}@Club-Test.example.org`, role_raw: "Trésorier", source_url: "https://club-test.example.org/bureau", methods: ["regex", "ia"], score: 0.4 },
           { kind: "phone", value: "12345", source_url: "https://club-test.example.org/" },
           { kind: "email", value: "pas-une-adresse", source_url: "https://club-test.example.org/" },
           { kind: "phone", value: "0639980099", source_url: "javascript:alert(1)" },
@@ -83,7 +84,7 @@ test("the scraper proposes, an admin decides, players only see what was approved
     const call = mine.find((f: { kind: string }) => f.kind === "phone");
     assert.equal(call.value, phone);
     assert.equal(call.mobile, true);
-    assert.deepEqual(call.methods, ["tel_mailto"]);
+    assert.deepEqual(call.methods, ["tel_mailto", "ia"]);
     assert.equal(call.score, 1);
     const club = queue.clubs.find((c: { club_key: string }) => c.club_key === key);
     assert.equal(club.inCatalogue, false);
@@ -191,7 +192,10 @@ test("the scraper proposes, an admin decides, players only see what was approved
     assert.equal(bis.status, "queued");
     // A club without a site of its own is not something to visit.
     assert.ok(!listing.clubs.some((c: { club_key: string }) => c.club_key === `${key}-ter`));
-    const abroad = (await (await readQueue(admin())).json()).findings.find((f: { club_key: string }) => f.club_key === `${key}-ter`);
+    // Given by an open source, never read by a model: it waits under « Pas encore relus ».
+    const unread = new Request(`http://x/api/admin/findings/?q=${tag}&limit=50&fresh=1&bucket=unread`, { headers: { authorization: `Bearer ${token}` } });
+    assert.ok(!(await (await readQueue(admin())).json()).findings.some((f: { club_key: string }) => f.club_key === `${key}-ter`));
+    const abroad = (await (await readQueue(unread)).json()).findings.find((f: { club_key: string }) => f.club_key === `${key}-ter`);
     assert.match(abroad.value, /^\+349123456\d\d$/);
     assert.equal(abroad.mobile, false);
     assert.equal((await review(admin({ action: "set-countries", countries: ["Atlantide"] }))).status, 400);
