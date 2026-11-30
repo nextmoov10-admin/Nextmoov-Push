@@ -1,8 +1,10 @@
 import "server-only";
-import type { PostgrestError } from "@supabase/supabase-js";
+import type { PostgrestError, User } from "@supabase/supabase-js";
 import type Stripe from "stripe";
 import { isActiveStatus, packs, plans, type PackId, type PlanId } from "@/lib/plans";
 import { getAdmin } from "./admin";
+import { isAdmin } from "./content";
+import { grantChosenContact } from "./path-orders";
 import { getStripe } from "./stripe";
 
 const UUID =
@@ -285,6 +287,8 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
   switch (event.type) {
     case "checkout.session.completed":
     case "checkout.session.async_payment_succeeded":
+      // A subscription taken on the public path includes the contact chosen there.
+      await grantChosenContact(event.data.object);
       return creditPack(event.data.object);
     case "checkout.session.async_payment_failed":
       return; // Nothing was credited; nothing to undo.
@@ -295,4 +299,12 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
     case "customer.subscription.deleted":
       return syncSubscription(event.data.object.id);
   }
+}
+
+/** Whether this account may use the member area: an active subscription, or the team. */
+export async function memberAccess(user: User): Promise<boolean> {
+  if (isAdmin(user)) return true;
+  const { data, error } = await readSubscription(user.id);
+  if (error) throw new Error(`subscriptions read: ${error.code}`);
+  return Boolean(data && isActiveStatus(data.status));
 }

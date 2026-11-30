@@ -1,7 +1,7 @@
 /* Compatibility layer. The active visual system is foundation.css. */
 @layer legacy {
 
-/* NEXT MOVE — charcoal, electric green, geometric type. */
+/* NextMoov — charcoal, electric green, geometric type. */
 :root {
   --bg: #0a0a0a;
   --surface: #151515;
@@ -1484,7 +1484,7 @@ h1 > span {
   margin-top: 6px;
 }
 .demo-caption {
-  font-size: 10px !important;
+  font-size: 12px !important;
   color: #868686 !important;
   line-height: 1.8;
 }
@@ -1618,7 +1618,8 @@ h1 > span {
   gap: 7px;
   margin-top: 25px;
 }
-.more-menu > button {
+.more-menu > button,
+.more-menu > a {
   display: flex;
   align-items: center;
   gap: 13px;
@@ -1628,7 +1629,8 @@ h1 > span {
   border-radius: 5px;
   font-size: 13px;
 }
-.more-menu > button > svg:last-child {
+.more-menu > button > svg:last-child,
+.more-menu > a > svg:last-child {
   margin-left: auto;
   color: #9f9f9f;
 }

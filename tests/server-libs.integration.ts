@@ -61,10 +61,10 @@ test("requireUser accepts a valid token", async () => {
 test("getStripe refuses a non test key", () => {
   const saved = process.env.STRIPE_SECRET_KEY;
   try {
-    for (const bad of ["sk_live_abc", "", undefined]) {
+    for (const bad of ["pk_live_abc", "rk_test_abc", "", undefined]) {
       if (bad === undefined) delete process.env.STRIPE_SECRET_KEY;
       else process.env.STRIPE_SECRET_KEY = bad;
-      assert.throws(() => getStripe(), /sk_test_/);
+      assert.throws(() => getStripe(), /sk_test_ or sk_live_/);
     }
     process.env.STRIPE_SECRET_KEY = "sk_test_dummy";
     assert.ok(getStripe());

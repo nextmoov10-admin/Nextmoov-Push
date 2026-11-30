@@ -30,6 +30,8 @@ export function OpportunityCard({
   return (
     <article
       className={`opportunity-card with-cover ${closed ? "is-closed" : ""}`}
+      // The whole card opens, not only its button.
+      onClick={onOpen}
     >
       <div className="opportunity-visual">
         <img
@@ -49,7 +51,10 @@ export function OpportunityCard({
             className={`save-button ${saved ? "saved" : ""}`}
             aria-label={`${saved ? "Retirer" : "Ajouter"} ${opp.club} ${saved ? "des" : "aux"} favoris`}
             aria-pressed={saved}
-            onClick={onSave}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSave();
+            }}
           >
             <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
           </button>
@@ -68,7 +73,7 @@ export function OpportunityCard({
           </div>
         </div>
         <h3>
-          <button onClick={onOpen}>{opp.title}</button>
+          <button>{opp.title}</button>
         </h3>
         <p className="opportunity-position">{opp.position}</p>
         <div className="opportunity-facts">
@@ -90,7 +95,6 @@ export function OpportunityCard({
           <Credit amount={opp.cost} />
           <button
             className={`card-cta ${applied ? "applied" : ""}`}
-            onClick={onOpen}
           >
             {applied
               ? "Candidature envoyée"

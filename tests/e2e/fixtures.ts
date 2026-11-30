@@ -151,3 +151,25 @@ export async function mockBilling(
     );
   return billing;
 }
+
+/** The profile page: from the account menu when signed in, from the bubble otherwise. */
+export async function openProfile(page: Page) {
+  const account = page.getByRole("button", { name: "Mon compte", exact: true });
+  if (await account.isVisible()) {
+    await account.click();
+    await page.getByRole("navigation", { name: "Actions du compte" }).getByRole("button", { name: "Mon profil joueur" }).click();
+  } else await page.getByRole("button", { name: "Ouvrir mon profil" }).click();
+}
+
+/**
+ * The offers window. The subscription button of the top bar is the way in on every screen once
+ * the session is known; while it is not, the side menu or the profile page still lead there.
+ */
+export async function openOffersWindow(page: Page) {
+  const chip = page.locator(".plan-chip");
+  if (await chip.waitFor({ state: "visible", timeout: 1500 }).then(() => true, () => false)) return chip.click();
+  const door = page.getByRole("button", { name: /^(Découvrir les offres|Mon abonnement)$/ });
+  if (await door.first().isVisible()) return door.first().click();
+  await page.getByRole("button", { name: "Ouvrir mon profil" }).click();
+  await door.first().click();
+}

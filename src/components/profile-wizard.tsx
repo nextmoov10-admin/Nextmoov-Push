@@ -8,7 +8,7 @@ import {
   Video,
 } from "lucide-react";
 import { PhotoPicker } from "./photo-picker";
-import { positions, regions, type Profile } from "@/lib/demo";
+import { goals, levels, positions, regions, type Profile } from "@/lib/demo";
 export function ProfileWizard({
   profile,
   onSave,
@@ -45,7 +45,8 @@ export function ProfileWizard({
     <label className="form-field" key={key}>
       <span>{label}</span>
       <select value={draft[key]} onChange={(e) => change(key, e.target.value)}>
-        {options.map((v) => (
+        {/* An answer of the onboarding stays shown until the player picks a finer one. */}
+        {(options.includes(draft[key]) ? options : [draft[key], ...options]).map((v) => (
           <option key={v}>{v}</option>
         ))}
       </select>
@@ -139,17 +140,7 @@ export function ProfileWizard({
                 {select("position", "Poste principal", positions)}
                 {select("secondary", "Poste secondaire", ["", ...positions])}
                 {field("club", "Club actuel", "Ton club ou Sans club")}
-                {select("level", "Niveau actuel", [
-                  "Départemental",
-                  "Régional 3",
-                  "Régional 2",
-                  "Régional 1",
-                  "National U17",
-                  "National U19",
-                  "National 3",
-                  "National 2",
-                  "Sans club",
-                ])}
+                {select("level", "Niveau actuel", levels)}
                 {select("foot", "Pied fort", ["Droit", "Gauche", "Les deux"])}
                 {field("height", "Taille (cm)", "178", "number")}
               </div>
@@ -165,12 +156,7 @@ export function ProfileWizard({
           )}
           {step === 2 && (
             <>
-              {select("goal", "Ton prochain objectif", [
-                "Passer au niveau supérieur",
-                "Trouver un nouveau club",
-                "Reprendre la compétition",
-                "Découvrir un championnat étranger",
-              ])}
+              {select("goal", "Ton prochain objectif", goals)}
               <label className="form-field">
                 <span>Présente-toi en quelques mots</span>
                 <textarea

@@ -5,19 +5,25 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
+  Handshake,
   MapPin,
   Search,
+  ShieldHalf,
   SlidersHorizontal,
   UsersRound,
   X,
 } from "lucide-react";
-import { clubs, contacts } from "@/lib/catalogue";
+import { agencies, clubs, contacts, isAgency } from "@/lib/catalogue";
+import { championshipsOf } from "@/lib/championships";
 import {
+  agencyBands,
+  clubBands,
+  clubCompatibility,
   clubContacts,
   clubCountries,
   clubPlace,
   clubRegions,
-  clubTeams,
+  clubRarity,
   lowestClubPrice,
   matchingClubs,
   contactTier,
@@ -25,20 +31,22 @@ import {
   initialNetworkFilters,
   type NetworkFilters,
 } from "@/lib/network";
-import { ClubCard } from "./club-card";
+import { ChampionshipBadges, ClubCard, MatchGauge, RarityStars, type MatchProfile } from "./club-card";
+import { TeamBandRow } from "./team-band";
 import { ClubCrest } from "./club-crest";
-import { ContactCard } from "./contact-card";
 
 const PAGE = 24;
-const categories = [
-  ...new Set([
-    ...clubs.flatMap((c) => c.categories ?? []),
-    ...contacts.map((c) => c.category),
-  ]),
-]
-  .filter((c) => c !== "Toutes catégories")
-  .sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
-const levels = [...new Set(contacts.map((c) => c.level).filter(Boolean))];
+// Read when the screen opens: the team can add clubs and contacts at any time.
+const allCategories = () =>
+  [
+    ...new Set([
+      ...clubs.flatMap((c) => c.categories ?? []),
+      ...contacts.map((c) => c.category),
+    ]),
+  ]
+    .filter((c) => c !== "Toutes catégories")
+    .sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
+const allLevels = () => [...new Set(contacts.map((c) => c.level).filter(Boolean))];
 const advancedKeys = ["category", "level", "channel", "tier"] as const;
 export function Network({
   clubId,
@@ -47,7 +55,12 @@ export function Network({
   onContact,
   onJourney,
   onOpportunities,
+  profile,
+  startOnAgents = false,
 }: {
+  /** Opened from « Contacter un agent »: show the agents first. */
+  startOnAgents?: boolean;
+  profile?: MatchProfile;
   clubId: string | null;
   onClub: (id: string | null) => void;
   acquired: string[];
@@ -55,11 +68,14 @@ export function Network({
   onJourney: () => void;
   onOpportunities: () => void;
 }) {
+  const categories = allCategories();
+  const levels = allLevels();
   const [filters, setFilters] = useState<NetworkFilters>(initialNetworkFilters);
   const [expanded, setExpanded] = useState(false);
   const [shown, setShown] = useState(PAGE);
+  const [kind, setKind] = useState<"clubs" | "agents">(startOnAgents ? "agents" : "clubs");
   const visible = matchingClubs(filters);
-  const openClub = clubs.find((club) => club.id === clubId);
+  const openClub = clubs.find((club) => club.id === clubId) ?? agencies.find((a) => a.id === clubId);
   const active = advancedKeys.filter(
     (key) => filters[key] !== initialNetworkFilters[key],
   );
@@ -113,51 +129,85 @@ export function Network({
   );
   if (openClub) {
     const staff = clubContacts(openClub.id);
+    const agency = isAgency(openClub);
+    const bands = agency ? agencyBands(openClub) : clubBands(openClub);
+    const badges = championshipsOf(openClub.championships);
+    const teams = bands.filter((b) => b.category !== null).length;
+    const lowest = lowestClubPrice(openClub.id);
+    const rarity = clubRarity(openClub);
     return (
       <div className="network-page">
         <button className="club-back" onClick={() => onClub(null)}>
           <ArrowLeft size={16} aria-hidden="true" />
-          Tous les clubs
+          {agency ? "Toutes les agences" : "Tous les clubs"}
         </button>
-        <header className="club-header">
+        <header className={`club-header ${agency ? "is-agency" : `rarity-${rarity.tone}`}`}>
           <span aria-hidden="true">
             <ClubCrest club={openClub} />
           </span>
           <div>
             <h1>{openClub.name}</h1>
             <p>{clubPlace(openClub)}</p>
+            {agency ? <span className="agency-tag">Agence</span> : <RarityStars rarity={rarity} />}
           </div>
           <dl className="club-facts">
             <div>
               <dd>{staff.length}</dd>
-              <dt>contact{staff.length > 1 ? "s" : ""}</dt>
+              <dt>
+                {agency ? "agent" : "contact"}
+                {staff.length > 1 ? "s" : ""}
+              </dt>
             </div>
+            {agency ? (
+              <div>
+                <dd>{openClub.players ?? "—"}</dd>
+                <dt>joueur{(openClub.players ?? 0) > 1 ? "s" : ""}</dt>
+              </div>
+            ) : (
+              <div>
+                <dd>{teams || "—"}</dd>
+                <dt>équipe{teams > 1 ? "s" : ""}</dt>
+              </div>
+            )}
             <div>
-              <dd>{lowestClubPrice(openClub.id) ?? "0"}</dd>
-              <dt>{lowestClubPrice(openClub.id) === null ? "Move" : "Moves minimum"}</dt>
-            </div>
-            <div>
-              <dd>{clubTeams(openClub).length || "—"}</dd>
-              <dt>catégories</dt>
+              <dd>{lowest ?? "0"}</dd>
+              <dt>{lowest === null ? "Move" : "Moves minimum"}</dt>
             </div>
           </dl>
+          {agency
+            ? badges.length > 0 && (
+                <div className="club-match agency-championships">
+                  <ChampionshipBadges items={badges} />
+                  <small>Championnats des joueurs représentés</small>
+                </div>
+              )
+            : profile && (
+                <div className="club-match">
+                  <MatchGauge value={clubCompatibility(openClub, profile)} size="lg" />
+                </div>
+              )}
         </header>
-        <section className="network-results" aria-labelledby="club-staff-title">
-          <div className="network-results-heading">
-            <h2 id="club-staff-title">
-              {staff.length} contact{staff.length > 1 ? "s" : ""} au club
-            </h2>
-          </div>
-          <div className="network-contact-grid">
-            {staff.map((c) => (
-              <ContactCard
-                key={c.id}
-                contact={c}
-                owned={acquired.includes(c.id)}
-                onOpen={onContact}
-              />
-            ))}
-          </div>
+        {profile && !agency && (
+          <p className="club-match-note">
+            Compatibilité calculée sur ta catégorie d’âge et ta région.
+          </p>
+        )}
+        <section className="club-bands" aria-labelledby="club-staff-title">
+          <h2 id="club-staff-title" className="visually-hidden">
+            {staff.length} {agency ? "agent" : "contact"}
+            {staff.length > 1 ? "s" : ""} {agency ? "à l’agence" : "au club"}
+          </h2>
+          {bands.map((band) => (
+            <TeamBandRow
+              key={band.id}
+              band={band}
+              acquired={acquired}
+              // How well a player fits is about a club's team, not an agent.
+              profile={agency ? undefined : profile}
+              noun={agency ? "agent" : "contact"}
+              onContact={onContact}
+            />
+          ))}
         </section>
       </div>
     );
@@ -169,12 +219,58 @@ export function Network({
           <h1>Le Réseau</h1>
           <p>Trouve ton club, puis la personne à appeler.</p>
         </div>
+        <div className="network-switch" role="group" aria-label="Type de contacts">
+          <button aria-pressed={kind === "clubs"} onClick={() => setKind("clubs")}>
+            <ShieldHalf size={18} aria-hidden="true" />
+            Clubs
+          </button>
+          <button aria-pressed={kind === "agents"} onClick={() => setKind("agents")}>
+            <Handshake size={18} aria-hidden="true" />
+            Agents
+          </button>
+        </div>
         <button className="network-owned" onClick={onJourney}>
           <UsersRound size={15} aria-hidden="true" />
           Mes contacts <span>{acquired.length}</span>
           <ArrowUpRight size={14} aria-hidden="true" />
         </button>
       </header>
+      {kind === "agents" ? (
+        <section className="network-results" aria-labelledby="network-agents-title">
+          <div className="network-results-heading">
+            <h2 id="network-agents-title" className={agencies.length ? undefined : "visually-hidden"}>
+              {agencies.length
+                ? `${agencies.length} agence${agencies.length > 1 ? "s" : ""} disponible${agencies.length > 1 ? "s" : ""}`
+                : "Agents"}
+            </h2>
+          </div>
+          {agencies.length > 0 ? (
+            <div className="network-contact-grid club-grid">
+              {agencies.map((agency) => (
+                <ClubCard
+                  key={agency.id}
+                  club={agency}
+                  owned={clubContacts(agency.id).filter((c) => acquired.includes(c.id)).length}
+                  onOpen={onClub}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="network-empty network-agents-soon">
+              <Handshake size={26} aria-hidden="true" />
+              <h3>Les agents arrivent bientôt.</h3>
+              <p>
+                On ajoute des agents sportifs au Réseau. Tu pourras les débloquer
+                ici, comme les contacts des clubs.
+              </p>
+              <button className="button secondary" onClick={() => setKind("clubs")}>
+                Voir les clubs
+              </button>
+            </div>
+          )}
+        </section>
+      ) : (
+      <>
       <section className="network-search" aria-label="Rechercher un club">
         <div className="network-toolbar">
           <label className="network-field network-query">
@@ -262,6 +358,7 @@ export function Network({
                   clubContacts(club.id).filter((c) => acquired.includes(c.id))
                     .length
                 }
+                profile={profile}
                 onOpen={onClub}
               />
             ))}
@@ -285,6 +382,8 @@ export function Network({
           </button>
         )}
       </section>
+      </>
+      )}
       <p className="network-note">
         <button onClick={onOpportunities}>
           Explorer les opportunités <ArrowRight size={13} aria-hidden="true" />

@@ -1,0 +1,107 @@
+/* Responsive pass: what the audit at 12 widths (320 to 1920 px) found.
+   Loaded last on the product's routes. */
+
+/* Nothing under 12 px outside the artwork of the cards. */
+.auth-entry,
+.auth-panel .auth-forgot,
+.sidebar .nav-label,
+.profile-intro p,
+.connection-info .credit-value span {
+  font-size: 12px;
+}
+
+/* Bottom navigation: readable labels, icon above its word at every width. */
+@media (max-width: 900px) {
+  .mobile-nav button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: clamp(10px, 2.9vw, 12px);
+    line-height: 1.1;
+  }
+  /* The side menu is hidden: its two doors live on the profile. */
+  .phone-entry {
+    display: inline-flex;
+  }
+}
+@media (max-width: 370px) {
+  .mobile-nav {
+    padding-inline: 4px;
+  }
+  .auth-entry {
+    min-width: 40px;
+  }
+  .photo-picker-row {
+    flex-wrap: wrap;
+  }
+  .fifa-stats dt {
+    letter-spacing: 0;
+  }
+}
+
+/* Tablet without the side menu: one column, the player card below. */
+@media (min-width: 761px) and (max-width: 900px) {
+  .nm-dashboard .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nm-dashboard .dashboard-aside {
+    width: 100%;
+    max-width: 380px;
+    margin-inline: auto;
+  }
+  .home-stats {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 2.8fr);
+  }
+  .vest-cats ul {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .vest-cats li {
+    grid-column: span 2;
+  }
+  .vest-cats li:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+
+/* Narrow main column (tablet and small laptop): shortcuts keep their words whole. */
+@media (min-width: 761px) and (max-width: 1250px) {
+  .home-shortcuts {
+    gap: 10px;
+  }
+  .home-shortcuts button {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+  .home-shortcuts button > span {
+    text-align: center;
+  }
+  .home-shortcuts button > span svg {
+    display: none;
+  }
+  /* The search takes its own line, so the two lists show their value in full. */
+  .network-toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .network-toolbar .network-query {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Smallest phones: the hero keeps its title clear, the figures follow just below. */
+@media (max-width: 370px) {
+  .home-globe ul,
+  .home-globe svg {
+    display: none;
+  }
+  .mobile-nav {
+    gap: 0;
+  }
+  .mobile-nav button {
+    min-width: 0;
+    padding-inline: 0;
+    font-size: 10px;
+    letter-spacing: -0.02em;
+  }
+}

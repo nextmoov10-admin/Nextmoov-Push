@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { storedUser } from "@/lib/stored-user";
 
-const SECTIONS = ["#produit", "#tarifs", "#faq"];
+const SECTIONS = ["#comment", "#fonctionnalites", "#clubs", "#temoignages", "#fondateurs", "#tarifs", "#faq"];
 
 /** Old links to the app (/#network, /?paiement=ok) keep working. */
 export function LandingRedirect() {

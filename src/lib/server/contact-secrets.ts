@@ -13,6 +13,11 @@ export type ContactSecret = {
 
 let secrets: Record<string, ContactSecret> | null = null;
 
+/** After a removal rewrote the file. */
+export const forgetSecrets = () => {
+  secrets = null;
+};
+
 /** Written by npm run import:clubs, outside git and outside the browser bundle. */
 export function contactSecret(id: string): ContactSecret | null {
   if (!secrets) {

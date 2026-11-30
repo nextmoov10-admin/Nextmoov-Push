@@ -1,4 +1,5 @@
-import { Check, Coins, Phone } from "lucide-react";
+import { Check, Phone } from "lucide-react";
+import { MoveCoin } from "./move-coin";
 import { clubs, contacts } from "@/lib/catalogue";
 import { clubContacts, clubPlace } from "@/lib/network";
 import { ClubCrest } from "./club-crest";
@@ -34,7 +35,7 @@ export function AuthVisual() {
           </span>
         </div>
         <div className="av-card av-moves">
-          <Coins size={18} />
+          <MoveCoin size={18} />
           <strong>{contact.cost} Moves</strong>
         </div>
         <div className="av-card av-contact">

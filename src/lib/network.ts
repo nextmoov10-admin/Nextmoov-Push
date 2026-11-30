@@ -1,6 +1,9 @@
+import { kilometres, placePoint } from "./geo";
 import {
+  agencies,
   clubs,
   contacts,
+  flatPrice,
   type Club,
   type Contact,
   type ContactTier,
@@ -13,7 +16,7 @@ export const contactTiers = [
     stars: 1,
     subtitle: "Le premier point de contact",
     description: "Secrétariat et accueil du club.",
-    price: "Gratuit",
+    price: flatPrice ? "1 Move" : "Gratuit",
   },
   {
     id: "classic",
@@ -21,7 +24,7 @@ export const contactTiers = [
     stars: 2,
     subtitle: "Construis tes connexions",
     description: "E-mails du staff, jeunes et agents.",
-    price: "Dès 2 Moves",
+    price: flatPrice ? "1 Move" : "Dès 2 Moves",
   },
   {
     id: "premium",
@@ -29,7 +32,7 @@ export const contactTiers = [
     stars: 3,
     subtitle: "Une ligne directe",
     description: "Téléphones des coachs et décideurs.",
-    price: "Dès 3 Moves",
+    price: flatPrice ? "1 Move" : "Dès 3 Moves",
   },
 ] as const;
 export const contactTier = (tier: ContactTier) =>
@@ -119,7 +122,7 @@ export const clubRegions = (country: string) =>
 export const clubPlace = (club: Club) =>
   [club.city, club.region].filter(Boolean).join(" · ");
 export function clubOf(c: Contact) {
-  return clubs.find((club) => club.id === c.clubId)!;
+  return (clubs.find((club) => club.id === c.clubId) ?? agencies.find((a) => a.id === c.clubId))!;
 }
 export function clubContacts(clubId: string) {
   return contacts.filter((c) => c.clubId === clubId);
@@ -139,4 +142,233 @@ export function matchingClubs(filters: NetworkFilters): Club[] {
   return clubs.filter((club) =>
     clubContacts(club.id).some((c) => networkMatches(c, filters)),
   );
+}
+
+/* ---------- Rareté, compatibilité et équipes d'un club ---------- */
+
+export type RarityTone = "common" | "uncommon" | "rare" | "epic" | "legendary";
+export type ClubRarity = { stars: 1 | 2 | 3 | 4 | 5; label: string; tone: RarityTone };
+const rarities: Omit<ClubRarity, "stars">[] = [
+  { label: "Commun", tone: "common" },
+  { label: "Peu commun", tone: "uncommon" },
+  { label: "Rare", tone: "rare" },
+  { label: "Très rare", tone: "epic" },
+  { label: "Légendaire", tone: "legendary" },
+];
+/**
+ * Paid contacts make a club rare: a premium line counts 4, a classic e-mail 2,
+ * a free contact nothing. Each youth category adds half a point.
+ */
+export function clubRarityScore(club: Club) {
+  return (
+    clubContacts(club.id).reduce(
+      (sum, c) => sum + (c.tier === "premium" ? 4 : c.tier === "classic" ? 2 : 0),
+      0,
+    ) +
+    (club.categories?.length ?? 0) * 0.5
+  );
+}
+export function clubRarity(club: Club): ClubRarity {
+  const score = clubRarityScore(club);
+  const stars = score >= 8 ? 5 : score >= 4 ? 4 : score >= 2 ? 3 : score >= 1.5 ? 2 : 1;
+  return { stars, ...rarities[stars - 1] };
+}
+
+/** French age category of a player: U(age + 1), Seniors from 20. */
+export function playerCategory(age: string): string | null {
+  const n = Number.parseInt(age, 10);
+  if (!Number.isFinite(n) || n < 5 || n > 60) return null;
+  return n >= 20 ? "Seniors" : `U${n + 1}`;
+}
+const categoryAge = (category: string) => {
+  const m = /^U(\d+)/.exec(category);
+  return m ? Number(m[1]) : category.startsWith("Seniors") ? 20 : null;
+};
+const sameRegionAs: Record<string, string> = {
+  "Paris Île-de-France": "Île-de-France",
+  "Méditerranée (PACA)": "Provence-Alpes-Côte d’Azur",
+};
+const regionKey = (region: string) => normalize(sameRegionAs[region] ?? region);
+
+/** Every category the club shows: its own list plus the categories of its contacts. */
+export function clubCategories(club: Club) {
+  return [
+    ...new Set([
+      ...(club.categories ?? []),
+      ...clubContacts(club.id)
+        .map((c) => c.category)
+        .filter((c) => c && c !== "Toutes catégories"),
+    ]),
+  ];
+}
+
+export type MatchProfile = { age: string; region: string; city?: string; level?: string };
+
+/**
+ * A level as a step on one ladder, from district football (1) to Ligue 1 (12). Names of the
+ * 2026 reform: National 2 (8), National 1 (9), then Ligue 3 (10). Null when unreadable.
+ */
+export function levelStep(level: string): number | null {
+  const text = normalize(level);
+  const n = Number(/(\d)/.exec(text)?.[1] ?? 0);
+  if (/ligue ?[123]|\bl[123]\b/.test(text)) return n ? 13 - n : 10;
+  if (/national/.test(text)) return n ? 10 - n : 8;
+  if (/regional|\br[123]\b/.test(text)) return n ? 7 - n : 5;
+  if (/district|departemental|\bd[1-4]\b/.test(text)) return n ? Math.max(1, 4 - n) : 2;
+  return null;
+}
+
+/** One part of a score: how well it fits (0 to 1) and how much it weighs. */
+type Part = { fit: number; weight: number };
+
+function categoryPart(categories: string[], age: string): Part | null {
+  const category = playerCategory(age);
+  if (!category) return null;
+  if (categories.length === 0) return { fit: 0.5, weight: 40 };
+  if (categories.includes(category)) return { fit: 1, weight: 40 };
+  const years = categoryAge(category)!;
+  const near = categories.some((c) => Math.abs((categoryAge(c) ?? 99) - years) <= 1);
+  return { fit: near ? 0.5 : 0.1, weight: 40 };
+}
+
+/** Next door counts fully, the other end of the country hardly at all. */
+function distancePart(club: Club, profile: MatchProfile): Part | null {
+  const from = placePoint(profile.city ?? "", sameRegionAs[profile.region] ?? profile.region);
+  const to = placePoint(club.city, sameRegionAs[club.region] ?? club.region);
+  if (!from || !to) return null;
+  const km = kilometres(from, to);
+  const fit = km <= 40 ? 1 : km <= 150 ? 1 - ((km - 40) / 110) * 0.3 : km <= 500 ? 0.7 - ((km - 150) / 350) * 0.5 : 0.1;
+  return { fit, weight: 40 };
+}
+
+/** The club's level against the player's: the same or one step above is the best fit. */
+function levelPart(clubLevel: string | undefined, level: string | undefined): Part | null {
+  const mine = levelStep(level ?? "");
+  const theirs = levelStep(clubLevel ?? "");
+  if (mine === null || theirs === null) return null;
+  const gap = theirs - mine;
+  const fit = gap === 0 || gap === 1 ? 1 : gap === 2 ? 0.7 : gap === -1 ? 0.6 : gap === 3 ? 0.4 : 0.15;
+  return { fit, weight: 20 };
+}
+
+const scoreOf = (parts: (Part | null)[]) => {
+  const known = parts.filter((p): p is Part => p !== null);
+  // One criterion alone says too little to call it a score.
+  if (known.length < 2) return null;
+  const weight = known.reduce((n, p) => n + p.weight, 0);
+  return weight ? Math.round((known.reduce((n, p) => n + p.fit * p.weight, 0) / weight) * 100) : null;
+};
+
+/**
+ * How well a club fits the player, in percent: the category it plays in (40), how far it is
+ * (40) and its level against the player's (20). A part that is not known on either side is
+ * left out and the others share the whole. Null when fewer than two parts are known.
+ */
+export function clubCompatibility(club: Club, profile: MatchProfile): number | null {
+  return scoreOf([
+    categoryPart(clubCategories(club), profile.age),
+    distancePart(club, profile),
+    levelPart(club.level, profile.level),
+  ]);
+}
+
+/** The same for one contact: its own category weighs first, then its club. */
+export function contactCompatibility(contact: Contact, profile: MatchProfile): number | null {
+  const club = clubOf(contact);
+  const own = contact.category && contact.category !== "Toutes catégories" ? [contact.category] : clubCategories(club);
+  return scoreOf([
+    categoryPart(own, profile.age),
+    distancePart(club, profile),
+    levelPart(contact.level || club.level, profile.level),
+  ]);
+}
+
+export type TeamBand = {
+  id: string;
+  label: string;
+  /** Null for the band of contacts that serve the whole club. */
+  category: string | null;
+  contacts: Contact[];
+  /** Usual staff roles the catalogue does not have yet for this team. */
+  missing: string[];
+};
+const teamRoles = [
+  { role: "Entraîneur principal", covers: /entra[iî]neur(?!.*adjoint)/i },
+  { role: "Entraîneur adjoint", covers: /adjoint/i },
+  { role: "Kiné", covers: /kin[ée]|m[ée]dical/i },
+];
+const bandOrder = (category: string) =>
+  (categoryAge(category) ?? 0) * 2 - (/f[ée]minin/i.test(category) ? 1 : 0);
+
+/** One band per team, oldest first, after the contacts of the whole club. */
+export function clubBands(club: Club): TeamBand[] {
+  const staff = clubContacts(club.id);
+  const general = staff.filter((c) => !c.category || c.category === "Toutes catégories");
+  const teams = clubCategories(club)
+    .sort((a, b) => bandOrder(b) - bandOrder(a))
+    .map((category) => {
+      const contacts = staff.filter((c) => c.category === category);
+      return {
+        id: normalize(category).replace(/[^a-z0-9]+/g, "-"),
+        label: /^(U\d+|Seniors)$/.test(category) ? `Équipe ${category}` : category,
+        category,
+        contacts,
+        missing: teamRoles
+          .filter((r) => !contacts.some((c) => r.covers.test(c.role)))
+          .map((r) => r.role),
+      };
+    });
+  return [
+    ...(general.length
+      ? [{ id: "club", label: "Tout le club", category: null, contacts: general, missing: [] }]
+      : []),
+    ...teams,
+  ];
+}
+
+/** An agency's people in two bands: who runs it, then its agents. */
+export function agencyBands(agency: Club): TeamBand[] {
+  const people = clubContacts(agency.id);
+  const leads = people.filter((c) => /direct|fondat|pr[eé]sident|g[eé]rant|associ[eé]|ceo/i.test(c.role));
+  const agents = people.filter((c) => !leads.includes(c));
+  return [
+    ...(leads.length ? [{ id: "direction", label: "Directeur / Fondateur", category: null, contacts: leads, missing: [] }] : []),
+    ...(agents.length ? [{ id: "agents", label: "Agents", category: null, contacts: agents, missing: [] }] : []),
+  ];
+}
+
+/** A stable number in [0, 1) from a text: the same text always gives the same number. */
+function chance(text: string) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return ((h >>> 0) % 100000) / 100000;
+}
+
+/**
+ * The clubs shown on the home page: a different hand for each player, dealt again every
+ * Monday. Clubs that fit the profile come up more often, without ever being the only ones.
+ */
+export function weeklyClubs(
+  all: Club[],
+  who: string,
+  profile: MatchProfile,
+  now: number,
+  count = 6,
+): Club[] {
+  // Weeks counted from a Monday (1970-01-05).
+  const week = Math.floor((now - 4 * 86_400_000) / (7 * 86_400_000));
+  return all
+    .map((club) => ({
+      club,
+      // Fit with the profile, then what makes a card worth opening (a crest, several contacts),
+      // then the draw of the week.
+      rank:
+        (clubCompatibility(club, profile) ?? 50) / 100 +
+        (club.logo ? 0.3 : 0) +
+        (Math.min(clubContacts(club.id).length, 8) / 8) * 0.3 +
+        chance(`${who}|${week}|${club.id}`) * 0.9,
+    }))
+    .sort((a, b) => b.rank - a.rank || a.club.id.localeCompare(b.club.id))
+    .slice(0, count)
+    .map((entry) => entry.club);
 }

@@ -1,6 +1,7 @@
 import { getAdmin } from "@/lib/server/admin";
 import { requireUser } from "@/lib/server/auth";
 import { readSubscription } from "@/lib/server/billing";
+import { isAdmin } from "@/lib/server/content";
 
 /** The player's account state: balance, offer, recent movements, purchases. */
 export async function GET(request: Request) {
@@ -32,5 +33,7 @@ export async function GET(request: Request) {
     cancelAtPeriodEnd: sub?.cancel_at_period_end ?? false,
     ledger: ledger.data,
     purchases: purchases.data,
+    // Shows the door to /admin; every admin route checks again.
+    admin: isAdmin(user),
   });
 }

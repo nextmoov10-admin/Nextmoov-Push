@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ton nouveau mot de passe NextMoov</title>
+  </head>
+  <body style="margin:0;padding:0;background:#ffffff;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Le lien pour choisir un nouveau mot de passe.</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;">
+      <tr>
+        <td align="center" style="padding:40px 20px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111412;">
+            <tr>
+              <td style="padding-bottom:32px;">
+                <img src="https://nextmoov.fr/images/brand-mail.png" width="175" height="40" alt="NextMoov" style="display:block;border:0;" />
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <h1 style="margin:0 0 16px;font-size:24px;line-height:1.3;font-weight:700;color:#111412;">Un nouveau mot de passe</h1>
+                <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#333a36;">Tu as demandé à changer ton mot de passe. Clique sur le bouton ci-dessous pour en choisir un nouveau, ça prend quelques secondes.</p>
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0;">
+                  <tr>
+                    <td style="border-radius:10px;background:#28f041;">
+                      <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#06210a;text-decoration:none;">Choisir mon mot de passe</a>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#111412;">À très vite,<br />L’équipe NextMoov</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-top:24px;border-top:1px solid #e6e8e6;font-size:13px;line-height:1.6;color:#6b736e;">
+                <p style="margin:0 0 10px;">Tu n’as rien demandé ? Ignore simplement ce message, ton mot de passe ne change pas.</p>
+                <p style="margin:0 0 10px;">Le bouton ne fonctionne pas ? Copie ce lien dans ton navigateur :<br /><a href="{{ .ConfirmationURL }}" style="color:#6b736e;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+                <p style="margin:0;">NextMoov · <a href="https://nextmoov.fr" style="color:#6b736e;">nextmoov.fr</a> · <a href="mailto:contact@nextmoov.fr" style="color:#6b736e;">contact@nextmoov.fr</a></p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

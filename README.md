@@ -299,7 +299,7 @@ Routes, toutes avec le jeton Supabase du joueur (`Authorization: Bearer`) sauf l
 
 Variables de `.env.local`, sans `NEXT_PUBLIC_` donc jamais lues par le code client : `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. Plus `NEXT_PUBLIC_SITE_URL` pour les retours de paiement. Caddy n'applique plus le mot de passe de préversion à `/api/*`.
 
-Mise en place : `node --import tsx scripts/stripe-setup.ts`. Le script refuse une clé autre que `sk_test_`, et se relance sans risque : produits, prix par `lookup_key`, portail, webhook. Il corrige l'adresse d'un webhook existant sans changer son secret.
+Mise en place : `node --import tsx scripts/stripe-setup.ts`. Le script suit la clé de `.env.local` (`sk_test_` ou `sk_live_`), annonce le mode dans lequel il travaille, et se relance sans risque : produits, prix par `lookup_key`, portail, webhook. Il corrige l'adresse d'un webhook existant sans changer son secret.
 
 Essai réel : `npm run test:live` (`tests/e2e/stripe-live.spec.ts`, configuration `playwright.live.config.ts`, hors `npm run test:e2e`). Il vise l'adresse de préversion, sur téléphone et ordinateur, avec la page Stripe hébergée et les vraies livraisons du webhook : Premium +45, pack +10, contact débité, guide lu, résiliation au portail, puis renouvellement refusé sur horloge de test Stripe. Comptes, clients et horloges de test sont supprimés à la fin. Aucun e-mail réel n'est envoyé. La carte `4000 0000 0000 0341` y est représentée par son jeton Stripe `pm_card_chargeCustomerFail`.
 
@@ -308,3 +308,27 @@ Essai réel : `npm run test:live` (`tests/e2e/stripe-live.spec.ts`, configuratio
 **Échec de paiement :** les droits restent pendant les relances et un bandeau invite à changer de carte. Mesuré en mode test sur horloge : 9 tentatives en 14 jours, puis abonnement `canceled`, Vestiaire fermé, Moves conservés. L'API Stripe n'expose pas ce réglage et il peut différer en mode live : à vérifier avant l'ouverture dans le tableau de bord Stripe, Billing → Revenue recovery → Retries, « If all retries for a payment fail » sur « Cancel the subscription ».
 
 **Bloquant avant le mode live :** CGV/CGU, renonciation au droit de rétractation pour un contenu livré immédiatement, déclaration de majorité ou accord parental à l'achat, mentions sur le catalogue réel (à régler avec l'avocat) ; activation du compte Stripe live, qui n'accepte pas encore de paiements ; clés et webhook live ; réglage des relances ci-dessus ; domaine définitif à la place de l'adresse de préversion.
+
+## Espace d'administration — révision 26
+
+`/admin` permet à l'équipe d'ajouter, modifier, masquer ou supprimer des opportunités, des clubs et leurs contacts, et les guides du Vestiaire, sans reconstruire le site. Un lien « Administration » apparaît dans le menu de compte des administrateurs.
+
+**Qui est administrateur :** deux niveaux. Les *propriétaires* sont les adresses confirmées listées dans `ADMIN_EMAILS` de `.env.local`, séparées par des virgules (après un changement : `systemctl restart nextmove`, sans reconstruction). Un propriétaire donne ou retire l'accès à un autre compte confirmé depuis `/admin` → Joueurs (« Donner l'accès admin », enregistré dans `app_metadata.admin` du compte, que seul le serveur peut écrire), et peut y supprimer un compte (l'abonnement Stripe est arrêté d'abord). Chaque route `/api/admin/*` vérifie ce droit ; le lien du menu n'est qu'un raccourci.
+
+**Où vit le contenu :** table `content_items` (migration `supabase/migrations/20261119100000_content.sql`), lue et écrite par le serveur seulement. Une ligne ajoute un élément ou remplace l'élément d'origine du même identifiant ; `hidden` le retire de l'app ; supprimer la ligne d'un élément d'origine le rétablit. La colonne `private` porte les coordonnées d'un contact et le texte d'un guide : elle ne sort que par `/api/contacts/[id]` (contact débloqué), `/api/guides/[id]` (offre Medium ou Premium) et `/api/admin/private`. Les images envoyées vont dans le bucket public `content` de Supabase Storage.
+
+**Comment l'app le lit :** au démarrage, `loadContent()` appelle `/api/content/` et pose le résultat sur le catalogue embarqué (`src/lib/content.ts`). Si le service ne répond pas en 2,5 s, l'app s'ouvre sur le catalogue embarqué. Les prix et les droits sont toujours relus côté serveur (`serverCatalogue()`). La version de test (`NEXT_PUBLIC_CATALOGUE=demo`) ignore la base.
+
+Tests : `tests/admin.integration.ts` (vraie base, nettoyée en fin d'essai) et `tests/e2e/admin.spec.ts`.
+
+**Limites :** la page de vente et l'écran de connexion sont générés à la construction et gardent le catalogue embarqué. Une ville absente de `src/lib/geo.ts` est placée au centre de sa région sur la carte. Les cinq points de l'image du Vestiaire restent liés à leurs guides d'origine. Aucune notification n'est envoyée aux joueurs à la publication.
+
+## Recherche automatique de contacts — révision 27
+
+Le moteur de `../scraper` (service `nextmove-scraper`, voir son README) visite en continu les sites officiels des clubs et dépose ce qu'il trouve par `POST /api/ingest/`, signé par `SCRAPER_TOKEN`. Rien n'est publié : tout attend dans l'onglet « À vérifier » de `/admin`.
+
+Tables (migration `20261120100000_findings.sql`) : `scraped_clubs` (sites suivis, état de la dernière visite, logo repéré) et `contact_findings` (une ligne par numéro ou adresse, `pending`, `approved` ou `rejected`). Une valeur déjà publiée ou déjà rejetée n'est jamais reproposée.
+
+Valider un contact crée le club s'il est nouveau, puis le contact avec les règles de `src/lib/contact-rules.ts` (libellé, niveau d'accès, prix), partagées avec `npm run import:clubs`. Les coordonnées vont dans la colonne `private`. « Utiliser ce logo » télécharge le logo repéré, le réencode en WebP et le range dans le bucket `content`.
+
+Tests : `tests/findings.integration.ts`, `tests/e2e/admin.spec.ts`, et `npm test` dans `../scraper`.

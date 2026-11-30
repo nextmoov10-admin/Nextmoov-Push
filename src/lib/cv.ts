@@ -13,7 +13,7 @@ export async function createCv(profile: Profile) {
   pdf.setTitle(
     `CV football - ${safe(profile.firstName)} ${safe(profile.lastName)}`,
   );
-  pdf.setAuthor("NEXT MOVE");
+  pdf.setAuthor("NextMoov");
   const page = pdf.addPage([595.28, 841.89]);
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -43,7 +43,7 @@ export async function createCv(profile: Profile) {
     height: 190,
     color: dark,
   });
-  text("NEXT MOVE", 38, 798, 12, true, green);
+  text("NextMoov", 38, 798, 12, true, green);
   text("PROFIL DE DEMONSTRATION", 365, 798, 8, false, rgb(0.74, 0.74, 0.74));
   const fullName = `${profile.firstName} ${profile.lastName}`;
   let nameSize = 32;
@@ -115,7 +115,7 @@ export async function createCv(profile: Profile) {
   text(profile.goal, 38, 253, 13, true);
   const words = safe(
     profile.bio ||
-      "Presentation personnelle a completer depuis le profil NEXT MOVE.",
+      "Presentation personnelle a completer depuis le profil NextMoov.",
   ).split(/\s+/);
   let line = "",
     y = 230;
@@ -139,7 +139,7 @@ export async function createCv(profile: Profile) {
     thickness: 0.5,
     color: rgb(0.81, 0.81, 0.81),
   });
-  text("NEXT MOVE - MAKE YOUR MOVE", 38, 37, 8, true, gray);
+  text("NextMoov - MAKE YOUR MOVE", 38, 37, 8, true, gray);
   text(
     "CV genere depuis le prototype. Donnees de demonstration.",
     255,

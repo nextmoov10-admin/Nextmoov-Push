@@ -1,8 +1,10 @@
+import { checkoutTerms, consentRecord } from "@/lib/server/terms";
 import { createHash } from "node:crypto";
 import type Stripe from "stripe";
 import { isActiveStatus, packs, plans, type PackId, type PlanId } from "@/lib/plans";
 import { getAdmin } from "@/lib/server/admin";
 import { requireUser } from "@/lib/server/auth";
+import { memberAccess } from "@/lib/server/billing";
 import { ensureCustomer } from "@/lib/server/customers";
 import { siteUrl } from "@/lib/server/site";
 import { getStripe, priceIdFor } from "@/lib/server/stripe";
@@ -41,6 +43,9 @@ export async function POST(request: Request) {
       if (data && isActiveStatus(data.status))
         return Response.json({ portal: true });
     }
+
+    // Recharges come on top of a subscription, never instead of one.
+    if (!isPlan && !(await memberAccess(user))) return fail(403, "subscription_required");
 
     const lookupKey = isPlan
       ? plans[product as PlanId].lookupKey
@@ -97,12 +102,16 @@ export async function POST(request: Request) {
     const existing = await reusable();
     if (existing) return Response.json({ url: existing.url });
 
-    const metadata = { user_id: user.id, product };
+    const metadata = { user_id: user.id, product, ...consentRecord("self") };
     const params: Stripe.Checkout.SessionCreateParams = {
       mode: isPlan ? "subscription" : "payment",
       customer,
       line_items: [{ price, quantity: 1 }],
       locale: "fr",
+      // Codes created in /admin are typed on the payment page. They are made for a
+      // subscription: on a recharge the same code could be used again and again.
+      allow_promotion_codes: isPlan,
+      custom_text: checkoutTerms(site),
       metadata,
       ...(isPlan
         ? { subscription_data: { metadata } }

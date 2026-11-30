@@ -1,346 +1,709 @@
-import { ArrowRight, Check, Coins, Minus, X } from "lucide-react";
-import { clubs, contacts } from "@/lib/catalogue";
-import { bestPack, formatPrice, packs, plans, type PackId, type PlanId } from "@/lib/plans";
-import { clubContacts, clubPlace } from "@/lib/network";
-import { LandingDemo, type DemoClub } from "./landing-demo";
+import {
+  ArrowRight,
+  Check,
+  Minus,
+  Phone as Phone_,
+  Play,
+  RefreshCw,
+  X,
+} from "lucide-react";
+import { MoveCoin } from "./move-coin";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import type { Club } from "@/lib/catalogue";
+import { clubTier, clubTierIds, clubTierLabels } from "@/lib/club-tiers";
+import { CONTACT_MOVES, formatPrice, planCopy, planIncluded, plans, type PlanId } from "@/lib/plans";
+import { SITE_URL } from "@/lib/site";
+import { serverCatalogue } from "@/lib/server/content";
+import { HeroFinder, type HeroEmblem, type HeroTier } from "./hero-finder";
+import { publisher } from "@/lib/legal";
+import { HowFlow } from "./how-flow";
+import { LegalLinks } from "./legal-page";
 import { LandingMotion } from "./landing-motion";
-import { LandingPitch } from "./landing-pitch";
 import { LandingAccount, LandingRedirect } from "./landing-session";
 
 const planIds = Object.keys(plans) as PlanId[];
-const packIds = Object.keys(packs) as PackId[];
-const signup = (offer: string) => `/connexion/?offre=${offer}`;
 
-const rows = [
-  {
-    step: "Choisis",
-    title: "Trouve les clubs qui te correspondent",
-    text: "Cherche par pays, région ou catégorie. Tu vois tout de suite qui contacter et à quel prix.",
-    points: ["Filtres par pays, région et catégorie", "Une fiche par club"],
-    image: "club",
-    size: [1400, 952],
-    chip: (clubCount: number) => `${clubCount} clubs à explorer`,
-    alt: "La page d’un club et ses contacts",
-  },
-  {
-    step: "Débloque",
-    title: "Accède à la bonne personne",
-    text: "Responsable des jeunes, recruteur, entraîneur : le numéro ou l’e-mail, quand le club le publie.",
-    points: ["Un contact à la fois, sans engagement", "La source est indiquée"],
-    image: "contact",
-    size: [1000, 788],
-    chip: (_clubs: number, lowest: number) => `Dès ${lowest} Moves le contact`,
-    alt: "La fiche d’un contact avant son déblocage",
-  },
-  {
-    step: "Agis",
-    title: "Passe à l’action, préparé",
-    text: "Tes contacts restent dans ton espace. Le Vestiaire t’aide à écrire ton message et à préparer ton essai.",
-    points: ["Premier message, CV, jour de l’essai", "Vestiaire inclus dans Medium et Premium"],
-    image: "vestiaire",
-    size: [1400, 952],
-    chip: () => "Inclus dès Medium",
-    alt: "Les guides du Vestiaire dans NEXT MOVE",
-  },
-];
-
-const planCopy: Record<PlanId, string> = {
-  starter: "Pour contacter tes premiers clubs.",
-  medium: "Pour démarcher chaque mois, bien préparé.",
-  premium: "Pour viser large et multiplier les portes.",
-};
-const included = [
-  "Tous les clubs du Réseau",
-  "Ta carte joueur et ton CV à télécharger",
-  "Le suivi de tes démarches",
-];
+const included = planIncluded;
 
 const faq = [
   {
-    q: "C’est quoi un Move ?",
-    a: (low: number, high: number) =>
-      `La monnaie de NEXT MOVE. Un contact du staff coûte de ${low} à ${high} Moves selon qu’il s’agit d’un e-mail ou d’un téléphone. Tes Moves n’expirent pas.`,
+    q: "C’est pas une arnaque ?",
+    a: "Le prix est affiché avant que tu crées un compte. Tu cherches un club et tu vois qui contacter gratuitement. L’abonnement t’ouvre ensuite l’espace membre et te donne tes Moves pour débloquer les contacts : il n’y a pas de compte gratuit.",
   },
   {
-    q: "D’où viennent les contacts ?",
-    a: () =>
-      "De sources publiques : sites des clubs, ligues, districts et mairies. Une coordonnée peut changer avec le temps, c’est pourquoi la source est indiquée.",
+    q: "C’est quoi, un Move ?",
+    a: "L’unité qui sert à débloquer un contact : 1 Move = 1 contact. Tes Moves arrivent chaque mois avec ton abonnement, et ceux que tu n’utilises pas n’expirent pas.",
   },
   {
-    q: "Est-ce que le club va me répondre ?",
-    a: () =>
-      "Personne ne peut garantir une réponse ou une signature. NEXT MOVE te donne le moyen d’agir, le reste dépend de ton niveau et de ta façon de te présenter.",
+    q: "Comment les contacts sont vérifiés ?",
+    a: "Chaque contact vient d’une source publique (site du club, ligue, district, mairie) et il est vérifié avant d’être mis en ligne. La source est indiquée sur sa fiche. S’il n’est plus le bon, signale-le : ton Move t’est rendu.",
   },
   {
-    q: "Je peux arrêter quand je veux ?",
-    a: () =>
-      "Oui, depuis ton espace. L’abonnement court jusqu’à la fin du mois payé et tes Moves restent sur ton compte.",
+    q: "Et si le coach ne me répond pas ?",
+    a: "Ça arrivera. Personne ne peut garantir une réponse, mais la façon d’écrire change beaucoup le taux de réponse : c’est pour ça que le Vestiaire te donne le modèle de message qui marche.",
   },
   {
-    q: "J’ai moins de 16 ans, comment faire ?",
-    a: () => "Un parent crée le compte et garde le mot de passe.",
+    q: "C’est pour quel niveau ?",
+    a: "Du district à la Ligue 3. Tu cherches des clubs au-dessus de ton niveau actuel, c’est le principe.",
   },
   {
-    q: "Et les essais et les détections ?",
-    a: () => "Ils arrivent bientôt. Tes Moves serviront aussi à y candidater.",
+    q: "Je peux payer si j’ai pas de carte ?",
+    a: "Oui. Au moment de payer, tu peux envoyer un lien de paiement à tes parents : ils paient depuis leur téléphone, sans créer de compte.",
+  },
+  {
+    q: "Je peux résilier quand ?",
+    a: "Quand tu veux, depuis ton espace. L’abonnement court jusqu’à la fin du mois payé. Ensuite l’espace membre se ferme ; tes Moves et tes contacts débloqués restent sur ton compte et tu les retrouves si tu te réabonnes.",
+  },
+  {
+    q: "Je dois écrire quoi au coach ?",
+    a: "Le modèle de message est dans le Vestiaire, inclus dans Medium et Premium. Court, précis, avec ce qu’il faut dire et surtout ce qu’il ne faut pas.",
   },
 ];
 
-const toDemo = (club: (typeof clubs)[number]): DemoClub => ({
+const CTA = "Débloquer mon premier contact";
+/** Every button of the page leads to the search: the offer comes once a contact is found. */
+const FIND = "/decouvrir/";
+
+const pains = [
+  "Tu fais une grosse saison. Aucun club, aucun recruteur ne t’appelle.",
+  "Tu passes une détection avec 40 autres joueurs. T’es pas pris. On t’a jamais dit pourquoi.",
+  "Tu postes tes actions en espérant qu’un recruteur tombe dessus. Alors que personne ne recrute comme ça.",
+  "Ton coach ou tes proches n’ont pas de réseau suffisant.",
+];
+const networkWays = [
+  "Un proche qui bosse dans le milieu",
+  "Être passé par un centre de formation",
+  "Ton coach a un carnet d’adresses, et accepte de s’en servir pour toi",
+  "T’as déjà joué assez haut pour en avoir toi-même",
+];
+const nots = [
+  {
+    label: "Une appli à profils",
+    price: "",
+    them: "Tu déposes ton profil et tu attends qu’on te trouve. Les coachs ne scrollent pas des profils, ils répondent à des messages perso.",
+    us: "Tu choisis le club et tu écris toi-même à la bonne personne.",
+  },
+  {
+    label: "Une détection",
+    price: "90 €",
+    them: "Vingt minutes avec cent cinquante autres joueurs, et une liste affichée sans ton nom ni une ligne d’explication.",
+    us: `${plans.starter.moves} contacts par mois dès ${formatPrice(plans.starter.priceCents)}.`,
+  },
+  {
+    label: "Un stage à l’étranger",
+    price: "1 300 €",
+    them: "Un blason de club pro en photo de couverture et une promesse de signer un contrat à la fin.",
+    us: "Aucune promesse de signature : un vrai contact, vérifié.",
+  },
+  {
+    label: "Un agent",
+    price: "",
+    them: "Il te dit que t’as du potentiel, sans te donner le moindre contact.",
+    us: "L’e-mail ou le téléphone de celui qui décide.",
+  },
+];
+const after = [
+  { when: "Aujourd’hui", text: "Tu débloques l’e-mail ou le téléphone, vérifié. Tu le gardes." },
+  { when: "Ensuite", text: "Tu lui écris toi-même, depuis ton téléphone, et tu suis ta démarche dans ton espace." },
+  { when: "Si le contact n’est plus le bon", text: "Signale-le depuis sa fiche : on vérifie, et ton Move t’est rendu." },
+];
+
+/** Real testimonials only. The section and its menu link appear once this list has entries. */
+const testimonials: { name: string; quote: string; poster: string; video: string }[] = [];
+
+const founders = ["Clément", "Hugo", "Kylian"].map((name) => ({
+  name,
+  role: "Co-fondateur",
+  photo: `/images/vente/fondateur-${name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()}.webp`,
+}));
+
+/** What the demonstration of the steps needs of a club, and nothing else. */
+const flowClub = (club: Club) => ({
   id: club.id,
   name: club.name,
-  place: clubPlace(club),
+  region: club.region,
   logo: club.logo,
   initials: club.initials,
 });
 
-/** The demo's club has a logo and something to buy; the others only fill its grid. */
-function demoProps() {
-  const hero =
-    clubs.find(
-      (c) => c.logo && clubContacts(c.id).filter((x) => x.cost > 0).length >= 2,
-    ) ??
-    clubs.find((c) => clubContacts(c.id).some((x) => x.cost > 0)) ??
-    clubs[0];
-  const withLogoFirst = [...clubs.filter((c) => c.logo), ...clubs.filter((c) => !c.logo)];
+function Logo() {
+  return (
+    <img src="/images/brand-nextmoov.webp" alt="NextMoov" width={558} height={180} />
+  );
+}
+
+function Join({ label = CTA, href = FIND, dark = false }: { label?: string; href?: string; dark?: boolean }) {
+  return (
+    <a className={`sp-cta ${dark ? "is-dark" : ""}`} href={href}>
+      {label}
+      <ArrowRight size={20} aria-hidden="true" />
+    </a>
+  );
+}
+
+/** The hero plays a film as soon as its file is there; until then the picture stands alone. */
+const heroFilm = existsSync(path.join(process.cwd(), "public/images/vente/hero-film.mp4"));
+
+/** The emblems of each level (files from Wikipedia and Wikimedia; marks of the FFF and of its leagues). */
+const emblems: Record<"regional" | "national" | "etranger", HeroEmblem[]> = {
+  national: [
+    { file: "national", name: "National", w: 332, h: 360 },
+    { file: "u17-national", name: "Championnat National U17", w: 332, h: 360 },
+    { file: "national-2", name: "National 2", w: 360, h: 347 },
+    { file: "coupe-de-france", name: "Coupe de France", w: 360, h: 353 },
+    { file: "national-3", name: "National 3", w: 360, h: 347 },
+    { file: "coupe-gambardella", name: "Coupe Gambardella", w: 360, h: 317 },
+  ],
+  regional: [
+    { file: "ligue-occitanie", name: "Ligue de football d’Occitanie", w: 263, h: 360 },
+    { file: "ligue-nouvelle-aquitaine", name: "Ligue de football Nouvelle-Aquitaine", w: 116, h: 146 },
+    { file: "ligue-auvergne-rhone-alpes", name: "Ligue Auvergne-Rhône-Alpes de football", w: 312, h: 360 },
+    { file: "ligue-hauts-de-france", name: "Ligue de football des Hauts-de-France", w: 242, h: 186 },
+    { file: "ligue-mediterranee", name: "Ligue de la Méditerranée", w: 300, h: 300 },
+    { file: "ligue-paris-idf", name: "Ligue de Paris Île-de-France", w: 245, h: 360 },
+  ],
+  // Foreign championships: files from Wikimedia Commons, marks of each league. No club is
+  // promised by them: they show where the Réseau is heading.
+  etranger: [
+    { file: "etranger-laliga", name: "LaLiga (Espagne)", w: 360, h: 360 },
+    { file: "etranger-premier-league", name: "Premier League (Angleterre)", w: 360, h: 360 },
+    { file: "etranger-serie-a", name: "Serie A (Italie)", w: 360, h: 360 },
+    { file: "etranger-pro-league", name: "Pro League (Belgique)", w: 360, h: 360 },
+    { file: "etranger-eredivisie", name: "Eredivisie (Pays-Bas)", w: 360, h: 360 },
+  ],
+};
+
+/** What search engines read of the page: who publishes it, what it sells, and its questions. */
+function structuredData() {
   return {
-    club: toDemo(hero),
-    others: withLogoFirst
-      .filter((c) => c.id !== hero.id)
-      .slice(0, 7)
-      .map(toDemo),
-    staff: clubContacts(hero.id).map((c) => ({
-      id: c.id,
-      role: c.role,
-      cost: c.cost,
-      phone: c.channel === "phone",
-    })),
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: "NextMoov",
+        url: `${SITE_URL}/`,
+        logo: `${SITE_URL}/images/brand-icon.png`,
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: "NextMoov",
+        url: `${SITE_URL}/`,
+        inLanguage: "fr-FR",
+        publisher: { "@id": `${SITE_URL}/#organization` },
+      },
+      {
+        "@type": "Product",
+        name: "Abonnement NextMoov",
+        description:
+          "Le contact direct des entraîneurs, recruteurs et responsables des clubs de football. 1 Move = 1 contact débloqué.",
+        brand: { "@id": `${SITE_URL}/#organization` },
+        image: `${SITE_URL}/images/partage.jpg`,
+        offers: planIds.map((id) => ({
+          "@type": "Offer",
+          name: plans[id].name,
+          price: (plans[id].priceCents / 100).toFixed(2),
+          priceCurrency: "EUR",
+          url: `${SITE_URL}/#tarifs`,
+          availability: "https://schema.org/InStock",
+        })),
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: faq.map(({ q, a }) => ({
+          "@type": "Question",
+          name: q,
+          acceptedAnswer: { "@type": "Answer", text: a },
+        })),
+      },
+    ],
   };
 }
 
-function Logo() {
-  return (
-    <img src="/images/brand-wordmark-sm.webp" alt="NEXT MOVE" width={360} height={119} />
-  );
-}
-
-function Frame({
-  src,
-  alt,
-  size,
-  chip,
-}: {
-  src: string;
-  alt: string;
-  size: number[];
-  chip: string;
-}) {
-  return (
-    <div className="lp-shot" data-reveal>
-      <div className="lp-frame">
-        <div className="lp-frame-bar" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
-        <img
-          src={`/images/produit/${src}.webp`}
-          width={size[0]}
-          height={size[1]}
-          loading="lazy"
-          alt={alt}
-        />
-      </div>
-      <span className="lp-chip" aria-hidden="true">
-        <Check size={14} />
-        {chip}
-      </span>
-    </div>
-  );
-}
-
-export function Landing() {
-  const paid = contacts.filter((c) => c.cost > 0).map((c) => c.cost);
-  const low = Math.min(...paid);
-  const high = Math.max(...paid);
-  const average = Math.round(paid.reduce((sum, cost) => sum + cost, 0) / paid.length);
+/** `classic` shows the all-dark page of before 2026-11-22, served at /avant/ to compare. */
+export async function Landing({ classic = false }: { classic?: boolean }) {
+  // What the team published in /admin joins the built-in catalogue: the figures of the page
+  // follow the Réseau without a new build (the page is refreshed every few minutes).
+  const catalogue = await serverCatalogue();
+  // Agents' agencies are not clubs: they stay out of every count and crest of this page.
+  const clubs = catalogue.clubs.filter((c) => c.kind !== "agency");
+  const contacts = catalogue.contacts;
+  const heroTiers: HeroTier[] = clubTierIds.map((id) => ({
+    id,
+    label: clubTierLabels[id],
+    clubs: clubs.filter((c) => clubTier(c) === id).length,
+  }));
   const regions = new Set(clubs.map((c) => c.region)).size;
-  const lowest = formatPrice(Math.min(...planIds.map((id) => plans[id].priceCents)));
+  const crests = clubs.filter((c) => c.logo);
+  // The moving rows show a part of them: hundreds of pictures in motion weigh on a phone, and
+  // the eye does not count them. The figures beside the rows give the real number.
+  const rowCrests = crests.slice(0, 36);
+  const REEL = 14;
+  // The pictures of the three steps show real clubs and real roles of the catalogue.
+  const staffOf = (id: string) => contacts.filter((c) => c.clubId === id).length;
+  const stepClub = [...crests].sort((a, b) => staffOf(b.id) - staffOf(a.id) || a.id.localeCompare(b.id))[0] ?? clubs[0];
+  const stepClubs = crests.filter((c) => c.id !== stepClub?.id).slice(0, 3);
+  const stepRoles = [
+    ...new Set([
+      ...contacts.filter((c) => c.role !== "Contact du club").map((c) => c.role),
+      "Responsable des jeunes",
+      "Entraîneur",
+      "Recruteur",
+    ]),
+  ].slice(0, 3);
+  const how = [
+    {
+      title: "Tu choisis le club que tu vises",
+      text: `Par catégorie, par ville ou par région. Une division au-dessus ou cinq, c’est toi qui décides. ${clubs.length} clubs référencés, et ça monte chaque semaine.`,
+    },
+    {
+      title: "Tu vois qui décide",
+      text: "Entraîneur, responsable de catégorie, recruteur, directeur sportif : tu sais enfin à qui écrire.",
+    },
+    {
+      title: "Tu débloques son contact",
+      text: "E-mail ou téléphone, vérifié. Tu n’as plus qu’à lui écrire depuis ton téléphone, dès maintenant.",
+    },
+  ];
   return (
-    <div className="lp">
+    <div className={`lp sp ${classic ? "" : "is-airy"}`}>
       <a className="lp-skip" href="#main-content">
         Aller au contenu
       </a>
       <LandingRedirect />
       <LandingMotion />
-      <LandingPitch />
       <header className="lp-nav">
         <div className="lp-wrap">
-          <a className="lp-logo" href="/" aria-label="NEXT MOVE, accueil">
+          <a className="lp-logo" href="/" aria-label="NextMoov, accueil">
             <Logo />
           </a>
           <nav aria-label="Navigation principale">
-            <a className="lp-link lp-link-wide" href="#produit">
-              Produit
+            <a className="lp-link" href="#comment">
+              Comment ça marche
             </a>
-            <a className="lp-link lp-link-wide" href="#tarifs">
+            <a className="lp-link" href="#clubs">
+              Clubs
+            </a>
+            {testimonials.length > 0 && (
+              <a className="lp-link" href="#temoignages">
+                Témoignages
+              </a>
+            )}
+            <a className="lp-link" href="#tarifs">
               Tarifs
-            </a>
-            <a className="lp-link lp-link-wide" href="#faq">
-              FAQ
             </a>
           </nav>
           <div className="lp-nav-end">
             <LandingAccount />
-            <a className="lp-btn lp-btn-small" href="#tarifs">
-              Commencer
+            <a className="sp-cta is-small" href={FIND}>
+              Débloquer <span className="is-wide">mon premier</span>
+              <span className="is-tight">un</span> contact
             </a>
           </div>
         </div>
       </header>
 
+      {!classic && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()).replace(/</g, "\\u003c") }}
+        />
+      )}
       <main id="main-content">
-        <section className="lp-hero">
-          <svg className="lp-line lp-line-center" viewBox="0 0 1200 640" fill="none" aria-hidden="true" data-draw>
-            <circle cx="600" cy="300" r="262" pathLength="1" />
-            <path d="M0 300H1200" pathLength="1" />
-            <circle cx="600" cy="300" r="5" className="lp-line-spot" />
-          </svg>
+        <section className="sp-hero">
+          {heroFilm ? (
+            // First frame of the film: shown while it loads, and alone when motion is turned down.
+            <picture className="is-film">
+              <img src="/images/vente/hero-film.webp?v=3" width={1600} height={900} alt="" fetchPriority="high" />
+            </picture>
+          ) : (
+            <picture>
+              <source media="(max-width: 760px)" srcSet="/images/vente/hero-phone.webp" />
+              <img src="/images/vente/hero.webp" width={1920} height={1080} alt="" fetchPriority="high" />
+            </picture>
+          )}
+          {heroFilm && (
+            // The film waits until the page is drawn (see LandingMotion): its picture stands meanwhile.
+            <video
+              className="sp-hero-film"
+              muted
+              loop
+              playsInline
+              preload="none"
+              poster="/images/vente/hero-film.webp?v=3"
+              data-film="/images/vente/hero-film.mp4?v=3"
+              aria-hidden="true"
+              tabIndex={-1}
+            />
+          )}
           <div className="lp-wrap">
-            <h1>
-              Ne laisse plus ton avenir <span>au hasard</span>
-            </h1>
-            <p>
-              Arrête d’attendre qu’un recruteur tombe sur toi. Trouve le club, débloque le
-              bon contact et appelle.
-            </p>
-            <div className="lp-hero-shot">
-              <LandingDemo {...demoProps()} />
+            <div className="sp-hero-copy">
+              <h1>
+                Ton prochain club ne viendra pas <span>te chercher.</span>
+              </h1>
+              <p className="sp-hero-sub">
+                Ce dont tu as besoin, c’est le contact direct des coachs, recruteurs et responsables du
+                club que tu vises.
+              </p>
             </div>
-            <div className="lp-actions">
-              <a className="lp-btn" href="#tarifs">
-                Choisir mon offre <ArrowRight size={16} aria-hidden="true" />
-              </a>
-              <a className="lp-btn lp-btn-quiet" href="/app/#network">
-                Voir les clubs
-              </a>
-            </div>
-            <small>Dès {lowest} par mois · Résiliable à tout moment</small>
-          </div>
-        </section>
-
-        <section className="lp-stats" aria-label="Le réseau en chiffres">
-          <div className="lp-wrap">
-            <dl>
-              <div data-reveal style={{ "--d": "0ms" } as React.CSSProperties}>
-                <dd data-count={clubs.length}>{clubs.length}</dd>
-                <dt>clubs</dt>
-              </div>
-              <div data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
-                <dd data-count={contacts.length}>{contacts.length}</dd>
-                <dt>contacts</dt>
-              </div>
-              <div data-reveal style={{ "--d": "240ms" } as React.CSSProperties}>
-                <dd data-count={regions}>{regions}</dd>
-                <dt>régions</dt>
-              </div>
-            </dl>
-          </div>
-        </section>
-
-        <section className="lp-section">
-          <div className="lp-wrap">
-            <header className="lp-head" data-reveal>
-              <h2>Attendre est un pari. Appeler est un choix.</h2>
-            </header>
-            <div className="lp-compare">
-              <span className="lp-compare-arrow" aria-hidden="true">
-                <ArrowRight size={18} />
-              </span>
-              <div data-reveal>
-                <h3>Attendre qu’on te repère</h3>
-                <ul>
-                  <li>
-                    <X size={16} aria-hidden="true" />
-                    Espérer qu’un recruteur soit là le bon jour
-                  </li>
-                  <li>
-                    <X size={16} aria-hidden="true" />
-                    Écrire sans savoir à qui
-                  </li>
-                  <li>
-                    <X size={16} aria-hidden="true" />
-                    Attendre que ça te tombe dessus
-                  </li>
-                </ul>
-              </div>
-              <div className="is-on" data-reveal style={{ "--d": "90ms" } as React.CSSProperties}>
-                <h3>Faire ton move</h3>
-                <ul>
-                  <li>
-                    <Check size={16} aria-hidden="true" />
-                    Tu choisis les clubs qui t’intéressent
-                  </li>
-                  <li>
-                    <Check size={16} aria-hidden="true" />
-                    Tu parles à la bonne personne
-                  </li>
-                  <li>
-                    <Check size={16} aria-hidden="true" />
-                    Plus tu contactes, plus tu ouvres de portes
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="lp-section" id="produit" aria-label="Le produit">
-          <div className="lp-wrap lp-rows">
-            {rows.map((row, i) => (
-              <article className="lp-row" key={row.step}>
-                <div data-reveal>
-                  <span className="lp-step">
-                    <b>{i + 1}</b>
-                    {row.step}
-                  </span>
-                  <h2>{row.title}</h2>
-                  <p>{row.text}</p>
-                  <ul>
-                    {row.points.map((point) => (
-                      <li key={point}>
-                        <Check size={16} aria-hidden="true" />
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
+            <HeroFinder total={clubs.length} tiers={heroTiers} emblems={emblems} />
+            <div className="sp-present">
+              <p>
+                {clubs.length} clubs référencés, dans {regions} régions
+              </p>
+              {/* Crests of the Réseau in a slow endless row. The second copy only closes the loop. */}
+              <div className="sp-marquee">
+                {/* Same pace whatever the number of crests: 64 pixels a second. */}
+                <div className="sp-marquee-track" style={{ animationDuration: `${Math.round((rowCrests.length * 56) / 64)}s` }}>
+                  {[0, 1].map((copy) => (
+                    <ul key={copy} aria-hidden={copy === 1 || undefined}>
+                      {rowCrests.map((club, i) => (
+                        <li key={club.id}>
+                          {/* Only the first crests are on screen when the page opens: the others
+                              load as the row brings them near, the second copy much later. */}
+                          <img
+                            src={club.logo}
+                            width={96}
+                            height={96}
+                            alt={copy === 0 ? club.name : ""}
+                            title={club.name}
+                            decoding="async"
+                            loading={copy === 0 && i < 16 ? "eager" : "lazy"}
+                            fetchPriority="low"
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  ))}
                 </div>
-                <Frame
-                  src={row.image}
-                  alt={row.alt}
-                  size={row.size}
-                  chip={row.chip(clubs.length, low)}
-                />
-              </article>
-            ))}
+              </div>
+            </div>
           </div>
         </section>
 
-        <section className="lp-section" id="tarifs">
-          <svg className="lp-line lp-line-box" viewBox="0 0 1000 420" fill="none" aria-hidden="true" data-draw>
-            <path d="M60 420V130H940V420" pathLength="1" />
-            <path d="M335 130A176 176 0 0 1 665 130" pathLength="1" />
-          </svg>
+        <section className="sp-pain" aria-labelledby="pain-title">
+          <div className="lp-wrap">
+            <h2 id="pain-title" data-reveal>
+              Tu as le niveau mais personne en dehors de ton club ne le voit.
+            </h2>
+            <ol className="sp-facts">
+              {pains.map((text, i) => (
+                <li key={text}>
+                  <span aria-hidden="true">0{i + 1}</span>
+                  <p>{text}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="sp-turn" data-reveal>
+              Et à la fin, ceux qui signent, ce n’est pas toujours les meilleurs.{" "}
+              <span>C’est ceux qui ont débloqué les bons contacts.</span>
+            </p>
+          </div>
+        </section>
+
+        <section className="sp-block sp-net is-light" aria-labelledby="net-title">
+          <div className="lp-wrap">
+            <div className="sp-net-copy" data-reveal>
+              <h2 id="net-title">Dans le foot, le réseau décide de tout. Et toi, tu n’en as pas.</h2>
+              <p>Si tu coches pas toutes les cases, tu t’empêches de réussir.</p>
+              <p>
+                Et t’y peux rien : le réseau, ça se travaille pas à l’entraînement. Tu peux bosser dix fois plus
+                que les autres, ça te donnera jamais le numéro d’un directeur sportif.
+              </p>
+              <Join />
+            </div>
+            <div className="sp-check" data-reveal style={{ "--d": "90ms" } as React.CSSProperties}>
+              <p className="sp-check-lead">Il y a quatre façons d’avoir du réseau :</p>
+              <ul>
+                {networkWays.map((way) => (
+                  <li key={way}>
+                    <i aria-hidden="true" />
+                    {way}
+                  </li>
+                ))}
+              </ul>
+              <div className="sp-check-us">
+                <i aria-hidden="true">
+                  <Check size={18} strokeWidth={3} />
+                </i>
+                <p>
+                  <small>C’est exactement ce qu’on a construit.</small>
+                  Le réseau que t’as pas, en accès direct.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="sp-flow" id="comment" aria-labelledby="how-title">
+          <div className="lp-wrap">
+            <HowFlow
+              head={
+                <header data-reveal>
+                  <span className="sp-kicker">Comment ça marche</span>
+                  <h2 id="how-title">Trois étapes, et tu débloques le contact.</h2>
+                </header>
+              }
+              foot={
+                <div className="sp-how-cta" data-reveal>
+                  <Join />
+                  <p>Chercher est gratuit. L’abonnement t’ouvre l’espace membre et te donne tes Moves pour débloquer les contacts.</p>
+                </div>
+              }
+              steps={how}
+              shots={["app-reseau", "app-contacts", "app-contact"]}
+              list={[stepClub, ...stepClubs].filter(Boolean).slice(0, 4).map(flowClub)}
+              club={flowClub(stepClub)}
+              roles={stepRoles}
+              count={clubs.length}
+            />
+          </div>
+        </section>
+
+        <section className="sp-moves is-light" aria-labelledby="moves-title">
+          <div className="lp-wrap">
+            <div className="sp-bento">
+              <article className="sp-tile is-lead" data-reveal>
+                <span className="sp-kicker">Les Moves</span>
+                <h2 id="moves-title">
+                  1 Move = <span>1 contact débloqué.</span>
+                </h2>
+                <p>Entraîneur, recruteur ou responsable des jeunes, dans n’importe quel club : c’est le même prix.</p>
+                <div className="sp-tile-coin" aria-hidden="true">
+                  <img src="/images/vente/moves.webp" width={900} height={602} alt="" loading="lazy" />
+                  {stepClub && (
+                    <div className="sp-tile-chip">
+                      <span className="sp-mini-crest">
+                        {stepClub.logo ? (
+                          <img src={stepClub.logo} width={96} height={96} loading="lazy" alt="" />
+                        ) : (
+                          <b>{stepClub.initials}</b>
+                        )}
+                      </span>
+                      <span>
+                        <b>{stepRoles[0]}</b>
+                        <small>{stepClub.name}</small>
+                      </span>
+                      <i>
+                        <Check size={14} />
+                      </i>
+                    </div>
+                  )}
+                </div>
+              </article>
+              <article className="sp-tile is-month" data-reveal style={{ "--d": "90ms" } as React.CSSProperties}>
+                <h3>Chaque mois</h3>
+                <p>Tes Moves arrivent avec ton abonnement.</p>
+                <ul className="sp-bars" aria-hidden="true">
+                  <li className="is-cap">Moves par mois</li>
+                  {planIds.map((id) => (
+                    <li key={id}>
+                      <span>{plans[id].name}</span>
+                      <i style={{ "--w": plans[id].moves / plans.premium.moves } as React.CSSProperties} />
+                      <b>{plans[id].moves}</b>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+              <article className="sp-tile is-kept" data-reveal style={{ "--d": "160ms" } as React.CSSProperties}>
+                <h3>Jamais perdus</h3>
+                <p>Ceux que tu n’utilises pas restent sur ton compte.</p>
+                <div className="sp-sum" aria-hidden="true">
+                  <span>
+                    <b>4</b>
+                    <small>restants</small>
+                  </span>
+                  <em>+</em>
+                  <span>
+                    <b>{plans.starter.moves}</b>
+                    <small>ce mois-ci</small>
+                  </span>
+                  <em>=</em>
+                  <span className="is-total">
+                    <b>{plans.starter.moves + 4}</b>
+                    <small>à utiliser</small>
+                  </span>
+                </div>
+              </article>
+              <article className="sp-tile is-back" data-reveal style={{ "--d": "230ms" } as React.CSSProperties}>
+                <h3>Rendus si besoin</h3>
+                <p>Un contact n’est plus le bon ? Signale-le : on vérifie et on te rend ton Move.</p>
+                <div className="sp-back" aria-hidden="true">
+                  <span className="is-dead">
+                    <Phone_ size={15} /> Numéro plus attribué
+                  </span>
+                  <span className="is-given">
+                    <RefreshCw size={15} /> +1 Move rendu
+                  </span>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section className="sp-feature sp-clubs" id="clubs">
+          <div className="lp-wrap">
+            <div className="sp-copy" data-reveal>
+              <span className="sp-kicker">Les clubs</span>
+              <h2>Des clubs dans toute la France, et au-delà.</h2>
+              <p>Cherche par catégorie, ville ou région, et ouvre la fiche du club pour voir qui y travaille.</p>
+              <dl className="sp-stats" aria-label="Le réseau en chiffres">
+                <div>
+                  <dd data-count={clubs.length}>{clubs.length}</dd>
+                  <dt>clubs</dt>
+                </div>
+                <div>
+                  <dd data-count={contacts.length}>{contacts.length}</dd>
+                  <dt>contacts</dt>
+                </div>
+                <div>
+                  <dd data-count={regions}>{regions}</dd>
+                  <dt>régions</dt>
+                </div>
+              </dl>
+              <Join />
+            </div>
+            <div className="sp-reels" data-reveal style={{ "--d": "90ms" } as React.CSSProperties} aria-label={`${crests.length} clubs du Réseau`} role="img">
+              {[0, 1, 2].map((column) => {
+                const reel = crests.filter((_, i) => i % 3 === column).slice(0, REEL);
+                const pace = ([46, 58, 52][column] * reel.length) / Math.max(1, Math.ceil(crests.length / 3));
+                return (
+                  <div key={column} className="sp-reel" aria-hidden="true">
+                    <ul style={{ animationDuration: `${Math.max(12, Math.round(pace))}s` }}>
+                      {[...reel, ...reel].map((club, i) => (
+                        <li key={`${club.id}-${i}`}>
+                          <img src={club.logo} width={96} height={96} alt="" loading="lazy" decoding="async" />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section className="sp-block sp-not is-light" aria-labelledby="not-title">
+          <div className="lp-wrap">
+            <h2 id="not-title" data-reveal>
+              Ce que NextMoov n’est pas.
+            </h2>
+            <table className="sp-table" data-reveal>
+              <thead>
+                <tr>
+                  <td />
+                  <th scope="col">Ailleurs</th>
+                  <th scope="col">
+                    <Logo />
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {nots.map((item) => (
+                  <tr key={item.label}>
+                    <th scope="row">
+                      {item.label}
+                      {item.price && <span>{item.price}</span>}
+                    </th>
+                    <td>
+                      <X size={14} aria-hidden="true" />
+                      {item.them}
+                    </td>
+                    <td>
+                      <Check size={14} strokeWidth={3} aria-hidden="true" />
+                      {item.us}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="sp-table-foot" data-reveal>
+              <p>
+                NextMoov, c’est la possibilité de prendre enfin en main ta visibilité et de{" "}
+                <span>débloquer le contact de celui qui décide, dans le club que tu vises.</span>
+              </p>
+              <Join />
+            </div>
+          </div>
+        </section>
+
+        {testimonials.length > 0 && (
+          <section className="sp-block" id="temoignages">
+            <div className="lp-wrap">
+              <header className="sp-center" data-reveal>
+                <span className="sp-kicker">Témoignages</span>
+                <h2>
+                  Ce que disent <span>nos joueurs.</span>
+                </h2>
+                <p>Des retours concrets de joueurs qui utilisent NextMoov.</p>
+              </header>
+              <ul className="sp-people is-video">
+                {testimonials.map((t) => (
+                  <li key={t.name}>
+                    <img src={t.poster} alt="" loading="lazy" />
+                    <a href={t.video} aria-label={`Voir le témoignage de ${t.name}`}>
+                      <Play size={28} aria-hidden="true" />
+                    </a>
+                    <h3>{t.name}</h3>
+                    <p>« {t.quote} »</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        <section className="sp-block" id="fondateurs">
+          <div className="lp-wrap">
+            <header className="sp-center" data-reveal>
+              <span className="sp-kicker">L’équipe</span>
+              <h2>
+                Les <span>fondateurs.</span>
+              </h2>
+              <p>Trois passionnés de football, une même mission : aider les joueurs à faire leur move.</p>
+            </header>
+            <ul className="sp-people">
+              {founders.map((f, i) => (
+                <li key={f.name} data-reveal style={{ "--d": `${i * 80}ms` } as React.CSSProperties}>
+                  <img src={f.photo} width={960} height={720} alt={`${f.name}, ${f.role.toLowerCase()} de NextMoov`} loading="lazy" />
+                  <h3>{f.name}</h3>
+                  <em>{f.role}</em>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="sp-block sp-vow" aria-labelledby="vow-title">
+          <div className="lp-wrap" data-reveal>
+            <span className="sp-kicker">Ce qu’on ne te promettra jamais</span>
+            <h2 id="vow-title" className="sp-vow-line">
+              On ne te promet pas <span className="sp-strike">une signature.</span>
+            </h2>
+            <p className="sp-vow-box">
+              <Check size={18} aria-hidden="true" />
+              <span>
+                Ce qu’on te garantit : le contact direct de la personne qui décide, dans le club que tu vises.
+              </span>
+            </p>
+          </div>
+        </section>
+
+        <section className="lp-section is-light" id="tarifs">
           <div className="lp-wrap">
             <header className="lp-head" data-reveal>
-              <h2>Des tarifs simples</h2>
-              <p>Résiliable à tout moment. Tes Moves restent acquis.</p>
+              <span className="sp-kicker">Tarifs</span>
+              <h2>Des tarifs simples, enfin accessibles à tous.</h2>
+              <p className="lp-ours">
+                Un mois de {plans.medium.name} : <strong>{formatPrice(plans.medium.priceCents)}</strong>, et{" "}
+                {Math.floor(plans.medium.moves / CONTACT_MOVES)} contacts de coachs que tu gardes.
+              </p>
             </header>
             <div className="lp-plans">
               {planIds.map((id, index) => {
                 const offer = plans[id];
-                const perMove = Math.round(offer.priceCents / offer.moves);
-                const saving = 100 - perMove;
                 return (
                   <article
                     key={id}
@@ -358,26 +721,21 @@ export function Landing() {
                       {formatPrice(offer.priceCents)} <small>/ mois</small>
                     </p>
                     <div className="lp-plan-moves">
-                      <Coins size={22} aria-hidden="true" />
+                      <MoveCoin size={22} />
                       <p>
-                        <strong>{offer.moves} Moves</strong>
+                        <strong>{Math.floor(offer.moves / CONTACT_MOVES)} contacts</strong>
                         <small>chaque mois</small>
                       </p>
-                      <span>
-                        {formatPrice(perMove)} le Move
-                        <b>−{saving} %</b>
-                      </span>
+                      <span>{offer.moves} Moves</span>
                     </div>
                     <ul>
                       <li>
                         <Check size={16} aria-hidden="true" />
-                        <span>
-                          <b>Environ {Math.floor(offer.moves / average)} contacts</b> par mois
-                        </span>
+                        Moves conservés d’un mois à l’autre
                       </li>
                       <li>
                         <Check size={16} aria-hidden="true" />
-                        Moves conservés d’un mois à l’autre
+                        Move rendu si un contact ne répond plus
                       </li>
                       <li className={offer.lockerAccess ? "" : "is-off"}>
                         {offer.lockerAccess ? (
@@ -396,87 +754,53 @@ export function Landing() {
                         </li>
                       ))}
                     </ul>
-                    <a
-                      className={`lp-btn ${id === "medium" ? "" : "lp-btn-quiet"}`}
-                      href={signup(id)}
-                    >
-                      Prendre {offer.name}
+                    <a className={`lp-btn ${id === "medium" ? "" : "lp-btn-quiet"}`} href={FIND}>
+                      {CTA}
                       <ArrowRight size={16} aria-hidden="true" />
                     </a>
-                    <small className="lp-plan-note">Résiliable à tout moment</small>
+                    <small className="lp-plan-note">Tu choisis ton offre après avoir trouvé ton contact</small>
                   </article>
                 );
               })}
             </div>
-            <p className="lp-saving-note">
-              Réduction calculée par rapport à la recharge de 10 €, sans abonnement. Paiement sécurisé par Stripe.
-            </p>
-            <section className="lp-recharge" aria-labelledby="recharge-title" data-reveal>
-              <div className="lp-recharge-head">
-                <h3 id="recharge-title">Sans abonnement</h3>
-                <p>Recharge quand tu veux. Tes Moves n’expirent pas.</p>
-              </div>
-              <div className="lp-packs">
-                {packIds.map((id) => (
-                  <a
-                    key={id}
-                    href={signup(id)}
-                    className={id === bestPack ? "is-best" : undefined}
-                  >
-                    <span className="lp-pack-icon" aria-hidden="true">
-                      <Coins size={22} />
-                    </span>
-                    <span className="lp-pack-text">
-                      <strong>
-                        {packs[id].moves} Moves
-                        {packs[id].bonus > 0 && (
-                          <em className="lp-pack-bonus">+{packs[id].bonus} offerts</em>
-                        )}
-                        {id === bestPack && <em className="lp-pack-best">Meilleure offre</em>}
-                      </strong>
-                      <small>
-                        Environ {Math.floor(packs[id].moves / average)} contacts
-                      </small>
-                    </span>
-                    <span className="lp-pack-price">
-                      {formatPrice(packs[id].priceCents)}
-                      <ArrowRight size={16} aria-hidden="true" />
-                    </span>
-                  </a>
+            <div className="lp-after" data-reveal>
+              <h3>Ce qui se passe quand tu débloques un contact</h3>
+              <ol>
+                {after.map((step) => (
+                  <li key={step.when}>
+                    <b>{step.when}</b>
+                    <p>{step.text}</p>
+                  </li>
                 ))}
-              </div>
-            </section>
-            <div className="lp-free" data-reveal>
-              <p>
-                <strong>Pas encore prêt ?</strong> Explore les clubs et débloque leurs
-                contacts généraux gratuitement.
-              </p>
-              <a className="lp-btn lp-btn-quiet lp-btn-small" href="/connexion/">
-                Créer mon compte
-              </a>
+              </ol>
             </div>
+            <p className="lp-saving-note">
+              Sans engagement, résiliable à tout moment. Paiement sécurisé par Stripe. Pas de carte bancaire ? Au moment de payer, tu peux envoyer un lien à
+              tes parents.
+            </p>
           </div>
         </section>
 
-        <section className="lp-section" id="faq">
-          <svg className="lp-line lp-line-corner" viewBox="0 0 170 170" fill="none" aria-hidden="true" data-draw>
-            <path d="M1 0V169H170" pathLength="1" />
-            <path d="M1 133A36 36 0 0 1 37 169" pathLength="1" />
-          </svg>
-          <svg className="lp-line lp-line-corner is-right" viewBox="0 0 170 170" fill="none" aria-hidden="true" data-draw>
-            <path d="M1 0V169H170" pathLength="1" />
-            <path d="M1 133A36 36 0 0 1 37 169" pathLength="1" />
-          </svg>
+        <section className="lp-section is-light" id="faq">
           <div className="lp-wrap lp-faq" data-reveal>
-            <h2>Questions fréquentes</h2>
+            <h2>Les questions qu’on nous pose.</h2>
             <div>
               {faq.map(({ q, a }) => (
                 <details key={q}>
                   <summary>{q}</summary>
-                  <p>{a(low, high)}</p>
+                  <p>{a}</p>
                 </details>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className="sp-last">
+          <img src="/images/football-dusk.webp" width={1536} height={1024} alt="" loading="lazy" />
+          <div className="lp-wrap" data-reveal>
+            <h2>Arrête d’attendre qu’on te repère.</h2>
+            <p>Les clubs ne viendront pas te recruter. Mais leur porte est à un Move.</p>
+            <Join />
           </div>
         </section>
 
@@ -486,9 +810,10 @@ export function Landing() {
         <div className="lp-wrap">
           <Logo />
           <p>
-            NEXT MOVE n’est lié à aucun des clubs cités et ne garantit ni réponse, ni
-            essai, ni signature. Paiement sécurisé par Stripe.
+            NextMoov n’est lié à aucun des clubs cités et ne garantit ni réponse, ni
+            essai, ni signature. Paiement sécurisé par Stripe. Édité par {publisher.person}, EI ({publisher.tradeName}).
           </p>
+          <LegalLinks />
         </div>
       </footer>
     </div>

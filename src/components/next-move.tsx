@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { IconBadge, Credit, Badge, Modal, SectionHeading, Empty } from "./ui";
 import { Network } from "./network";
 import { OfferIntent } from "./offer-intent";
+import { AcademyCard } from "./academy-card";
 import { ClubCarousel } from "./club-carousel";
-import { AuthEntry } from "./auth-entry";
+import { AccountChip, AuthEntry } from "./auth-entry";
 import { GuideBody } from "./guide-body";
 import { PlansPanel } from "./plans-panel";
 import { BillingNotice, SpendConfirm, WalletPanel } from "./wallet-panel";
@@ -21,12 +22,16 @@ import {
   useAccount,
   type PurchaseType,
 } from "@/lib/account";
-import { hasLockerAccess } from "@/lib/plans";
+import { hasLockerAccess, plans } from "@/lib/plans";
 import { careerXp, careerLevel, activityXp } from "@/lib/career";
 import { ProfileCard } from "./player-card";
 import { OpportunityCard } from "./opportunity-card";
-import { OpportunitySwipe } from "./opportunity-swipe";
+import { HomeOverview } from "./home-overview";
+import { LockerRoom } from "./locker-room";
+import { OpportunityExplorer, type OpportunityMode } from "./opportunity-explorer";
 import { ProfileWizard } from "./profile-wizard";
+import { QuickStart } from "./quick-start";
+import { MemberGate } from "./member-gate";
 import {
   ArrowDownLeft,
   ArrowRight,
@@ -36,12 +41,10 @@ import {
   CalendarDays,
   Check,
   CheckCheck,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   CircleHelp,
   Clock3,
-  Coins,
   Download,
   ExternalLink,
   Flag,
@@ -49,7 +52,9 @@ import {
   Globe2,
   GraduationCap,
   House,
+  GalleryHorizontalEnd,
   LockKeyhole,
+  Map as MapIcon,
   MapPin,
   Menu,
   MessageCircle,
@@ -64,6 +69,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import { MoveCoin } from "./move-coin";
 import {
   completion,
   contacts,
@@ -74,7 +80,6 @@ import {
   parseSaved,
   positions,
   reducer,
-  regions,
   type Contact,
   type DemoState,
   type Opportunity,
@@ -82,7 +87,10 @@ import {
   type View,
 } from "@/lib/demo";
 import { clubs } from "@/lib/catalogue";
-import { clubContacts, clubOf } from "@/lib/network";
+import { loadContent } from "@/lib/content";
+import { clubContacts, clubOf, weeklyClubs } from "@/lib/network";
+import { readPathAnswers } from "@/lib/path-intent";
+import { readServerProfile, saveServerProfile } from "@/lib/profile-sync";
 
 type ModalState =
   | { type: "opportunity"; id: string; fresh?: boolean }
@@ -92,7 +100,7 @@ type ModalState =
   | { type: "wallet"; missing?: number }
   | {
       type:
-        "onboarding" | "notifications" | "more" | "plans" | "help" | "reset";
+        "onboarding" | "welcome" | "notifications" | "plans" | "help" | "reset";
     }
   | null;
 const navItems = [
@@ -134,7 +142,6 @@ const titles: Record<View, string> = {
   profile: "Mon profil",
   journey: "Mes démarches",
   guides: "Le vestiaire",
-  favorites: "Mes favoris",
 };
 const storageKey = "nextmove.prototype.v1";
 
@@ -145,10 +152,12 @@ export default function NextMove() {
   const [clubId, setClubId] = useState<string | null>(null);
   const [modal, setModal] = useState<ModalState>(null);
   const [toast, setToast] = useState("");
-  const [filter, setFilter] = useState("Toutes");
-  const [region, setRegion] = useState("Toutes les régions");
-  const [query, setQuery] = useState("");
+  // Set when the player asks for the favourites: Mes démarches opens on that section.
+  const toFavorites = useRef(false);
   const [profileTab, setProfileTab] = useState("Vue d’ensemble");
+  const [oppMode, setOppMode] = useState<OpportunityMode>("list");
+  // « Contacter un agent » opens the Réseau on its agents.
+  const [agentsFirst, setAgentsFirst] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -194,13 +203,24 @@ export default function NextMove() {
     closedAt[o.id] ? { ...o, closesAt: closedAt[o.id] } : o,
   );
   useEffect(() => {
-    try {
-      const saved = parseSaved(localStorage.getItem(storageKey));
-      if (saved) setState(saved);
-    } catch {}
-    setReady(true);
+    // What the team published comes first: the saved progress refers to it.
+    let active = true;
+    void loadContent().then(() => {
+      if (!active) return;
+      try {
+        const saved = parseSaved(localStorage.getItem(storageKey));
+        if (saved) setState(saved);
+      } catch {}
+      setReady(true);
+    });
     const sync = () => {
-      const [next, club] = (location.hash.slice(1) || "dashboard").split("/");
+      const [asked, club] = (location.hash.slice(1) || "dashboard").split("/");
+      // Favourites used to have their own page; old links land on their section of Mes démarches.
+      if (asked === "favorites") {
+        toFavorites.current = true;
+        history.replaceState(null, "", "#journey");
+      }
+      const next = asked === "favorites" ? "journey" : asked;
       if (!Object.hasOwn(titles, next)) return;
       setClubId(next === "network" && club ? club : null);
       setView(next as View);
@@ -208,7 +228,10 @@ export default function NextMove() {
     };
     sync();
     window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    return () => {
+      active = false;
+      window.removeEventListener("hashchange", sync);
+    };
   }, []);
   useEffect(() => {
     if (ready)
@@ -216,6 +239,47 @@ export default function NextMove() {
         localStorage.setItem(storageKey, JSON.stringify(state));
       } catch {}
   }, [state, ready]);
+  // The profile lives on the server once the player is signed in: read when they arrive,
+  // saved a moment after each change. Without an answer from the server the device keeps its own.
+  const [synced, setSynced] = useState<string | null>(null);
+  useEffect(() => {
+    if (!ready || !user?.id || synced === user.id) return;
+    let active = true;
+    void readServerProfile().then((found) => {
+      if (!active || !found) return;
+      if (found.profile) {
+        const { career: kept, ...saved } = found.profile;
+        // The portrait of the server wins: it is the last one chosen, on whatever device.
+        dispatch({ type: "profile", profile: { ...state.profile, ...saved, photo: saved.photo ?? state.profile.photo } });
+        if (kept) dispatch({ type: "career-sync", career: kept });
+      } else if (JSON.stringify(state.profile) === JSON.stringify(defaultProfile)) {
+        // A new account does not start as the example player: an empty profile, with what
+        // the player already said on the way in.
+        const said = readPathAnswers();
+        const firstName = String((user.user_metadata as { first_name?: string } | null)?.first_name ?? "").slice(0, 40);
+        const fresh = {
+          ...Object.fromEntries(Object.keys(defaultProfile).map((k) => [k, ""])),
+          firstName,
+          level: said?.level ?? "",
+          goal: said?.goal ?? "",
+        } as typeof defaultProfile;
+        dispatch({ type: "profile", profile: fresh });
+        void saveServerProfile(fresh, said ?? undefined);
+        // Signed up without the public path: the same three questions, once.
+        if (!said) setModal((open) => open ?? { type: "welcome" });
+      } else void saveServerProfile(state.profile, readPathAnswers() ?? undefined);
+      setSynced(user.id);
+    });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, user?.id]);
+  useEffect(() => {
+    if (!user?.id || synced !== user.id) return;
+    const timer = setTimeout(() => void saveServerProfile(state.profile, undefined, state.career), 1200);
+    return () => clearTimeout(timer);
+  }, [state.profile, state.career, synced, user?.id]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(""), 4500);
@@ -225,10 +289,8 @@ export default function NextMove() {
     setState((s) => reducer(s, action));
   const go = (next: View) => {
     setView(next);
+    setAgentsFirst(false);
     setModal(null);
-    setQuery("");
-    setFilter("Toutes");
-    setRegion("Toutes les régions");
     window.location.hash = next;
     window.scrollTo({ top: 0, behavior: "instant" });
   };
@@ -242,7 +304,36 @@ export default function NextMove() {
     shownScreen.current = screen;
   }, [ready, view, clubId]);
   const openOpp = (id: string) => setModal({ type: "opportunity", id });
+  const goFavorites = () => {
+    toFavorites.current = true;
+    go("journey");
+  };
+  useEffect(() => {
+    if (!ready || view !== "journey" || !toFavorites.current) return;
+    toFavorites.current = false;
+    document.getElementById("favoris")?.scrollIntoView({ block: "start" });
+  }, [ready, view]);
   const progress = completion(state.profile);
+  // Opportunities open once the profile is complete. The fictional build of the tests keeps
+  // them open, unless a test asks for the lock.
+  const [forcedLock, setForcedLock] = useState(false);
+  useEffect(() => {
+    try {
+      setForcedLock(localStorage.getItem("nextmove.verrou") === "1");
+    } catch {}
+  }, []);
+  const locked = progress < 100 && (process.env.NEXT_PUBLIC_CATALOGUE !== "demo" || forcedLock);
+  // The member area is for subscribers (decision of 2026-11-29). The fictional build stays
+  // open for the tests, unless one of them asks for the door.
+  const [forcedGate, setForcedGate] = useState(false);
+  useEffect(() => {
+    try {
+      setForcedGate(localStorage.getItem("nextmove.abonnes") === "1");
+    } catch {}
+  }, []);
+  const gated = process.env.NEXT_PUBLIC_CATALOGUE !== "demo" || forcedGate;
+  // A failed read says nothing about rights: the door only closes on what is known.
+  const closed = gated && ready && (signedIn ? Boolean(account) && !plan && account?.admin !== true : !loading);
   const p = state.profile;
   const exportPdf = async () => {
     setPdfLoading(true);
@@ -337,18 +428,7 @@ export default function NextMove() {
     window.location.hash = id ? `network/${id}` : "network";
     window.scrollTo({ top: 0, behavior: "instant" });
   };
-  const visibleOpps =
-    view === "opportunities"
-      ? openOpps
-      : opportunities.filter(
-          (o) =>
-            (filter === "Toutes" || o.type === filter) &&
-            (region === "Toutes les régions" || o.region === region) &&
-            `${o.title} ${o.club} ${o.position} ${o.city}`
-              .toLowerCase()
-              .includes(query.toLowerCase()) &&
-            (view !== "favorites" || state.favorites.includes(o.id)),
-        );
+  const favoriteOpps = opportunities.filter((o) => state.favorites.includes(o.id));
   const renderOpp = (o: Opportunity) => (
     <OpportunityCard
       key={o.id}
@@ -361,9 +441,10 @@ export default function NextMove() {
     />
   );
 
+  if (closed) return <MemberGate user={user} account={account} loading={loading} refresh={refresh} payment={payment} />;
   return (
     <div className="app-shell">
-      <title>{`${titles[view]} — NEXT MOVE`}</title>
+      <title>{`${titles[view]} — NextMoov`}</title>
       <PitchBackdrop />
       <a href="#main-content" className="skip-link">
         Aller au contenu
@@ -372,10 +453,10 @@ export default function NextMove() {
         <button
           className="brand"
           onClick={() => go("dashboard")}
-          aria-label="NEXT MOVE, accueil"
+          aria-label="NextMoov, accueil"
         >
           <img
-            src="/images/brand-wordmark-sm.webp"
+            src="/images/brand-nextmoov.webp"
             alt=""
             width={360}
             height={119}
@@ -412,19 +493,13 @@ export default function NextMove() {
           <UserRound size={19} />
           <span>Mon profil joueur</span>
         </button>
-        <button
-          aria-label="Mes favoris"
-          title="Mes favoris"
-          aria-current={view === "favorites" ? "page" : undefined}
-          className={`nav-item ${view === "favorites" ? "active" : ""}`}
-          onClick={() => go("favorites")}
-        >
-          <Bookmark size={19} />
-          <span>Mes favoris</span>
-          {state.favorites.length > 0 && (
-            <span className="nav-count">{state.favorites.length}</span>
-          )}
-        </button>
+        {/* Shown to the team only; every admin route checks the right again. */}
+        {account?.admin && (
+          <a className="nav-item" href="/admin/" aria-label="Espace admin" title="Espace admin">
+            <Settings2 size={19} />
+            <span>Espace admin</span>
+          </a>
+        )}
         <div className="sidebar-bottom">
           <button
             className="nav-item"
@@ -446,30 +521,42 @@ export default function NextMove() {
       <div className="main-shell">
         <header className="topbar">
           <div className="breadcrumb">
-            <span>NEXT MOVE</span>
+            <span>NextMoov</span>
             <ChevronRight size={13} />
             <strong>{titles[view]}</strong>
           </div>
           <button
             className="mobile-brand"
             onClick={() => go("dashboard")}
-            aria-label="NEXT MOVE, accueil"
+            aria-label="NextMoov, accueil"
           >
             <img
-              src="/images/brand-wordmark-sm.webp"
+              src="/images/brand-nextmoov.webp"
               alt=""
               width={360}
               height={119}
             />
           </button>
           <div className="topbar-actions">
-            <AuthEntry
-              onAction={(action) =>
-                action === "profile"
-                  ? go("profile")
-                  : setModal({ type: action })
-              }
-            />
+            <AuthEntry />
+            {/* The subscription is always in sight: take one, move up, or see it running. */}
+            {rightsKnown && (
+              <button
+                className={`plan-chip${plan ? " is-active" : ""}`}
+                onClick={() => setModal({ type: "plans" })}
+                aria-label={
+                  !plan
+                    ? "S’abonner : voir les offres"
+                    : plan === "premium"
+                      ? "Abonnement Premium actif : voir mon offre"
+                      : `Abonnement ${plans[plan].name} actif : améliorer mon offre`
+                }
+              >
+                {plan ? <i aria-hidden="true" /> : <Sparkles size={15} aria-hidden="true" />}
+                <strong>{plan ? plans[plan].name : "S’abonner"}</strong>
+                {plan && <span>{plan === "premium" ? "Actif" : "Améliorer"}</span>}
+              </button>
+            )}
             <button
               className="wallet-button"
               onClick={() => setModal({ type: "wallet" })}
@@ -481,7 +568,7 @@ export default function NextMove() {
                     : `Portefeuille : ${credits} Moves de démonstration`
               }
             >
-              <Coins size={16} />
+              <MoveCoin size={16} />
               <strong key={credits} className="wallet-count">
                 {credits ?? "—"}
               </strong>
@@ -496,16 +583,14 @@ export default function NextMove() {
               <Bell size={19} />
               {applications.length > 0 && <i />}
             </button>
-            <button
-              className="account-chip"
-              aria-label="Ouvrir mon espace personnel"
-              title={`Niveau NEXT MOVE ${level.number} · ${xp} XP d’activité`}
-              aria-haspopup="dialog"
-              onClick={() => setModal({ type: "more" })}
+            <AccountChip
+              title={`Niveau NextMoov ${level.number} · ${xp} XP d’activité`}
+              current={view === "profile"}
+              onAction={(action) => (action === "profile" ? go("profile") : setModal({ type: action }))}
             >
               <span
                 className="account-level"
-                aria-label={`Niveau NEXT MOVE ${level.number}`}
+                aria-label={`Niveau NextMoov ${level.number}`}
               >
                 <small>NIV.</small>
                 <strong>{String(level.number).padStart(2, "0")}</strong>
@@ -517,7 +602,7 @@ export default function NextMove() {
                   <PlayerInitials firstName={p.firstName} lastName={p.lastName} />
                 )}
               </span>
-            </button>
+            </AccountChip>
           </div>
         </header>
         <OfferIntent user={user} account={account} />
@@ -541,133 +626,66 @@ export default function NextMove() {
                   <div className="page-heading">
                     <div>
                       <h1>
-                        Bonjour, <span>{p.firstName}.</span>
+                        {p.firstName ? (
+                          <>
+                            Bonjour, <span>{p.firstName}.</span>
+                          </>
+                        ) : (
+                          "Bonjour."
+                        )}
                       </h1>
                       <p>Prêt pour ton prochain move ?</p>
                     </div>
                   </div>
-                  <section className="hero" aria-labelledby="hero-title">
-                    <div className="hero-content">
-                      <h2 id="hero-title">
-                        Ton prochain club ne viendra pas te chercher.
-                      </h2>
-                      <p>Trouve le club, débloque le bon contact et appelle.</p>
-                      <button
-                        className="button primary"
-                        onClick={() => go("network")}
-                      >
-                        Explorer le réseau <ArrowRight size={16} />
-                      </button>
-                    </div>
-                    <svg
-                      className="hero-move"
-                      viewBox="0 0 320 200"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <circle className="hero-move-mark" cx="160" cy="100" r="62" />
-                      <path className="hero-move-mark" d="M160 0V200M0 22H320M0 178H320" />
-                      <path
-                        className="hero-move-line"
-                        pathLength="1"
-                        d="M18 170C92 170 92 100 160 100S228 34 296 30"
-                      />
-                      <circle className="hero-move-start" cx="18" cy="170" r="6" />
-                      <circle className="hero-move-end" cx="296" cy="30" r="8" />
-                    </svg>
-                  </section>
-                  <div
-                    className="career-shortcuts"
-                    aria-label="Accès aux contacts et aux opportunités"
-                  >
-                    <button onClick={() => go("network")}>
-                      <span className="shortcut-icon" aria-hidden="true">
-                        <UsersRound size={20} />
-                      </span>
-                      <span>
-                        <strong>Contacter un club</strong>
-                        <small>Des coordonnées pour démarcher toi-même.</small>
-                      </span>
-                      <ArrowUpRight size={19} />
-                    </button>
-                    <button onClick={() => go("opportunities")}>
-                      <span className="shortcut-icon" aria-hidden="true">
-                        <Target size={20} />
-                      </span>
-                      <span>
-                        <strong>Répondre à une opportunité</strong>
-                        <small>
-                          Un essai, un stage ou un besoin de recrutement.
-                        </small>
-                      </span>
-                      <ArrowUpRight size={19} />
-                    </button>
-                  </div>
-                  <div className="stat-strip">
-                    <button onClick={() => go("profile")}>
-                      <span className="stat-icon">
-                        <UserRound size={19} />
-                      </span>
-                      <div>
-                        <strong>
-                          {progress}
-                          <small>%</small>
-                        </strong>
-                        <span>Profil complété</span>
-                      </div>
-                      <div className="mini-progress">
-                        <i style={{ width: `${progress}%` }} />
-                      </div>
-                    </button>
-                    <button onClick={() => go("network")}>
-                      <span className="stat-icon">
-                        <UsersRound size={19} />
-                      </span>
-                      <div>
-                        <strong>
-                          {String(unlocked.length).padStart(2, "0")}
-                        </strong>
-                        <span>Contacts débloqués</span>
-                      </div>
-                      <ArrowUpRight size={16} />
-                    </button>
-                    <button onClick={() => go("journey")}>
-                      <span className="stat-icon">
-                        <Flag size={19} />
-                      </span>
-                      <div>
-                        <strong>
-                          {String(applications.length).padStart(2, "0")}
-                        </strong>
-                        <span>Candidatures</span>
-                      </div>
-                      <ArrowUpRight size={16} />
-                    </button>
-                  </div>
-                </div>
-                <aside className="dashboard-aside" aria-label="Ton profil">
-                  <div className="aside-heading">
-                    <span>TON PROFIL</span>
-                    <button
-                      aria-label="Modifier ma carte joueur"
-                      onClick={() => setModal({ type: "onboarding" })}
-                    >
-                      <Settings2 size={15} />
-                    </button>
-                  </div>
-                  <ProfileCard
-                    onPhoto={() => setModal({ type: "onboarding" })}
-                    profile={p}
-                    onEdit={() => go("profile")}
-                    style={state.career.cardStyle}
-                    xp={xp}
-                    onStyle={(style) => dispatch({ type: "card-style", style })}
+                  <HomeOverview
+                    progress={progress}
+                    locked={locked}
+                    onGo={(to) => {
+                      go(to === "agents" ? "network" : to);
+                      setAgentsFirst(to === "agents");
+                    }}
                   />
+                </div>
+                <aside className="dashboard-aside" aria-label="Mon conseiller">
+                  <button className="home-profile" onClick={() => go("profile")}>
+                    <span className="home-profile-id">
+                      {p.photo ? (
+                        <img className="home-profile-photo" src={p.photo} alt="" />
+                      ) : (
+                        <PlayerInitials firstName={p.firstName} lastName={p.lastName} />
+                      )}
+                      <span>
+                        <small>{p.firstName}</small>
+                        <strong>{p.lastName || "Ton nom"}</strong>
+                        <em>
+                          {p.club || "Club à renseigner"} · {p.level}
+                        </em>
+                      </span>
+                      <ChevronRight size={20} aria-hidden="true" />
+                    </span>
+                    <span className="home-profile-stats">
+                      {[
+                        [p.matches || "—", "Matchs"],
+                        [p.goals || "—", "Buts"],
+                        [p.assists || "—", "Passes d."],
+                        [p.age || "—", "Âge"],
+                        [p.height || "—", "Taille cm"],
+                      ].map(([value, label]) => (
+                        <span key={label}>
+                          <b>{value}</b>
+                          {label}
+                        </span>
+                      ))}
+                    </span>
+                    <span className="home-profile-season">Saison 2026 – 2027</span>
+                  </button>
+                  <AcademyCard />
                 </aside>
               </div>
               <ClubCarousel
-                items={clubs.slice(0, 6)}
+                items={now === null ? [] : weeklyClubs(clubs, user?.id ?? "visiteur", p, now)}
                 ownedByClub={ownedByClub}
+                profile={p}
                 onOpen={openClub}
                 onAll={() => go("network")}
               />
@@ -692,130 +710,99 @@ export default function NextMove() {
             </>
           )}
 
-          {(view === "opportunities" || view === "favorites") && (
+          {view === "opportunities" && (
             <>
-              <div className="page-heading">
+              <div className="page-heading has-switch">
                 <div>
                   <h1>
-                    {view === "favorites"
-                      ? "Mes favoris."
-                      : "Les opportunités."}
+                    {oppMode === "map" ? (
+                      <>
+                        Les <span className="title-accent">opportunités.</span>
+                      </>
+                    ) : (
+                      "Les opportunités."
+                    )}
                   </h1>
                   <p>
-                    {view === "favorites"
-                      ? "Les opportunités que tu veux garder à portée de main."
+                    {oppMode === "map"
+                      ? "Découvre les meilleures opportunités près de chez toi ou à l’international."
                       : "Un geste pour explorer. Une opportunité pour avancer."}
                   </p>
+                </div>
+                <div className="network-switch" role="group" aria-label="Affichage des opportunités">
+                  <button aria-pressed={oppMode === "list"} onClick={() => setOppMode("list")}>
+                    <GalleryHorizontalEnd size={18} aria-hidden="true" />
+                    Liste
+                  </button>
+                  <button aria-pressed={oppMode === "map"} onClick={() => setOppMode("map")}>
+                    <MapIcon size={18} aria-hidden="true" />
+                    Carte
+                  </button>
                 </div>
                 <button
                   className="button secondary"
                   data-count={state.favorites.length}
-                  aria-label={
-                    view === "favorites"
-                      ? "Toutes les opportunités"
-                      : `Mes favoris (${state.favorites.length})`
-                  }
-                  onClick={() =>
-                    go(view === "favorites" ? "opportunities" : "favorites")
-                  }
+                  aria-label={`Mes favoris (${state.favorites.length})`}
+                  onClick={goFavorites}
                 >
                   <Bookmark size={17} />
-                  {view === "favorites"
-                    ? "Toutes les opportunités"
-                    : `Mes favoris (${state.favorites.length})`}
+                  {`Mes favoris (${state.favorites.length})`}
                 </button>
               </div>
-              {view === "favorites" && state.favorites.length > 0 && (
-                <>
-                  <div className="filter-toolbar">
-                    <div
-                      className="filter-tabs"
-                      role="group"
-                      aria-label="Type d’opportunité"
-                    >
-                      {[
-                        "Toutes",
-                        "Essai en club",
-                        "Stage",
-                        "Mise en relation",
-                      ].map((t) => (
-                        <button
-                          key={t}
-                          className={filter === t ? "selected" : ""}
-                          aria-pressed={filter === t}
-                          onClick={() => setFilter(t)}
-                        >
-                          {t}
-                        </button>
-                      ))}
+              {locked ? (
+                <div className={`opp-locked${openOpps.length ? " has-back" : ""}`}>
+                  {openOpps.length > 0 && (
+                    // What waits behind the lock: the real page, out of reach and out of focus.
+                    <div className="opp-locked-back" inert aria-hidden="true">
+                      <OpportunityExplorer
+                        mode={oppMode}
+                        playerRegion={p.region}
+                        items={openOpps}
+                        now={now}
+                        favorites={[]}
+                        applications={[]}
+                        onToggleFavorite={() => {}}
+                        onOpen={() => {}}
+                        onBuy={() => {}}
+                        onFavorites={() => {}}
+                      />
                     </div>
-                    <label className="select-wrap">
-                      <MapPin size={15} />
-                      <select
-                        aria-label="Région des opportunités"
-                        value={region}
-                        onChange={(e) => setRegion(e.target.value)}
-                      >
-                        <option>Toutes les régions</option>
-                        {regions.map((r) => (
-                          <option key={r}>{r}</option>
-                        ))}
-                      </select>
-                      <ChevronDown size={14} />
-                    </label>
-                  </div>
-                  <div className="results-line">
-                    <span>
-                      {visibleOpps.length} opportunité
-                      {visibleOpps.length !== 1 ? "s" : ""} enregistrée
-                      {visibleOpps.length !== 1 ? "s" : ""}
+                  )}
+                  <section className="opp-gate" aria-labelledby="opp-gate-title">
+                    <span className="opp-gate-ring" style={{ "--progress": `${progress * 3.6}deg` } as React.CSSProperties}>
+                      <strong>{progress} %</strong>
                     </span>
-                    <span>Données de démonstration</span>
-                  </div>
-                </>
-              )}
-              {visibleOpps.length ? (
-                view === "opportunities" ? (
-                  <OpportunitySwipe
-                    items={visibleOpps}
-                    now={now}
-                    favorites={state.favorites}
-                    applications={applications}
-                    onToggleFavorite={(id) =>
-                      dispatch({ type: "favorite", id })
-                    }
-                    onOpen={openOpp}
-                    onBuy={(id) => (signedIn ? apply(id) : openOpp(id))}
-                    onFavorites={() => go("favorites")}
-                  />
-                ) : (
-                  <div className="opportunity-grid listing">
-                    {visibleOpps.map(renderOpp)}
-                  </div>
-                )
+                    <h2 id="opp-gate-title">Complète ton profil pour ouvrir les opportunités.</h2>
+                    <p>
+                      {openOpps.length > 1 ? `${openOpps.length} opportunités t’attendent juste derrière. ` : ""}
+                      Les clubs qui recrutent veulent savoir à qui ils ont affaire. Il te reste{" "}
+                      {100 - progress} % de ton profil à remplir : dès qu’il est complet, elles s’ouvrent.
+                    </p>
+                    <button className="button primary" onClick={() => go("profile")}>
+                      Compléter mon profil <ArrowRight size={17} aria-hidden="true" />
+                    </button>
+                  </section>
+                </div>
+              ) : openOpps.length ? (
+                <OpportunityExplorer
+                  mode={oppMode}
+                  playerRegion={p.region}
+                  items={openOpps}
+                  now={now}
+                  favorites={state.favorites}
+                  applications={applications}
+                  onToggleFavorite={(id) => dispatch({ type: "favorite", id })}
+                  onOpen={openOpp}
+                  onBuy={(id) => (signedIn ? apply(id) : openOpp(id))}
+                  onFavorites={goFavorites}
+                />
               ) : (
                 <Empty
                   icon={<Bookmark />}
-                  title={
-                    view !== "favorites"
-                      ? "Aucune opportunité pour le moment."
-                      : state.favorites.length
-                        ? "Aucun favori pour ces critères."
-                        : "Aucune opportunité enregistrée."
-                  }
-                  text={
-                    view === "favorites"
-                      ? "Enregistre une opportunité avec le marque-page pour la retrouver plus tard."
-                      : "De nouvelles opportunités seront proposées prochainement."
-                  }
-                  action={
-                    view === "favorites"
-                      ? "Explorer les opportunités"
-                      : "Explorer le réseau"
-                  }
-                  onAction={() =>
-                    go(view === "favorites" ? "opportunities" : "network")
-                  }
+                  title="Aucune opportunité pour le moment."
+                  text="De nouvelles opportunités seront proposées prochainement."
+                  action="Explorer le réseau"
+                  onAction={() => go("network")}
                 />
               )}
             </>
@@ -829,6 +816,8 @@ export default function NextMove() {
               onContact={(id) => setModal({ type: "contact", id })}
               onJourney={() => go("journey")}
               onOpportunities={() => go("opportunities")}
+              profile={p}
+              startOnAgents={agentsFirst}
             />
           )}
 
@@ -853,6 +842,33 @@ export default function NextMove() {
                   >
                     Modifier mon profil <ArrowUpRight size={16} />
                   </button>
+                  {/* On a phone the side menu is hidden: its two doors live here. */}
+                  <button
+                    className="button secondary phone-entry"
+                    onClick={() => setModal({ type: "plans" })}
+                  >
+                    <Sparkles size={16} />
+                    {plan ? "Mon abonnement" : "Découvrir les offres"}
+                  </button>
+                  {account?.admin && (
+                    <a className="button secondary phone-entry" href="/admin/">
+                      <Settings2 size={16} />
+                      Espace admin
+                    </a>
+                  )}
+                </div>
+              </div>
+              <div className="account-progression">
+                <span className="account-level">
+                  <small>NIVEAU</small>
+                  <strong>{String(level.number).padStart(2, "0")}</strong>
+                </span>
+                <div>
+                  <strong>{level.title}</strong>
+                  <p>
+                    {xp} XP {`· ${level.next - xp} XP avant le prochain niveau`}
+                  </p>
+                  <small>Niveau d’activité NextMoov</small>
                 </div>
               </div>
               <div className="profile-grid">
@@ -865,6 +881,9 @@ export default function NextMove() {
                     xp={xp}
                     onStyle={(style) => dispatch({ type: "card-style", style })}
                     onEdit={() => setModal({ type: "onboarding" })}
+                    onExported={(ok) =>
+                      notify(ok ? "Ta carte est prête à être partagée." : "La carte n’a pas pu être créée. Réessaie dans un instant.")
+                    }
                   />
                   <div className="profile-disclaimer">
                     <LockKeyhole size={15} />
@@ -1133,53 +1152,38 @@ export default function NextMove() {
                   onAction={() => go("network")}
                 />
               )}
+              <div id="favoris" className="journey-anchor">
+                <SectionHeading title="Mes favoris" />
+              </div>
+              {locked ? (
+                <Empty
+                  icon={<Bookmark />}
+                  title="Tes favoris t’attendent."
+                  text="Complète ton profil pour ouvrir les opportunités et retrouver celles que tu as gardées."
+                  action="Compléter mon profil"
+                  onAction={() => go("profile")}
+                />
+              ) : favoriteOpps.length ? (
+                <div className="opportunity-grid listing">{favoriteOpps.map(renderOpp)}</div>
+              ) : (
+                <Empty
+                  icon={<Bookmark />}
+                  title="Aucune opportunité enregistrée."
+                  text="Enregistre une opportunité avec le marque-page pour la retrouver ici."
+                  action="Explorer les opportunités"
+                  onAction={() => go("opportunities")}
+                />
+              )}
             </>
           )}
 
           {view === "guides" && (
             <>
-              <div className="page-heading">
-                <div>
-                  <h1>Le vestiaire.</h1>
-                  <p>CV, prise de contact, préparation aux essais.</p>
-                </div>
-              </div>
-              <div className="guides-grid">
-                {guides.map((g, i) => (
-                  <button
-                    className={`guide-card ${g.color}`}
-                    key={g.id}
-                    onClick={() => setModal({ type: "guide", id: g.id })}
-                  >
-                    <div className="guide-card-art">
-                      <span>0{i + 1}</span>
-                      <ArrowUpRight size={34} />
-                    </div>
-                    <span className="eyebrow">{g.tag}</span>
-                    <h2>{g.title}</h2>
-                    <p>{g.intro}</p>
-                    {rightsKnown && !lockerOpen && (
-                      <span className="guide-locked">
-                        <LockKeyhole size={13} />
-                        Medium et Premium
-                      </span>
-                    )}
-                    {state.career.guidesRead.includes(g.id) && (
-                      <span className="guide-read">
-                        <Check size={13} />
-                        Guide terminé
-                      </span>
-                    )}
-                    <div>
-                      <span>
-                        <Clock3 size={13} />
-                        {g.duration} de lecture
-                      </span>
-                      <ArrowUpRight size={20} />
-                    </div>
-                  </button>
-                ))}
-              </div>
+              <LockerRoom
+                read={state.career.guidesRead}
+                locked={rightsKnown && !lockerOpen}
+                onOpen={(id) => setModal({ type: "guide", id })}
+              />
               <div className="coach-call panel">
                 <IconBadge>
                   <MessageCircle size={25} />
@@ -1218,7 +1222,9 @@ export default function NextMove() {
           title={
             modal.type === "opportunity"
               ? "Détail de l’opportunité"
-              : modal.type === "onboarding"
+              : modal.type === "welcome"
+                ? "Bienvenue sur NextMoov"
+                : modal.type === "onboarding"
                 ? state.onboarded
                   ? "Modifier mon profil"
                   : "Créer mon profil"
@@ -1232,17 +1238,33 @@ export default function NextMove() {
                         ? "Confirmation"
                         : modal.type === "notifications"
                           ? "Notifications"
-                          : modal.type === "more"
-                            ? "Mon espace"
-                            : modal.type === "help"
+                          : modal.type === "help"
                               ? "À propos"
-                              : "NEXT MOVE"
+                              : "NextMoov"
           }
           onClose={() => setModal(null)}
           wide={modal.type === "onboarding" || modal.type === "opportunity"}
           className={modal.type === "plans" ? "offers-modal" : ""}
           locked={spending}
         >
+          {modal.type === "welcome" && (
+            <QuickStart
+              firstName={p.firstName}
+              onDone={(answers) => {
+                // The profile takes what it has a place for; its finer choices come later.
+                const profile = {
+                  ...p,
+                  level: answers.level,
+                  goal: answers.goal,
+                  position: positions.includes(answers.position) ? answers.position : p.position,
+                };
+                dispatch({ type: "profile", profile });
+                void saveServerProfile(profile, answers);
+                setModal(null);
+                notify("C’est noté. Complète ton profil pour ouvrir les opportunités.");
+              }}
+            />
+          )}
           {modal.type === "onboarding" && (
             <ProfileWizard
               profile={p}
@@ -1394,7 +1416,9 @@ export default function NextMove() {
                   balance={credits}
                   onUnlock={() => unlock(contact.id)}
                   onJourney={() => go("journey")}
-                  onGuide={() => setModal({ type: "guide", id: "message" })}
+                  onLocker={() => go("guides")}
+                  profile={p}
+                  playerEmail={user?.email ?? undefined}
                   onWallet={() => setModal({ type: "wallet" })}
                 />
               ) : null;
@@ -1527,61 +1551,6 @@ export default function NextMove() {
               </button>
             </div>
           )}
-          {modal.type === "more" && (
-            <div className="modal-content">
-              <span className="eyebrow">MON ESPACE NEXT MOVE</span>
-              <h2>Mon espace personnel</h2>
-              <div className="account-progression">
-                <span className="account-level">
-                  <small>NIVEAU</small>
-                  <strong>{String(level.number).padStart(2, "0")}</strong>
-                </span>
-                <div>
-                  <strong>{level.title}</strong>
-                  <p>
-                    {xp} XP {`· ${level.next - xp} XP avant le prochain niveau`}
-                  </p>
-                  <small>Niveau d’activité NEXT MOVE</small>
-                </div>
-              </div>
-              <div className="more-menu">
-                {[
-                  {
-                    id: "profile",
-                    label: "Mon profil joueur",
-                    icon: UserRound,
-                  },
-                  {
-                    id: "guides",
-                    label: "Vestiaire",
-                    description: "Conseils et préparation",
-                    icon: GraduationCap,
-                  },
-                  { id: "favorites", label: "Mes favoris", icon: Bookmark },
-                ].map(({ id, label, icon: Icon }) => (
-                  <button key={id} onClick={() => go(id as View)}>
-                    <Icon size={20} />
-                    {label}
-                    <ArrowUpRight size={18} />
-                  </button>
-                ))}
-                <button onClick={() => setModal({ type: "wallet" })}>
-                  <Wallet size={20} />
-                  Mes Moves
-                  <ArrowUpRight size={18} />
-                </button>
-                <button onClick={() => setModal({ type: "plans" })}>
-                  <Sparkles size={20} />
-                  Les offres
-                  <ArrowUpRight size={18} />
-                </button>
-                <button onClick={() => setModal({ type: "help" })}>
-                  <CircleHelp size={20} />À propos de l’aperçu
-                  <ArrowUpRight size={18} />
-                </button>
-              </div>
-            </div>
-          )}
           {modal.type === "plans" && (
             <PlansPanel
               user={user}
@@ -1606,7 +1575,7 @@ export default function NextMove() {
               ) : (
                 <>
                   <p>
-                    Tu explores le premier prototype interactif de NEXT MOVE.
+                    Tu explores le premier prototype interactif de NextMoov.
                     Les clubs viennent de sources publiques. Les opportunités,
                     les dates et les Moves de cet aperçu sont des exemples.
                   </p>

@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, openProfile } from "./fixtures";
 
 test("Logo keeps its height and proportions when the desktop menu must scroll", async ({
   page,
@@ -36,19 +36,17 @@ test("All five sections and the personal space are reachable directly on mobile"
       nav.getByRole("button", { name, exact: true }),
     ).toHaveAttribute("aria-current", "page");
   }
-  await page
-    .getByRole("button", { name: "Ouvrir mon espace personnel" })
-    .click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Mon profil joueur" })
-    .click();
+  // The bubble goes straight to the profile, without a window in between.
+  await openProfile(page);
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
   await expect(page).toHaveURL(/#profile$/);
   await nav.getByRole("button", { name: "Opportunités", exact: true }).click();
   await page
     .getByRole("button", { name: "Mes favoris (0)", exact: true })
     .click();
-  await expect(page).toHaveURL(/#favorites$/);
+  // Favourites are a section of Mes démarches, not a page of their own.
+  await expect(page).toHaveURL(/#journey$/);
+  await expect(page.getByRole("heading", { name: "Mes favoris" })).toBeInViewport();
 });
 
 test("Browser back returns home and closes an open window", async ({
@@ -58,9 +56,7 @@ test("Browser back returns home and closes an open window", async ({
   const target = page.getByRole("button", { name: "Explorer le réseau" });
   await target.click();
   await expect(page.locator(".network-page")).toBeVisible();
-  await page
-    .getByRole("button", { name: "Ouvrir mon espace personnel" })
-    .click();
+  await page.getByRole("button", { name: /^Portefeuille/ }).click();
   await expect(page.locator("dialog[open]")).toBeVisible();
   await page.goBack();
   await expect(page.locator(".nm-dashboard")).toBeVisible();
@@ -87,7 +83,7 @@ test("Guide numbers stay clear of their titles at every width", async ({
         const { right, bottom } = range.getBoundingClientRect();
         return { right, bottom };
       });
-    const title = await page.locator(".guide-card h2").first().boundingBox();
+    const title = await page.locator(".guide-card h3").first().boundingBox();
     expect(
       number.right <= title!.x || number.bottom <= title!.y,
       `chevauchement à ${width}px`,
@@ -118,14 +114,16 @@ test("Journey sections keep their spacing and the site has an icon", async ({
   expect((await request.get(href!)).status()).toBe(200);
 });
 
-test("Favorites without saved offers show no useless filters", async ({
+test("An old favourites link lands on the favourites of Mes démarches", async ({
   page,
 }) => {
   await page.goto("/app/#favorites");
   await expect(
     page.getByRole("heading", { name: "Aucune opportunité enregistrée." }),
   ).toBeVisible();
-  await expect(page.locator(".filter-toolbar")).toHaveCount(0);
+  await expect(page).toHaveURL(/#journey$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Mes démarches." })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mes favoris", exact: true })).toHaveCount(0);
 });
 
 test("The network comes first in both menus", async ({ page }) => {
@@ -183,4 +181,31 @@ test("Carousel arrows move through the contacts on a large screen", async ({
     .poll(() => track.evaluate((el) => el.scrollLeft))
     .toBeGreaterThan(0);
   await expect(previous).toBeEnabled();
+});
+
+test("The home page shows the network at a glance and leads everywhere", async ({ page, isMobile }) => {
+  await page.goto("/app/");
+  await expect(page.getByRole("heading", { name: "Ton prochain club ne viendra pas te chercher." })).toBeVisible();
+  // Real figures of the catalogue, never invented ones.
+  await expect(page.locator(".home-chip.is-clubs")).toContainText("7");
+  await expect(page.locator(".home-chip.is-contacts")).toContainText("21");
+  await expect(page.locator(".home-stats dl > div")).toHaveCount(4);
+  // The profile tile is for wide screens; on a phone the profile sits just below.
+  await expect(page.locator(".home-progress")).toBeVisible({ visible: !isMobile });
+  await expect(page.locator(".home-profile")).toBeVisible({ visible: isMobile });
+
+  const shortcuts = page.getByRole("navigation", { name: "Accès rapides" });
+  await shortcuts.getByRole("button", { name: "Contacter un agent" }).click();
+  await expect(page).toHaveURL(/#network$/);
+  await expect(page.getByRole("button", { name: "Agents", exact: true })).toHaveAttribute("aria-pressed", "true");
+  // Coming back through the menu shows the clubs again.
+  await page.goto("/app/");
+  await shortcuts.getByRole("button", { name: "Rechercher un club" }).click();
+  await expect(page.getByRole("button", { name: "Clubs", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/app/");
+  await shortcuts.getByRole("button", { name: "Suivre mes démarches" }).click();
+  await expect(page).toHaveURL(/#journey$/);
+  await page.goto("/app/");
+  await shortcuts.getByRole("button", { name: "Voir les opportunités" }).click();
+  await expect(page).toHaveURL(/#opportunities$/);
 });

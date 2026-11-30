@@ -8,7 +8,8 @@ const pixel = Buffer.from(
 test("A player can save, reload and remove a local portrait", async ({
   page,
 }) => {
-  await page.goto("/app/");
+  // The full player card lives on the profile page.
+  await page.goto("/app/#profile");
   await expect(
     page
       .locator(".player-default-portrait .player-initials")

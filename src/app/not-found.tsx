@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./landing.css";
 
-export const metadata: Metadata = { title: "Page introuvable — NEXT MOVE" };
+export const metadata: Metadata = { title: "Page introuvable — NextMoov" };
 
 export default function NotFound() {
   return (

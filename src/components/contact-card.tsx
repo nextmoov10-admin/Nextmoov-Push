@@ -1,23 +1,32 @@
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import type { Contact } from "@/lib/catalogue";
-import { contactChannel, contactTier } from "@/lib/network";
+import { contactChannel, contactCompatibility, contactTier, type MatchProfile } from "@/lib/network";
 import { RoleMark } from "./role-mark";
 import { Credit } from "./ui";
 
 export function ContactCard({
   contact: c,
   owned = false,
+  profile,
   onOpen,
 }: {
   contact: Contact;
   owned?: boolean;
+  /** The player, to say how well this contact fits them. */
+  profile?: MatchProfile;
   onOpen: (id: string) => void;
 }) {
+  const fit = profile ? contactCompatibility(c, profile) : null;
   return (
-    <article className={`connection-card tier-${c.tier} role-${c.character}`}>
+    <article className={`connection-card tier-${c.tier} role-${c.character}`} onClick={() => onOpen(c.id)}>
       <div className="connection-head">
         <RoleMark role={c.character} />
         <span className="connection-access">{contactTier(c.tier).label}</span>
+        {fit !== null && (
+          <span className="connection-fit" title="Compatibilité avec ton profil">
+            {fit} % pour toi
+          </span>
+        )}
       </div>
       <div className="connection-info">
         <h3>{c.role}</h3>
@@ -48,7 +57,7 @@ export function ContactCard({
           ) : (
             <Credit amount={c.cost} />
           )}
-          <button className="connection-open" onClick={() => onOpen(c.id)}>
+          <button className="connection-open">
             {owned ? "Voir le contact" : "Débloquer"}{" "}
             <span>
               <ArrowUpRight size={16} aria-hidden="true" />

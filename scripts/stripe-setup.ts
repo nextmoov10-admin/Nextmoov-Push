@@ -1,4 +1,5 @@
-// Idempotent Stripe test-mode setup: products, prices, portal, webhook.
+// Idempotent Stripe setup, in test or in live mode: products, prices, portal, webhook.
+// It follows the key in .env.local, and says which mode it works in.
 // Run: node --import tsx scripts/stripe-setup.ts
 // Must not import modules that use "server-only".
 import { accessSync, appendFileSync, constants, readFileSync, writeFileSync } from "node:fs";
@@ -31,10 +32,11 @@ try {
 }
 process.loadEnvFile(ENV_FILE);
 const key = process.env.STRIPE_SECRET_KEY;
-if (!key?.startsWith("sk_test_")) {
-  console.error("STRIPE_SECRET_KEY absent or not a test key (sk_test_). Abort.");
+if (!key || !/^sk_(test|live)_/.test(key)) {
+  console.error("STRIPE_SECRET_KEY absente ou invalide (sk_test_ ou sk_live_ attendu). Arrêt.");
   process.exit(1);
 }
+console.log(key.startsWith("sk_live_") ? "Mode RÉEL : vrais paiements." : "Mode test.");
 const stripe = new Stripe(key);
 
 function hasEnv(name: string) {
@@ -61,14 +63,14 @@ const items: Item[] = [
   ...Object.entries(plans).map(([id, p]) => ({
     id,
     lookupKey: p.lookupKey,
-    name: `NEXT MOVE ${p.name}`,
+    name: `NextMoov ${p.name}`,
     priceCents: p.priceCents,
     recurring: true,
   })),
   ...Object.entries(packs).map(([id, p]) => ({
     id,
     lookupKey: p.lookupKey,
-    name: `NEXT MOVE Recharge ${p.moves} Moves`,
+    name: `NextMoov Recharge ${p.moves} Moves`,
     priceCents: p.priceCents,
     recurring: false,
   })),
@@ -155,7 +157,7 @@ async function ensurePortal(planPrices: Stripe.Price[]) {
       features,
       default_return_url: SITE + "/",
       metadata: { app: "nextmove" },
-      business_profile: { headline: "NEXT MOVE" },
+      business_profile: { headline: "NextMoov" },
     });
     console.log("+ portail");
   }
@@ -187,7 +189,7 @@ async function ensureWebhook() {
   const created = await stripe.webhookEndpoints.create({
     url: WEBHOOK_URL,
     enabled_events: EVENTS,
-    description: "NEXT MOVE",
+    description: "NextMoov",
   });
   if (!created.secret) throw new Error("Secret de webhook absent de la réponse.");
   setEnv("STRIPE_WEBHOOK_SECRET", created.secret);

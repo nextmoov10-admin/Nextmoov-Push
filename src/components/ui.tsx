@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
-import { ArrowRight, Coins, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
+import { MoveCoin } from "./move-coin";
 export function IconBadge({
   children,
   tone = "mint",
@@ -13,9 +14,9 @@ export function IconBadge({
 export function Credit({ amount }: { amount: number }) {
   return (
     <span className="credit-value">
-      <Coins size={15} />
+      <MoveCoin size={15} />
       {amount}
-      <span>Moves</span>
+      <span>{amount > 1 ? "Moves" : "Move"}</span>
     </span>
   );
 }

@@ -1,10 +1,8 @@
 import { getAdmin } from "@/lib/server/admin";
 import { requireUser } from "@/lib/server/auth";
-import { contacts, opportunities } from "@/lib/catalogue";
+import { memberAccess } from "@/lib/server/billing";
+import { serverCatalogue } from "@/lib/server/content";
 import { opportunityTiming } from "@/lib/opportunity-time";
-
-const contactById = new Map(contacts.map((c) => [c.id, c]));
-const opportunityById = new Map(opportunities.map((o) => [o.id, o]));
 
 const badRequest = () =>
   Response.json({ error: "bad_request" }, { status: 400 });
@@ -26,16 +24,26 @@ export async function POST(request: Request) {
     id?: unknown;
   };
   if (typeof id !== "string") return badRequest();
+  // The member area is for subscribers: no unlock and no application without a subscription.
+  try {
+    if (!(await memberAccess(user)))
+      return Response.json({ error: "subscription_required" }, { status: 403 });
+  } catch {
+    return unavailable();
+  }
   let cost: number;
   let label: string;
+  let closesAt = "";
+  const catalogue = await serverCatalogue();
   if (type === "contact") {
-    const item = contactById.get(id);
+    const item = catalogue.contacts.find((c) => c.id === id);
     if (!item) return badRequest();
     cost = item.cost;
     label = `Contact · ${item.role}`;
   } else if (type === "application") {
-    const item = opportunityById.get(id);
+    const item = catalogue.opportunities.find((o) => o.id === id);
     if (!item) return badRequest();
+    closesAt = item.closesAt;
     cost = item.cost;
     label = `Candidature · ${item.club}`;
   } else {
@@ -51,8 +59,7 @@ export async function POST(request: Request) {
   };
   try {
     if (type === "application") {
-      const closes = opportunityById.get(id)!.closesAt;
-      if (opportunityTiming(closes, Date.now()).closed) {
+      if (opportunityTiming(closesAt, Date.now()).closed) {
         // An application already made stays a duplicate after the deadline.
         const { data: owned, error: ownedError } = await admin
           .from("purchases")

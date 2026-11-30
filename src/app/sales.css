@@ -1,0 +1,4320 @@
+/* Sales page, second layer: one idea per screen, huge uppercase titles, one pill button
+   repeated, the app shown in phones. Loaded after landing.css, which keeps prices and FAQ. */
+.sp {
+  --sp-glow: rgb(40 240 65 / 0.55);
+}
+.sp h1,
+.sp h2 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.sp h2 {
+  font-size: clamp(34px, 5.2vw, 66px);
+}
+.sp h2 small {
+  display: block;
+  margin-bottom: 0.7em;
+  font-size: max(13px, 0.36em);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  line-height: 1.3;
+}
+.sp-bar {
+  display: block;
+  width: 72px;
+  height: 6px;
+  margin-bottom: 22px;
+  border-radius: 999px;
+  background: var(--green);
+}
+.sp-center {
+  max-width: 900px;
+  margin-inline: auto;
+  text-align: center;
+}
+.sp-center .sp-bar {
+  margin-inline: auto;
+}
+.sp-center p,
+.sp-copy p {
+  margin-top: 18px;
+  color: var(--lp-muted);
+  font-size: clamp(17px, 1.7vw, 22px);
+  line-height: 1.45;
+}
+
+/* The button */
+.sp-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 60px;
+  margin-top: 30px;
+  padding: 0 36px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #06120a;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    box-shadow 0.2s,
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.15s;
+}
+.sp-cta svg {
+  flex: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sp-cta:active {
+  transform: scale(0.98);
+}
+.sp-cta.is-dark {
+  background: #0e0f0f;
+  color: #fff;
+}
+.sp-cta.is-small {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 20px;
+  font-size: 14px;
+  text-transform: none;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .sp-cta:hover {
+    background: #5cf570;
+    box-shadow: 0 10px 36px -10px var(--sp-glow);
+  }
+  .sp-cta.is-dark:hover {
+    background: #262828;
+    box-shadow: none;
+  }
+  .sp-cta:hover svg {
+    transform: translateX(4px);
+  }
+}
+
+/* Header */
+.sp .lp-nav {
+  background: rgb(10 11 11 / 0.86);
+  border-bottom-color: #1c1f1e;
+  backdrop-filter: blur(14px);
+}
+.sp .lp-nav .lp-wrap {
+  width: min(1360px, 100% - 32px);
+  height: 72px;
+  gap: 20px;
+}
+.sp .lp-logo img {
+  height: 36px;
+}
+.sp .lp-nav nav {
+  gap: 34px;
+  margin-inline: auto;
+}
+.sp .lp-nav nav .lp-link {
+  font-size: 15px;
+  font-weight: 600;
+}
+.sp .lp-nav-end {
+  gap: 10px;
+}
+.sp .lp-nav-end .lp-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #4a4f4d;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+@media (min-width: 980px) {
+  .sp .lp-nav nav {
+    display: flex;
+  }
+}
+/* Phones: one thing at a time on the right. Sign-in first, the button once scrolling. */
+@media (max-width: 560px) {
+  .sp:not(.is-scrolled) .lp-nav .sp-cta,
+  .sp.is-scrolled .lp-nav-end .lp-link {
+    display: none;
+  }
+}
+
+/* Hero */
+.sp-hero {
+  position: relative;
+  display: grid;
+  min-height: min(100svh - 72px, 860px);
+  overflow: clip;
+  isolation: isolate;
+}
+.sp-hero picture {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+.sp-hero picture img {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 20%;
+}
+.sp-hero picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #0a0b0b 8%, rgb(10 11 11 / 0.55) 46%, transparent 72%),
+    linear-gradient(0deg, #0a0b0b 2%, rgb(10 11 11 / 0.75) 22%, transparent 48%);
+}
+.sp-hero .lp-wrap {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  width: min(1240px, 100% - 32px);
+}
+.sp-hero-copy {
+  align-self: center;
+  max-width: 700px;
+  padding: 48px 0 32px;
+}
+.sp-hero h1 {
+  font-size: clamp(36px, 5.6vw, 74px);
+}
+.sp-hero .sp-cta {
+  min-width: min(100%, 420px);
+  min-height: 68px;
+  font-size: 20px;
+}
+.sp .sp-reassure {
+  margin-top: 18px;
+  color: var(--green);
+  font-size: 17px;
+  font-weight: 500;
+}
+.sp-reassure i {
+  margin-inline: 8px;
+  font-style: normal;
+}
+.sp-present {
+  padding-bottom: 44px;
+}
+.sp-present p {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  color: #c9cdc9;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.sp-present p::before,
+.sp-present p::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #4a4f4d;
+}
+.sp-present ul,
+.sp-mosaic {
+  display: flex;
+  justify-content: center;
+}
+.sp-present ul {
+  gap: clamp(14px, 4vw, 56px);
+  margin-top: 24px;
+}
+.sp-present li {
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 8vw, 84px);
+  aspect-ratio: 1;
+  padding: 8px;
+  border-radius: 20%;
+  background: #fff;
+}
+.sp-present img,
+.sp-mosaic img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sp-present b,
+.sp-mosaic b {
+  color: #0b0d0c;
+  font-size: clamp(16px, 2vw, 26px);
+  font-weight: 800;
+}
+
+/* One idea per screen */
+.sp-feature,
+.sp-block,
+.sp-community {
+  position: relative;
+  padding: clamp(72px, 10vw, 150px) 0;
+  overflow: clip;
+  isolation: isolate;
+}
+/* A lit arc in a corner, as on the mock-ups. Decoration only. */
+.sp-feature::before,
+.sp-block::before,
+.sp-community::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 6%;
+  left: -34vw;
+  width: 90vw;
+  aspect-ratio: 1;
+  border: 3px solid rgb(40 240 65 / 0.9);
+  border-radius: 50%;
+  box-shadow:
+    0 0 80px 10px rgb(40 240 65 / 0.4),
+    inset 0 0 120px 10px rgb(40 240 65 / 0.22);
+  -webkit-mask-image: linear-gradient(135deg, #000 14%, transparent 40%);
+  mask-image: linear-gradient(135deg, #000 14%, transparent 40%);
+  pointer-events: none;
+}
+.sp-feature.is-flip::before,
+.sp-block::before {
+  right: -34vw;
+  left: auto;
+  -webkit-mask-image: linear-gradient(225deg, #000 14%, transparent 40%);
+  mask-image: linear-gradient(225deg, #000 14%, transparent 40%);
+}
+.sp-feature .lp-wrap {
+  display: grid;
+  gap: 48px;
+  align-items: center;
+  width: min(1240px, 100% - 32px);
+}
+.sp-copy .sp-cta {
+  min-width: min(100%, 380px);
+}
+.sp-visual {
+  display: grid;
+  justify-items: center;
+}
+@media (max-width: 899px) {
+  .sp-copy {
+    text-align: center;
+  }
+  .sp-copy .sp-bar,
+  .sp-checks,
+  .sp-stats {
+    margin-inline: auto;
+  }
+  .sp-visual,
+  .sp-mosaic {
+    order: -1;
+  }
+}
+@media (min-width: 900px) {
+  .sp-feature .lp-wrap {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 64px;
+  }
+  .sp-feature.is-flip .sp-copy {
+    order: 2;
+  }
+}
+.sp-checks {
+  display: flex;
+  gap: 12px;
+  width: fit-content;
+  margin-bottom: 28px;
+}
+.sp-checks li {
+  display: grid;
+  place-items: center;
+  width: clamp(38px, 5vw, 56px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--green);
+  color: #06120a;
+}
+.sp-soon {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 6px 14px;
+  border: 1px solid rgb(40 240 65 / 0.45);
+  border-radius: 999px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+.sp-copy .sp-soon + .sp-cta {
+  display: flex;
+  width: fit-content;
+  margin-top: 22px;
+}
+@media (max-width: 899px) {
+  .sp-copy .sp-soon + .sp-cta {
+    margin-inline: auto;
+  }
+}
+
+/* Phones */
+.sp-phone {
+  position: relative;
+  width: min(300px, 68vw);
+  border: 7px solid #1a1c1c;
+  border-radius: 13% / 6%;
+  outline: 1px solid #5a5f5c;
+  background: #0a0b0b;
+  box-shadow:
+    0 0 0 1px rgb(40 240 65 / 0.35),
+    0 0 46px -4px rgb(40 240 65 / 0.45),
+    0 40px 70px -30px #000;
+  overflow: hidden;
+}
+.sp-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sp-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 480px);
+  padding: 20px 0;
+}
+.sp-ring::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 100%;
+  max-width: 92vw;
+  aspect-ratio: 1;
+  border: clamp(10px, 1.6vw, 18px) solid var(--green);
+  border-radius: 50%;
+  box-shadow:
+    0 0 70px rgb(40 240 65 / 0.5),
+    inset 0 0 70px rgb(40 240 65 / 0.3);
+}
+.sp-tags {
+  position: absolute;
+  top: 16%;
+  left: 0;
+  display: grid;
+  gap: 14px;
+}
+.sp-tags li {
+  padding: 10px 18px;
+  border: 1px solid rgb(40 240 65 / 0.5);
+  border-radius: 999px;
+  background: #101312;
+  box-shadow: 0 10px 24px -10px #000;
+  color: #fff;
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 800;
+}
+.sp-tags li:nth-child(2) {
+  margin-left: -14px;
+}
+.sp-tags li:nth-child(3) {
+  margin-left: -28px;
+}
+.sp-duo {
+  display: flex;
+  justify-content: center;
+  width: min(100%, 560px);
+  padding: 10px 0 30px;
+}
+.sp-duo .sp-phone {
+  flex: none;
+  width: 52%;
+  transform: rotate(-4deg);
+}
+.sp-duo .sp-phone + .sp-phone {
+  margin: 9% 0 0 -8%;
+  transform: rotate(4deg);
+}
+
+/* Clubs */
+.sp-stats {
+  display: flex;
+  gap: clamp(24px, 4vw, 48px);
+  width: fit-content;
+  margin: 28px 0 0;
+}
+.sp-stats div {
+  display: grid;
+}
+.sp-stats dd {
+  margin: 0;
+  font-size: clamp(34px, 4vw, 48px);
+  font-weight: 800;
+  line-height: 1;
+}
+.sp-stats dt {
+  order: 2;
+  margin-top: 6px;
+  color: var(--lp-muted);
+  font-size: 15px;
+}
+.sp-mosaic {
+  flex-wrap: wrap;
+  gap: clamp(10px, 1.6vw, 18px);
+  width: min(100%, 520px);
+  margin-inline: auto;
+  transform: perspective(1100px) rotateY(-16deg) rotateX(7deg) rotate(-3deg);
+}
+.sp-mosaic li {
+  display: grid;
+  place-items: center;
+  width: calc((100% - 2 * clamp(10px, 1.6vw, 18px)) / 3);
+  aspect-ratio: 1;
+  padding: 4%;
+  border-radius: 16%;
+  background: linear-gradient(140deg, #fff, #dfe3e0);
+  box-shadow: 0 24px 40px -22px #000;
+}
+
+/* The light screen: Moves */
+.sp-light {
+  --lp-text: #0b0d0c;
+  --lp-muted: #3f4441;
+  padding: clamp(72px, 10vw, 140px) 0;
+  background: #f6f7f5;
+  color: var(--lp-text);
+  text-align: center;
+}
+.sp-cards {
+  display: grid;
+  gap: 18px;
+  margin-top: clamp(36px, 5vw, 60px) !important;
+  text-align: left;
+}
+.sp-cards li {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: 8px;
+  min-height: 280px;
+  padding: 26px;
+  border-radius: 28px;
+  background: #0b0d0c;
+  color: #fff;
+  overflow: hidden;
+  isolation: isolate;
+}
+.sp-cards li > img {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.5;
+}
+.sp-cards li::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(0deg, #0b0d0c 18%, rgb(11 13 12 / 0.3) 70%);
+}
+.sp-cards svg {
+  color: var(--green);
+}
+.sp .sp-cards h3 {
+  color: #fff;
+  font-size: clamp(21px, 2.2vw, 26px);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.sp .sp-cards p {
+  color: #d6d9d6;
+  font-size: 16px;
+  line-height: 1.45;
+}
+@media (min-width: 820px) {
+  .sp-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .sp-cards li {
+    min-height: 380px;
+  }
+  .sp-cards li:nth-child(1) {
+    transform: rotateY(14deg) rotate(-2deg);
+    transform-origin: right center;
+  }
+  .sp-cards li:nth-child(3) {
+    transform: rotateY(-14deg) rotate(2deg);
+    transform-origin: left center;
+  }
+  .sp-cards li:nth-child(2) {
+    z-index: 1;
+    box-shadow:
+      0 0 0 4px var(--green),
+      0 0 40px rgb(40 240 65 / 0.5);
+    transform: scale(1.04);
+  }
+}
+/* The coins: a 3D render, cut out. */
+.sp-coins {
+  display: block;
+  width: min(380px, 78%);
+  height: auto;
+  margin: clamp(36px, 5vw, 60px) auto 0;
+  filter: drop-shadow(0 30px 30px rgb(11 80 22 / 0.28));
+}
+.sp-cards li > img {
+  opacity: 0.78;
+}
+.sp-cards li.is-coins {
+  background: radial-gradient(120% 90% at 80% 100%, #1c8f2c, #0b0d0c 62%);
+}
+.sp-cards li.is-coins > img {
+  inset: auto -8% -6% auto;
+  width: 74%;
+  height: auto;
+  opacity: 1;
+}
+.sp-cards li.is-coins::after {
+  background: linear-gradient(120deg, rgb(11 13 12 / 0.75), transparent 70%);
+}
+@media (min-width: 820px) {
+  .sp-cards {
+    perspective: 1600px;
+  }
+  .sp-cards li.is-coins {
+    align-content: start;
+    padding-top: 34px;
+  }
+}
+.sp-tags.is-end {
+  top: auto;
+  right: 0;
+  bottom: 18%;
+  left: auto;
+  justify-items: end;
+}
+.sp-tags li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sp-tags svg {
+  color: var(--green);
+}
+.sp-tags.is-end li:nth-child(2) {
+  margin: 0 -14px 0 0;
+}
+.sp-tags.is-end li:nth-child(3) {
+  margin: 0 -28px 0 0;
+}
+
+/* Founders, testimonials */
+.sp-people {
+  display: grid;
+  gap: 20px;
+  margin-top: clamp(36px, 5vw, 60px) !important;
+}
+.sp-people li {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: 420px;
+  padding: 26px;
+  border: 1px solid #4a4f4d;
+  border-radius: 28px;
+  background: #101212;
+  overflow: hidden;
+  isolation: isolate;
+}
+.sp-people li > img,
+.sp-nophoto {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 34%;
+}
+.sp-people li > img {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+}
+.sp-nophoto {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  background: repeating-linear-gradient(135deg, #171a19 0 14px, #131615 14px 28px);
+  color: #a9aeaa;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sp .sp-people h3 {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.sp-people h3::after {
+  content: "";
+  display: block;
+  width: 62px;
+  height: 5px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--green);
+}
+.sp-people em {
+  margin-top: 14px;
+  font-size: 18px;
+  font-style: normal;
+}
+.sp-people p {
+  margin-top: 8px;
+  color: var(--lp-muted);
+}
+.sp-people a {
+  position: absolute;
+  top: 28%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  transform: translateX(-50%);
+}
+@media (min-width: 820px) {
+  .sp-people {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .sp-people li {
+    min-height: 520px;
+  }
+  .sp-people li:nth-child(2) {
+    border-color: var(--green);
+    box-shadow: 0 0 34px rgb(40 240 65 / 0.35);
+  }
+}
+
+/* Prices and questions inherit landing.css; only their titles change scale. */
+.sp #tarifs .sp-bar {
+  margin-inline: auto;
+}
+.sp .lp-plan h3,
+.sp .lp-recharge h3 {
+  text-transform: none;
+}
+.sp .lp-faq h2 {
+  font-size: clamp(30px, 4vw, 48px);
+}
+
+/* Last call */
+.sp-community {
+  padding-bottom: clamp(40px, 6vw, 80px);
+}
+.sp-bubbles {
+  position: relative;
+  width: max(100%, 620px);
+  aspect-ratio: 100 / 40;
+  margin: clamp(40px, 6vw, 70px) 0 0 50%;
+  transform: translateX(-50%);
+}
+.sp-bubbles img {
+  position: absolute;
+  height: auto;
+  aspect-ratio: 1;
+  border: 3px solid var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 26px rgb(40 240 65 / 0.55);
+  object-fit: cover;
+}
+
+/* Phones and small tablets */
+@media (max-width: 760px) {
+  .sp-hero {
+    min-height: 0;
+  }
+  .sp-hero picture {
+    position: relative;
+    display: block;
+    height: 46svh;
+    min-height: 300px;
+  }
+  .sp-hero picture img {
+    object-position: 50% 12%;
+  }
+  .sp-hero picture::after {
+    background: linear-gradient(0deg, #0a0b0b 0%, transparent 50%);
+  }
+  .sp-hero .lp-wrap {
+    text-align: center;
+  }
+  .sp-hero-copy {
+    margin-top: -56px;
+    padding: 0 0 36px;
+  }
+  .sp-hero .sp-cta {
+    min-height: 60px;
+    font-size: 18px;
+  }
+  .sp-present p {
+    gap: 10px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+  .sp-cta {
+    padding: 0 26px;
+    font-size: 16px;
+  }
+  .sp-tags {
+    left: 4px;
+  }
+  .sp-tags.is-end {
+    right: 4px;
+    left: auto;
+  }
+  .sp-tags li {
+    margin-left: 0 !important;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  .sp .sp-reassure {
+    font-size: 15px;
+  }
+  .sp-ring::before {
+    width: 88%;
+  }
+}
+
+/* Phones: the coins sit above the text of their card, never under it. */
+@media (max-width: 819px) {
+  .sp-cards li.is-coins > img {
+    inset: 6% -4% auto auto;
+    width: 48%;
+  }
+  .sp-checks {
+    margin-bottom: 22px;
+  }
+}
+
+/* ---- Same voice as the product ------------------------------------------------
+   Titles in sentence case with their last words in green, labels as small green
+   pills, 12px buttons, green-tinted panels. These mirror home.css and locker.css. */
+.sp {
+  --lp-line: #2c3030;
+}
+.sp h1,
+.sp h2 {
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  text-transform: none;
+}
+.sp h1 span,
+.sp h2 span {
+  color: var(--green);
+}
+.sp h2 {
+  font-size: clamp(32px, 4.6vw, 58px);
+}
+.sp-hero h1 {
+  font-size: clamp(36px, 5.4vw, 72px);
+}
+.sp-kicker {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 5px 12px;
+  border: 1px solid rgb(40 240 65 / 0.45);
+  border-radius: 999px;
+  background: rgb(40 240 65 / 0.12);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.sp-light .sp-kicker {
+  border-color: rgb(11 107 27 / 0.4);
+  background: rgb(40 240 65 / 0.16);
+  color: #0a5c17;
+}
+.sp-checks {
+  margin-bottom: 18px;
+}
+.sp-cta {
+  min-height: 56px;
+  padding: 0 28px;
+  border: 1px solid var(--green);
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.sp-cta.is-dark {
+  border-color: #0e0f0f;
+}
+.sp-cta.is-small,
+.sp .lp-nav-end .lp-link {
+  border-radius: 8px;
+}
+.sp-hero .sp-cta {
+  min-height: 60px;
+  font-size: 18px;
+}
+.sp .lp-logo img {
+  height: 30px;
+}
+.sp-tags li {
+  font-style: normal;
+  font-weight: 700;
+}
+/* Panels: the product's dark green surface and green hairline. */
+.sp .lp-plan:not(.is-advised),
+.sp .lp-faq details,
+.sp .lp-recharge,
+.sp-people li {
+  border-color: rgb(40 240 65 / 0.22);
+  background: linear-gradient(180deg, #0f1512, #0a0d0b);
+}
+.sp-tags li,
+.sp-soon {
+  border-color: rgb(40 240 65 / 0.45);
+  background: #0c100e;
+}
+/* Light: the product glows softly, with thin lines. */
+.sp-feature::before,
+.sp-block::before,
+.sp-community::before {
+  border-width: 1px;
+  border-color: rgb(40 240 65 / 0.6);
+  box-shadow:
+    0 0 50px 2px rgb(40 240 65 / 0.22),
+    inset 0 0 90px rgb(40 240 65 / 0.12);
+}
+.sp-feature,
+.sp-community {
+  background: radial-gradient(46% 60% at 76% 50%, rgb(40 240 65 / 0.1), transparent 70%);
+}
+.sp-feature.is-flip {
+  background: radial-gradient(46% 60% at 24% 50%, rgb(40 240 65 / 0.1), transparent 70%);
+}
+.sp-ring::before {
+  border-width: clamp(6px, 1vw, 10px);
+  box-shadow:
+    0 0 50px rgb(40 240 65 / 0.4),
+    inset 0 0 50px rgb(40 240 65 / 0.22);
+}
+.sp-phone {
+  box-shadow:
+    0 0 0 1px rgb(40 240 65 / 0.28),
+    0 40px 80px -40px rgb(40 240 65 / 0.55),
+    0 40px 70px -30px #000;
+}
+@media (max-width: 760px) {
+  .sp-cta,
+  .sp-hero .sp-cta {
+    min-height: 52px;
+    font-size: 16px;
+  }
+}
+.sp-checks {
+  margin-bottom: 26px;
+}
+.sp-checks li {
+  width: clamp(34px, 4vw, 46px);
+}
+
+/* ---- Responsive pass: what the audit from 320 to 1920 px found ---- */
+/* Centered copy on phone and tablet: the figures and the ticks follow it. */
+@media (max-width: 899px) {
+  .sp .sp-copy .sp-stats,
+  .sp .sp-copy .sp-checks {
+    margin-right: auto;
+    margin-left: auto;
+  }
+}
+/* Tablet held upright: the hero must not leave an empty band under its button. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .sp-hero {
+    min-height: min(100svh - 72px, 600px);
+  }
+}
+/* Three founders side by side as soon as they fit. */
+@media (min-width: 640px) and (max-width: 819px) {
+  .sp-people {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+}
+/* Recharge packs need the full width to keep their text on one line. */
+@media (min-width: 720px) and (max-width: 959px) {
+  .sp .lp-packs {
+    grid-template-columns: 1fr;
+  }
+}
+/* The fan of Moves cards stays inside the screen on tablets and small laptops. */
+@media (min-width: 820px) and (max-width: 1240px) {
+  .sp-cards {
+    padding-inline: clamp(18px, 3.4vw, 40px);
+  }
+  .sp-cards li:nth-child(1) {
+    transform: rotateY(8deg) rotate(-1.5deg);
+  }
+  .sp-cards li:nth-child(3) {
+    transform: rotateY(-8deg) rotate(1.5deg);
+  }
+}
+
+/* ---- Hero, step one of the path: the category, and a contact shown locked ----
+   One accent only: green is kept for the last words of the title and the main button. */
+.sp-hero {
+  min-height: min(100svh - 72px, 880px);
+}
+.sp-hero picture::after {
+  background:
+    linear-gradient(90deg, #0a0b0b 10%, rgb(10 11 11 / 0.7) 44%, rgb(10 11 11 / 0.15) 74%),
+    linear-gradient(0deg, #0a0b0b 0%, rgb(10 11 11 / 0.6) 20%, transparent 46%);
+}
+.sp-hero .lp-wrap {
+  grid-template-columns: minmax(0, 1fr) 372px;
+  grid-template-rows: 1fr auto auto 1fr auto;
+  column-gap: clamp(32px, 6vw, 96px);
+  padding-top: 0;
+}
+.sp-hero-copy {
+  grid-area: 2 / 1;
+  max-width: 660px;
+  padding: 0;
+}
+.sp-hero h1 {
+  font-size: clamp(38px, 5.5vw, 78px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+.sp .sp-hero-sub {
+  max-width: 460px;
+  margin-top: 24px;
+  color: #b9beba;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.sp-find {
+  grid-area: 3 / 1;
+  max-width: 420px;
+  margin-top: 40px;
+}
+.sp-find fieldset {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+}
+.sp-find legend {
+  margin-bottom: 12px;
+  padding: 0;
+  color: #f4f5f3;
+  font-size: 15px;
+  font-weight: 600;
+}
+.sp-find-chips {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 12px;
+  background: rgb(10 11 11 / 0.55);
+  overflow: hidden;
+}
+.sp-find-chips button {
+  min-height: 52px;
+  padding: 0 8px;
+  border: 0;
+  border-left: 1px solid rgb(255 255 255 / 0.12);
+  background: none;
+  color: #d5d9d5;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.sp-find-chips button:first-child {
+  border-left: 0;
+}
+.sp-find-chips button:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: #fff;
+}
+.sp-find-chips button[aria-pressed="true"] {
+  background: #f4f5f3;
+  color: #0a0b0b;
+}
+.sp-find-chips button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -3px;
+}
+.sp-hero .sp-find .sp-cta {
+  width: 100%;
+  min-width: 0;
+  min-height: 58px;
+  margin-top: 0;
+  border-radius: 12px;
+  box-shadow: none;
+  font-size: 17px;
+  font-weight: 700;
+}
+.sp .sp-find-note {
+  margin-top: 16px;
+  color: #8d938f;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* The locked contact: drawn like the product, quiet, set on the player's chest. */
+.sp-lock {
+  grid-area: 2 / 2 / span 2;
+  align-self: end;
+}
+.sp-lock-card {
+  padding: 22px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 16px;
+  background: rgb(17 19 19 / 0.86);
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.9);
+  backdrop-filter: blur(18px);
+  animation: sp-lock-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes sp-lock-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.sp-lock header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+.sp-lock-crest {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 5px;
+  border-radius: 10px;
+  background: #fff;
+  color: #0a0b0b;
+  font-size: 13px;
+  font-weight: 800;
+}
+.sp-lock-crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sp .sp-lock header p {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  color: #8d938f;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.sp-lock header strong {
+  overflow: hidden;
+  color: #f4f5f3;
+  font-size: 15px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp .sp-lock .sp-lock-role {
+  margin-top: 18px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.sp-lock dl {
+  margin: 14px 0 0;
+}
+.sp-lock dl div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  font-size: 14px;
+}
+.sp-lock dt {
+  color: #8d938f;
+}
+.sp-lock dd {
+  margin: 0;
+  color: #9aa09c;
+  letter-spacing: 0.08em;
+  user-select: none;
+}
+.sp-lock-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 10px;
+  color: #f4f5f3;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.sp-lock-open:hover {
+  border-color: rgb(255 255 255 / 0.4);
+  background: rgb(255 255 255 / 0.06);
+}
+.sp-lock-open:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+.sp-lock-open span {
+  margin-left: auto;
+  color: #b9beba;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sp .sp-lock-more {
+  margin-top: 14px;
+  color: #8d938f;
+  font-size: 13px;
+}
+
+/* Clubs: one quiet line, not a second headline. */
+.sp-hero .sp-present {
+  grid-area: 5 / 1 / auto / -1;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 0 28px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+.sp-hero .sp-present p {
+  display: block;
+  color: #8d938f;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.sp-hero .sp-present p::before,
+.sp-hero .sp-present p::after {
+  content: none;
+}
+.sp-hero .sp-present ul {
+  gap: 10px;
+  margin: 0;
+}
+.sp-hero .sp-present li {
+  width: 36px;
+  padding: 4px;
+  border-radius: 9px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-lock-card {
+    animation: none;
+  }
+}
+
+/* Tablet: the card moves under the path, at a readable width. */
+@media (max-width: 899px) {
+  .sp-hero .lp-wrap {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    padding-top: 56px;
+  }
+  .sp-hero-copy,
+  .sp-find,
+  .sp-lock,
+  .sp-hero .sp-present {
+    grid-area: auto;
+  }
+  .sp-lock {
+    width: min(100%, 420px);
+    margin: 48px 0 40px;
+  }
+}
+/* Phone: the picture fills the section, everything sits on it. */
+@media (max-width: 760px) {
+  .sp-hero {
+    min-height: calc(100svh - 64px);
+  }
+  .sp-hero .lp-wrap {
+    align-content: end;
+    padding-top: 30svh;
+    text-align: left;
+  }
+  .sp-hero picture {
+    position: absolute;
+    height: auto;
+    min-height: 0;
+  }
+  .sp-hero picture img {
+    object-position: 50% 0;
+  }
+  .sp .sp-hero-sub {
+    margin-top: 14px;
+    font-size: 16px;
+  }
+  .sp-find {
+    max-width: none;
+    margin-top: 28px;
+  }
+  .sp-lock {
+    width: 100%;
+    margin: 40px 0 32px;
+  }
+  .sp-hero .sp-present {
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sp-hero .sp-present li:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+/* The background fills the whole section on every screen: picture first, film over it once loaded. */
+.sp-hero picture,
+.sp-hero-film {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+}
+.sp-hero-film {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 50%;
+}
+.sp-hero picture::after {
+  content: none;
+}
+/* One veil over picture and film alike: dark where the words are, clear where the player is. */
+.sp-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #0a0b0b 8%, rgb(10 11 11 / 0.72) 44%, rgb(10 11 11 / 0.12) 76%),
+    linear-gradient(0deg, #0a0b0b 0%, rgb(10 11 11 / 0.6) 20%, transparent 46%);
+}
+/* Until the film is there, the picture breathes slowly. */
+.sp-hero picture img {
+  animation: sp-drift 26s ease-in-out infinite alternate;
+  transform-origin: 70% 30%;
+}
+@keyframes sp-drift {
+  to {
+    transform: scale(1.07);
+  }
+}
+@media (max-width: 760px) {
+  /* The section runs well past the first screen: the background stops with it. */
+  .sp-hero picture,
+  .sp-hero-film,
+  .sp-hero::before {
+    inset: 0 0 auto;
+    height: calc(100svh - 64px);
+  }
+  .sp-hero::before {
+    background: linear-gradient(0deg, #0a0b0b 0%, rgb(10 11 11 / 0.94) 38%, rgb(10 11 11 / 0.6) 58%, rgb(10 11 11 / 0.05) 84%);
+  }
+  .sp-hero-film {
+    object-position: 68% 50%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-hero picture img {
+    animation: none;
+  }
+  .sp-hero-film {
+    display: none;
+  }
+}
+
+/* ---- Hero polish: the picture runs under the menu, and the menu stays quiet until the page scrolls ---- */
+.sp .lp-nav {
+  border-bottom-color: transparent;
+  background: none;
+  backdrop-filter: none;
+}
+.sp.is-scrolled .lp-nav {
+  border-bottom-color: #1c1f1e;
+  background: rgb(10 11 11 / 0.86);
+  backdrop-filter: blur(14px);
+}
+.sp-hero {
+  margin-top: -73px;
+  padding-top: 73px;
+  min-height: min(100svh, 940px);
+}
+/* A soft shade behind the menu so it reads on any frame of the picture or the film. */
+.sp-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 160px;
+  background: linear-gradient(180deg, rgb(10 11 11 / 0.7), transparent);
+  pointer-events: none;
+}
+/* Sign-in is a plain link; the menu button turns green only once the hero's own button is gone. */
+.sp .lp-nav-end .lp-link {
+  padding: 0 10px;
+  border: 0;
+}
+.sp:not(.is-scrolled) .lp-nav .sp-cta.is-small {
+  border-color: rgb(255 255 255 / 0.28);
+  background: none;
+  box-shadow: none;
+  color: #f4f5f3;
+}
+.sp:not(.is-scrolled) .lp-nav .sp-cta.is-small:hover {
+  border-color: rgb(255 255 255 / 0.55);
+  background: rgb(255 255 255 / 0.06);
+}
+.sp .lp-nav .sp-cta.is-small {
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+
+/* The first screen arrives in order: title, sentence, question, then the contact. */
+@media (prefers-reduced-motion: no-preference) {
+  .sp-hero-copy h1,
+  .sp-hero-sub,
+  .sp-find,
+  .sp-lock,
+  .sp-hero .sp-present {
+    animation: sp-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .sp-hero-sub {
+    animation-delay: 0.08s;
+  }
+  .sp-find {
+    animation-delay: 0.16s;
+  }
+  .sp-lock {
+    animation-delay: 0.3s;
+  }
+  .sp-hero .sp-present {
+    animation-delay: 0.4s;
+  }
+}
+@keyframes sp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (max-width: 760px) {
+  .sp-hero {
+    min-height: 100svh;
+  }
+  /* The player's face stays above the title: the picture stops at two thirds of the screen. */
+  .sp-hero picture,
+  .sp-hero-film {
+    height: 66svh;
+  }
+  .sp-hero::before {
+    height: 66svh;
+    background: linear-gradient(0deg, #0a0b0b 0%, rgb(10 11 11 / 0.86) 22%, rgb(10 11 11 / 0.35) 48%, rgb(10 11 11 / 0) 80%);
+  }
+  .sp-hero .lp-wrap {
+    padding-top: 0;
+  }
+  .sp-hero-copy {
+    margin-top: 35svh;
+  }
+}
+
+/* ---- Clubs in the hero: an endless row of crests, slow enough to read ---- */
+.sp-hero .sp-present {
+  gap: 28px;
+  min-width: 0;
+}
+.sp-hero .sp-present p {
+  flex: none;
+  white-space: nowrap;
+}
+.sp-marquee {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 64px), transparent);
+}
+.sp-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: sp-marquee 90s linear infinite;
+}
+.sp-marquee:hover .sp-marquee-track {
+  animation-play-state: paused;
+}
+.sp-hero .sp-marquee ul {
+  display: flex;
+  flex: none;
+  gap: 12px;
+  margin: 0;
+  padding: 0 12px 0 0;
+  list-style: none;
+}
+.sp-hero .sp-marquee li {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  /* The crests stand on the page itself, cut out: no white tile behind them. */
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.55));
+}
+.sp-hero .sp-marquee li:nth-child(n + 5) {
+  display: grid;
+}
+.sp-marquee img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@keyframes sp-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 760px) {
+  .sp-hero .sp-present {
+    display: grid;
+    gap: 14px;
+    justify-content: stretch;
+  }
+  .sp-marquee {
+    margin-inline: -16px;
+    mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-marquee-track {
+    animation: none;
+  }
+}
+.sp-hero .sp-present p {
+  text-align: left;
+}
+
+/* ---- The locked contact, built around the club's crest ---- */
+.sp-lock {
+  padding-top: 52px;
+}
+.sp-lock-card {
+  padding: 0 22px 22px;
+}
+.sp-lock header {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding-bottom: 20px;
+  text-align: center;
+}
+/* The crest sits astride the top edge, on a dark plate that lets any colour read. */
+.sp-lock-crest {
+  width: 104px;
+  height: 104px;
+  margin-top: -52px;
+  padding: 18px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 30%, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.03) 70%),
+    #121414;
+  box-shadow: 0 14px 30px -12px rgb(0 0 0 / 0.9);
+  color: #f4f5f3;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+.sp-lock-crest img {
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.5));
+}
+.sp .sp-lock header p {
+  gap: 3px;
+  font-size: 14px;
+}
+.sp-lock header strong {
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  white-space: normal;
+}
+.sp .sp-lock .sp-lock-role {
+  margin-top: 18px;
+  color: #f4f5f3;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.sp-lock dl {
+  margin-top: 10px;
+}
+@media (max-width: 899px) {
+  .sp-lock {
+    padding-top: 52px;
+  }
+}
+
+/* ---- The film on the right: it starts past the left margin so its subject stands between the words and the card ---- */
+@media (min-width: 761px) {
+  .sp-hero picture.is-film,
+  .sp-hero-film {
+    inset: 0 0 0 14%;
+    width: 86%;
+  }
+  .sp-hero picture.is-film img,
+  .sp-hero-film {
+    object-position: 50% 60%;
+  }
+  .sp-hero:has(.sp-hero-film)::before {
+    background:
+      linear-gradient(90deg, #0a0b0b 14%, rgb(10 11 11 / 0.92) 30%, rgb(10 11 11 / 0.45) 52%, rgb(10 11 11 / 0.2) 100%),
+      linear-gradient(0deg, #0a0b0b 0%, rgb(10 11 11 / 0.7) 16%, transparent 40%),
+      linear-gradient(180deg, rgb(10 11 11 / 0.55), transparent 22%);
+  }
+}
+/* The still frame must not drift under a film that moves by itself. */
+.sp-hero picture.is-film img {
+  animation: none;
+  object-position: 50% 60%;
+}
+@media (max-width: 760px) {
+  .sp-hero:has(.sp-hero-film)::before {
+    background: linear-gradient(0deg, #0a0b0b 0%, rgb(10 11 11 / 0.9) 26%, rgb(10 11 11 / 0.4) 52%, rgb(10 11 11 / 0.25) 100%);
+  }
+}
+
+/* Founders: real photos now, so the names need a shade to stay readable on any picture. */
+.sp-people li::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 40% 0 0;
+  background: linear-gradient(180deg, transparent, rgb(10 11 11 / 0.82) 62%, #0a0b0b);
+  pointer-events: none;
+}
+.sp-people li > img {
+  object-position: 50% 20%;
+}
+.sp .sp-people em {
+  color: #d5d9d5;
+}
+
+/* ---- The whole page in the hero's manner: one green (the button), hairlines, no glow ---- */
+.sp-feature::before,
+.sp-block::before,
+.sp-community::before {
+  content: none;
+}
+.sp h2 span {
+  color: inherit;
+}
+.sp h2 {
+  font-size: clamp(30px, 4.2vw, 52px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+}
+.sp-kicker {
+  margin-bottom: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8d938f;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+.sp-center p,
+.sp-copy p {
+  color: #b9beba;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.5;
+}
+.sp .sp-cta {
+  box-shadow: none;
+}
+.sp-phone {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    0 40px 70px -30px #000;
+}
+.sp-feature,
+.sp-block {
+  padding: clamp(72px, 9vw, 128px) 0;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+.sp .lp-plan.is-advised {
+  border-color: #f4f5f3;
+  background: #121414;
+  box-shadow: 0 0 0 1px #f4f5f3;
+}
+.sp .lp-plan header span {
+  background: #f4f5f3;
+  color: #0a0b0b;
+}
+.sp .lp-plan-moves span {
+  color: #8d938f;
+  font-size: 13px;
+}
+.sp-people li {
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow: none;
+}
+.sp-people h3::after {
+  width: 28px;
+  height: 2px;
+  background: #f4f5f3;
+}
+
+/* How it works: three numbered steps on one line. */
+.sp-how {
+  padding: clamp(72px, 9vw, 128px) 0;
+}
+.sp-how ol {
+  display: grid;
+  gap: 0;
+  margin: clamp(36px, 5vw, 64px) 0 0;
+  padding: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  list-style: none;
+}
+.sp-how li {
+  padding: 28px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+.sp-how b {
+  color: #8d938f;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+.sp .sp-how h3 {
+  margin-top: 12px;
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.sp-how li p {
+  max-width: 34ch;
+  margin-top: 10px;
+  color: #b9beba;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.sp-how-cta {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin-top: clamp(32px, 4vw, 48px);
+}
+.sp-how-cta .sp-cta {
+  margin-top: 0;
+  min-width: min(100%, 320px);
+}
+.sp-how-cta p {
+  color: #8d938f;
+  font-size: 14px;
+}
+@media (min-width: 820px) {
+  .sp-how ol {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .sp-how li {
+    padding: 32px 32px 36px 0;
+    border-bottom: 0;
+  }
+  .sp-how li + li {
+    padding-left: 32px;
+    border-left: 1px solid rgb(255 255 255 / 0.12);
+  }
+}
+
+/* The equation: one line, then three short facts. */
+
+/* Last call: the title again, and the one button. */
+.sp-last {
+  padding: clamp(80px, 10vw, 140px) 0;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  text-align: center;
+}
+.sp-last p {
+  max-width: 44ch;
+  margin: 18px auto 0;
+  color: #b9beba;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.sp-last .sp-cta {
+  min-width: min(100%, 320px);
+}
+.sp .lp-plan-note {
+  text-wrap: balance;
+}
+/* Last green borders and glows go: the button is the only accent. */
+.sp-ring::before {
+  content: none;
+}
+.sp .lp-faq details,
+.sp .lp-plan,
+.sp .sp-people li,
+.sp .sp-people li:nth-child(2) {
+  border-color: rgb(255 255 255 / 0.12);
+  background: #101212;
+  box-shadow: none;
+}
+.sp .lp-plan.is-advised {
+  border-color: #f4f5f3;
+  box-shadow: 0 0 0 1px #f4f5f3;
+}
+.sp .lp-faq summary::after,
+.sp .lp-plan-moves svg,
+.sp .lp-plan li svg,
+.sp-tags svg {
+  color: #d5d9d5;
+}
+.sp-tags li {
+  border-color: rgb(255 255 255 / 0.16);
+  background: #101212;
+}
+
+/* ================= Design pass of 2026-11-22: pictures in the steps, a halo that draws itself,
+   reels of clubs, the Move shown, a picture behind the last call, and motion ================= */
+
+/* ---- The three steps: a card each, with a small picture of the product ---- */
+.sp-mini-crest {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 50%;
+  background: #181b1b;
+  color: #d5d9d5;
+  font-size: 10px;
+}
+.sp-mini-crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sp-mini-crest b {
+  font-size: 9px;
+}
+.sp-mini-crest.is-big {
+  width: 48px;
+  height: 48px;
+  padding: 8px;
+}
+/* Without motion the contact simply shows locked. */
+
+/* ---- The halo round the phone: it draws itself, then breathes ---- */
+.sp-ring::before {
+  content: none;
+}
+.sp-halo {
+  position: absolute;
+  z-index: -1;
+  width: 100%;
+  max-width: 92vw;
+  aspect-ratio: 1;
+  overflow: visible;
+  transform: rotate(-90deg);
+  filter: drop-shadow(0 0 22px rgb(40 240 65 / 0.55));
+}
+.sp-halo circle {
+  fill: none;
+  stroke-width: 3.2;
+}
+.sp-halo-track {
+  stroke: rgb(40 240 65 / 0.12);
+}
+.sp-halo-line {
+  stroke: var(--green);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+/* ---- Clubs: three reels of crests, turning without end ---- */
+.sp-reels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 18px);
+  width: min(100%, 460px);
+  height: clamp(380px, 46vw, 560px);
+  margin-inline: auto;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
+}
+.sp-reel ul {
+  display: grid;
+  gap: clamp(10px, 1.6vw, 18px);
+  margin: 0;
+  padding: 0 0 clamp(10px, 1.6vw, 18px);
+  list-style: none;
+  animation: sp-reel 46s linear infinite;
+}
+.sp-reel:nth-child(2) ul {
+  animation-direction: reverse;
+  animation-duration: 58s;
+}
+.sp-reel:nth-child(3) ul {
+  animation-duration: 52s;
+}
+.sp-reels:hover .sp-reel ul {
+  animation-play-state: paused;
+}
+.sp-reel li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 16%;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 22%;
+  background:
+    radial-gradient(circle at 50% 25%, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 70%),
+    #121414;
+}
+.sp-reel img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 8px rgb(0 0 0 / 0.5));
+}
+@keyframes sp-reel {
+  to {
+    transform: translateY(-50%);
+  }
+}
+@media (max-width: 899px) {
+  .sp-reels {
+    order: -1;
+    height: 320px;
+  }
+}
+
+/* ---- The Move, shown: a coin on one side, an unlocked contact on the other ---- */
+
+/* ---- Last call: the pitch at dusk behind the words ---- */
+.sp-last {
+  position: relative;
+  display: grid;
+  min-height: min(78svh, 640px);
+  padding: clamp(80px, 10vw, 140px) 0;
+  align-items: center;
+  overflow: clip;
+  isolation: isolate;
+  text-align: left;
+}
+.sp-last > img {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: 78% 50%;
+}
+.sp-last::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(10 11 11 / 0.94) 12%, rgb(10 11 11 / 0.62) 48%, rgb(10 11 11 / 0.1) 82%),
+    linear-gradient(180deg, #0a0b0b 0%, transparent 22%, transparent 72%, #0a0b0b 100%);
+}
+.sp .sp-last h2 {
+  max-width: 13ch;
+  font-size: clamp(36px, 5.4vw, 72px);
+}
+.sp-last p {
+  margin-inline: 0;
+  color: #d5d9d5;
+}
+@media (max-width: 760px) {
+  .sp-last {
+    text-align: center;
+  }
+  .sp-last > img {
+    object-position: 72% 50%;
+  }
+  .sp-last::before {
+    background: linear-gradient(180deg, #0a0b0b 0%, rgb(10 11 11 / 0.72) 26%, rgb(10 11 11 / 0.72) 74%, #0a0b0b 100%);
+  }
+  .sp .sp-last h2,
+  .sp-last p {
+    margin-inline: auto;
+  }
+}
+
+/* ---- Motion, only for who has not asked for less ---- */
+@media (prefers-reduced-motion: no-preference) {
+  /* A thin line under the menu says how far down the page one is. */
+  @supports (animation-timeline: scroll()) {
+    .sp::after {
+      content: "";
+      position: fixed;
+      z-index: 30;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--green);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      animation: sp-progress linear both;
+      animation-timeline: scroll(root);
+    }
+    /* Pictures drift a little as they cross the screen. */
+    .sp-last > img {
+      animation: sp-drift-y linear both;
+      animation-timeline: view();
+    }
+  }
+  /* The halo is drawn when the phone comes into view, then its light breathes. */
+  .lp-motion .sp-halo-line {
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.9s cubic-bezier(0.6, 0, 0.2, 1) 0.25s;
+  }
+  .lp-motion .sp-halo.is-in .sp-halo-line {
+    stroke-dashoffset: 0;
+  }
+  .lp-motion .sp-halo.is-in {
+    animation: sp-breathe 4.5s ease-in-out 2.2s infinite alternate;
+  }
+  .lp-motion .sp-ring .sp-phone {
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .lp-motion .sp-ring:hover .sp-phone {
+    transform: translateY(-8px) rotate(-1.2deg);
+  }
+  .lp-motion .sp-tags li {
+    animation: sp-float 5s ease-in-out infinite alternate;
+  }
+  .lp-motion .sp-tags li:nth-child(2) {
+    animation-delay: -1.6s;
+  }
+  .lp-motion .sp-tags li:nth-child(3) {
+    animation-delay: -3.1s;
+  }
+  /* The third step plays what it describes: the contact unlocks, again and again. */
+  .lp-motion .lp-faq details {
+    transition:
+      border-color 0.25s,
+      transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .sp .sp-cta svg {
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .sp .sp-cta:hover svg {
+    transform: translateX(5px);
+  }
+  .lp-motion .sp-people li > img {
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .lp-motion .sp-people li:hover > img {
+    transform: scale(1.05);
+  }
+}
+@keyframes sp-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes sp-drift-y {
+  from {
+    translate: 0 -4%;
+  }
+  to {
+    translate: 0 4%;
+  }
+}
+@keyframes sp-breathe {
+  to {
+    filter: drop-shadow(0 0 38px rgb(40 240 65 / 0.85));
+  }
+}
+@keyframes sp-float {
+  to {
+    translate: 0 -8px;
+  }
+}
+@keyframes sp-unlock-on {
+  0%,
+  42% {
+    opacity: 0;
+  }
+  52%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes sp-unlock-off {
+  0%,
+  42% {
+    opacity: 1;
+  }
+  52%,
+  92% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes sp-pick {
+  50% {
+    border-color: var(--green);
+    background: rgb(40 240 65 / 0.16);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-reel ul {
+    animation: none;
+  }
+}
+/* Retouches after a look at the result. */
+/* The crest sits half above its card: the card keeps room for it. */
+
+/* ================= Second design pass of 2026-11-22: the steps become a demonstration that
+   plays, the Moves a mosaic round the coin. Both replace a row of three cards. ================= */
+
+/* ---- How it works: the steps on one side, the product playing them on the other ---- */
+.sp-flow {
+  padding: clamp(72px, 9vw, 128px) 0;
+}
+.sp-flow header {
+  max-width: 620px;
+  margin-inline: auto;
+  text-align: center;
+}
+.sp-flow-grid {
+  display: grid;
+  gap: 28px;
+  margin-top: clamp(32px, 5vw, 56px);
+}
+.sp-flow-steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  list-style: none;
+}
+.sp-flow-steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 clamp(16px, 2.4vw, 28px);
+  align-items: start;
+  padding: clamp(20px, 2.6vw, 30px) 0;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+  cursor: pointer;
+}
+.sp-flow-num {
+  min-width: 1.5em;
+  color: transparent;
+  font-size: clamp(34px, 4vw, 54px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 0.3);
+  transition:
+    color 0.4s,
+    -webkit-text-stroke-color 0.4s;
+}
+.sp-flow-steps .is-on .sp-flow-num {
+  color: var(--green);
+  -webkit-text-stroke-color: transparent;
+}
+.sp .sp-flow-steps h3 {
+  color: #9aa09c;
+  font-size: clamp(21px, 2.3vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  transition: color 0.4s;
+}
+.sp-flow-steps button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sp-flow-steps button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.sp-flow-steps p {
+  max-width: 38ch;
+  margin-top: 8px;
+  color: #8d938f;
+  font-size: 16px;
+  line-height: 1.5;
+  transition: color 0.4s;
+}
+.sp .sp-flow-steps .is-on h3 {
+  color: #f4f5f3;
+}
+.sp-flow-steps .is-on p {
+  color: #c4c9c5;
+}
+.sp-flow-rail {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--green);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.sp-flow-steps .is-on .sp-flow-rail {
+  transform: scaleX(1);
+}
+.sp-flow-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  order: -1;
+  min-height: 470px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 28px;
+  background:
+    radial-gradient(75% 55% at 50% 100%, rgb(40 240 65 / 0.24), transparent 72%),
+    linear-gradient(180deg, #111413, #0a0c0b);
+  overflow: hidden;
+}
+.sp-flow-pitch {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.07);
+  stroke-width: 1.5;
+}
+.sp-flow-pitch circle + circle {
+  fill: rgb(255 255 255 / 0.14);
+  stroke: none;
+}
+.sp-flow-big {
+  position: absolute;
+  top: 14px;
+  right: 22px;
+  z-index: -1;
+  color: transparent;
+  font-size: clamp(72px, 10vw, 132px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  -webkit-text-stroke: 1px rgb(40 240 65 / 0.42);
+}
+.sp-flow-device {
+  position: relative;
+  width: min(330px, 100% - 36px);
+  height: 404px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 26px;
+  background: #0d0f0f;
+  box-shadow:
+    0 50px 90px -40px #000,
+    0 0 90px -24px rgb(40 240 65 / 0.4);
+  overflow: hidden;
+}
+.sp-flow-screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  padding: 18px 16px;
+  opacity: 0;
+  visibility: hidden;
+}
+.sp-flow-screen.is-on {
+  opacity: 1;
+  visibility: visible;
+}
+.sp-flow-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 999px;
+  color: #8d938f;
+  font-size: 13px;
+}
+.sp-flow-seg {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  margin-bottom: 3px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 10px;
+  overflow: hidden;
+  color: #b9beba;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.sp-flow-seg span {
+  padding: 8px 0;
+}
+.sp-flow-seg span + span {
+  border-left: 1px solid rgb(255 255 255 / 0.1);
+}
+.sp-flow-seg .is-on {
+  background: #f4f5f3;
+  color: #0a0b0b;
+}
+.sp-flow-row,
+.sp-flow-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 12px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 13px;
+  background: #121515;
+  color: #6b726e;
+}
+.sp-flow-row > span:nth-child(2),
+.sp-flow-card > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.sp-flow-screen b {
+  overflow: hidden;
+  color: #f4f5f3;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-flow-screen small {
+  overflow: hidden;
+  color: #8d938f;
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-flow-crest,
+.sp-flow-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 50%;
+  background: #181b1b;
+  color: #d5d9d5;
+}
+.sp-flow-crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sp-flow-crest b {
+  font-size: 10px;
+}
+.sp-flow-crest.is-big {
+  width: 72px;
+  height: 72px;
+  padding: 12px;
+}
+.sp-flow-head {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 8px 0 4px;
+  text-align: center;
+}
+.sp-flow-head b {
+  margin-top: 8px;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+.sp-flow-label {
+  margin-top: 6px;
+  color: #8d938f;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.sp-flow-card {
+  padding: 14px;
+}
+.sp-flow-card b {
+  font-size: 16px;
+}
+.sp-flow-line {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 2px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  color: #8d938f;
+  font-size: 13px;
+}
+.sp-flow-line i {
+  color: #b9beba;
+  font-style: normal;
+  letter-spacing: 0.06em;
+}
+.sp-flow-unlock {
+  display: grid;
+  margin-top: 4px;
+}
+.sp-flow-unlock span {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.sp-flow-unlock .is-locked {
+  background: var(--green);
+  color: #071009;
+}
+.sp-flow-unlock .is-open {
+  border: 1px solid rgb(40 240 65 / 0.5);
+  color: var(--green);
+}
+.sp-flow-bubble {
+  justify-self: end;
+  max-width: 90%;
+  margin-top: 8px;
+  padding: 11px 14px;
+  border: 1px solid rgb(40 240 65 / 0.34);
+  border-radius: 16px 16px 4px 16px;
+  background: rgb(40 240 65 / 0.1);
+  color: #e3f6e5;
+  font-size: 13px;
+  line-height: 1.45;
+}
+/* Still picture: the contact shows unlocked, with the first words of the message. */
+.sp-flow-line .is-mask,
+.sp-flow-unlock .is-locked {
+  display: none;
+}
+.sp-flow-line .is-open {
+  color: var(--green);
+}
+@media (min-width: 900px) {
+  .sp-flow header {
+    margin-inline: 0;
+    text-align: left;
+  }
+  .sp-flow-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    gap: clamp(40px, 6vw, 88px);
+    align-items: center;
+  }
+  .sp-flow-stage {
+    order: 0;
+    min-height: 580px;
+    border-radius: 34px;
+  }
+  .sp-flow-device {
+    height: 430px;
+  }
+  .sp-flow .sp-how-cta {
+    justify-items: start;
+  }
+}
+
+/* ---- The Moves: a mosaic. The coin leads, each promise has its own picture ---- */
+.sp-moves {
+  padding: clamp(72px, 9vw, 128px) 0;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+.sp-bento {
+  display: grid;
+  gap: 14px;
+}
+.sp-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(22px, 2.6vw, 32px);
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: 28px;
+  background: linear-gradient(180deg, #141717, #0d0f0f);
+  overflow: hidden;
+}
+.sp .sp-tile h3 {
+  color: #f4f5f3;
+  font-size: clamp(20px, 1.9vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.sp-tile > p {
+  max-width: 36ch;
+  margin-top: 8px;
+  color: #b9beba;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.sp-tile.is-lead {
+  border-color: rgb(40 240 65 / 0.3);
+  background:
+    radial-gradient(95% 55% at 55% 100%, rgb(40 240 65 / 0.34), transparent 72%),
+    linear-gradient(180deg, #121514, #0a0c0b);
+}
+.sp .sp-tile.is-lead h2 {
+  font-size: clamp(36px, 4.3vw, 58px);
+  text-wrap: balance;
+}
+.sp .sp-tile.is-lead h2 span {
+  display: block;
+  color: var(--green);
+}
+.sp-tile.is-lead > p {
+  margin-top: 16px;
+  font-size: clamp(16px, 1.4vw, 18px);
+}
+.sp-tile-coin {
+  position: relative;
+  margin-top: auto;
+  padding-top: 20px;
+}
+.sp-tile-coin img {
+  display: block;
+  width: 104%;
+  max-width: none;
+  height: auto;
+  margin: 0 -2% -12%;
+  filter: drop-shadow(0 30px 50px rgb(40 240 65 / 0.42));
+}
+.sp-tile-chip {
+  position: absolute;
+  bottom: 6%;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 9px 12px 9px 9px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  background: rgb(13 15 15 / 0.88);
+  box-shadow: 0 22px 40px -18px #000;
+  backdrop-filter: blur(10px);
+}
+.sp-tile-chip > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+}
+.sp-tile-chip b {
+  overflow: hidden;
+  color: #f4f5f3;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-tile-chip small {
+  color: #9aa09c;
+  font-size: 12px;
+}
+.sp-tile-chip i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #071009;
+}
+.sp-bars {
+  display: grid;
+  gap: 13px;
+  margin: auto 0 0;
+  padding: 26px 0 0;
+  list-style: none;
+}
+.sp-bars li {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 30px;
+  gap: 12px;
+  align-items: center;
+  color: #b9beba;
+  font-size: 13.5px;
+}
+.sp-bars .is-cap {
+  display: block;
+  color: #8d938f;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-align: right;
+  text-transform: uppercase;
+}
+.sp-bars i {
+  height: 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.07);
+  overflow: hidden;
+}
+.sp-bars i::after {
+  display: block;
+  width: calc(var(--w) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgb(40 240 65 / 0.45), var(--green));
+  transform-origin: 0 50%;
+  content: "";
+}
+.sp-bars b {
+  color: #f4f5f3;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.sp-sum {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(8px, 1vw, 14px);
+  margin-top: auto;
+  padding-top: 26px;
+}
+.sp-sum span {
+  display: grid;
+  gap: 4px;
+}
+.sp-sum b {
+  color: #f4f5f3;
+  font-size: clamp(36px, 3.6vw, 48px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.sp-sum small {
+  color: #8d938f;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.sp-sum em {
+  color: #6b726e;
+  font-size: clamp(24px, 2.4vw, 30px);
+  font-style: normal;
+  line-height: 1.5;
+}
+.sp-sum .is-total b {
+  color: var(--green);
+}
+.sp-back {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 26px;
+}
+.sp-back span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+  color: #8d938f;
+  font-size: 13px;
+  font-weight: 700;
+}
+.sp-back .is-dead {
+  text-decoration: line-through;
+}
+.sp-back .is-given {
+  margin-left: 22px;
+  border-color: rgb(40 240 65 / 0.45);
+  background: rgb(40 240 65 / 0.13);
+  color: var(--green);
+}
+@media (min-width: 900px) {
+  .sp-bento {
+    grid-template-columns: 1.22fr 1fr 1fr;
+  }
+  .sp-tile.is-lead {
+    grid-row: 1 / 3;
+  }
+  .sp-tile.is-month {
+    grid-column: 2 / 4;
+  }
+}
+@media (min-width: 560px) and (max-width: 899px) {
+  .sp-bento {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sp-tile.is-lead,
+  .sp-tile.is-month {
+    grid-column: 1 / -1;
+  }
+  .sp-tile-coin img {
+    width: 70%;
+    margin: 0 0 -8% auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The screens slide in from the right; the big number changes with them. */
+  .sp-flow-screen {
+    transform: translateX(26px);
+    transition:
+      opacity 0.4s,
+      transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+      visibility 0s 0.4s;
+  }
+  .sp-flow-screen.is-on {
+    transform: none;
+    transition-delay: 0.12s, 0.12s, 0s;
+  }
+  .sp-flow-big {
+    animation: sp-flow-big 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  /* The line above a step fills while its demonstration plays. */
+  .sp-flow-grid.is-auto .is-on .sp-flow-rail {
+    animation: sp-progress var(--step) linear both;
+  }
+  .sp-flow-steps li:not(.is-on):hover h3 {
+    color: #d5d9d5;
+  }
+  /* What each screen plays once it is shown. */
+  .sp-flow-screen.is-on > * {
+    animation: sp-flow-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .sp-flow-screen.is-on > :nth-child(2) {
+    animation-delay: 0.1s;
+  }
+  .sp-flow-screen.is-on > :nth-child(3) {
+    animation-delay: 0.18s;
+  }
+  .sp-flow-screen.is-on > :nth-child(4) {
+    animation-delay: 0.26s;
+  }
+  .sp-flow-screen.is-on > :nth-child(5) {
+    animation-delay: 0.34s;
+  }
+  .sp-flow-screen.is-on > :nth-child(6) {
+    animation-delay: 0.42s;
+  }
+  .sp-flow-screen.is-on .is-tap {
+    animation:
+      sp-flow-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.26s both,
+      sp-flow-tap 1.2s ease-out 2.6s both;
+  }
+  .sp-flow-screen.is-on .is-tap::after {
+    position: absolute;
+    top: 50%;
+    right: 18%;
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    border-radius: 50%;
+    background: rgb(40 240 65 / 0.45);
+    opacity: 0;
+    animation: sp-flow-finger 1s ease-out 2.4s both;
+    content: "";
+  }
+  /* The contact: locked, then unlocked, then the first words of the message. */
+  .sp-flow-line .is-mask,
+  .sp-flow-unlock .is-locked {
+    display: flex;
+  }
+  .sp-flow-line .is-open {
+    position: absolute;
+    right: 2px;
+  }
+  .sp-flow-screen.is-on .sp-flow-line .is-open,
+  .sp-flow-screen.is-on .sp-flow-unlock .is-open {
+    animation: sp-flow-show 0.45s ease 1.9s both;
+  }
+  .sp-flow-screen.is-on .sp-flow-line .is-mask,
+  .sp-flow-screen.is-on .sp-flow-unlock .is-locked {
+    animation: sp-flow-hide 0.3s ease 1.8s both;
+  }
+  .sp-flow-screen.is-on .sp-flow-unlock .is-locked {
+    animation:
+      sp-flow-press 0.5s ease 1.4s,
+      sp-flow-hide 0.3s ease 1.8s both;
+  }
+  .sp-flow-screen.is-on .sp-flow-bubble {
+    animation: sp-flow-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 2.7s both;
+  }
+
+  .lp-motion .sp-tile {
+    transition:
+      border-color 0.3s,
+      opacity 0.7s var(--d, 0ms),
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms);
+  }
+  .lp-motion .sp-tile:not(.is-lead):hover {
+    border-color: rgb(40 240 65 / 0.45);
+  }
+  .lp-motion .sp-tile-coin img {
+    animation: sp-float 6s ease-in-out infinite alternate;
+  }
+  .lp-motion .sp-tile-chip {
+    animation: sp-float 5s ease-in-out -2s infinite alternate;
+  }
+  .lp-motion .sp-bars i::after {
+    transform: scaleX(0);
+    transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s;
+  }
+  .lp-motion .sp-bars li:nth-child(3) i::after {
+    transition-delay: 0.5s;
+  }
+  .lp-motion .sp-bars li:nth-child(4) i::after {
+    transition-delay: 0.65s;
+  }
+  .lp-motion .sp-tile.is-in .sp-bars i::after {
+    transform: none;
+  }
+  .lp-motion .sp-sum > *,
+  .lp-motion .sp-back .is-given {
+    opacity: 0;
+    translate: 0 10px;
+    transition:
+      opacity 0.5s,
+      translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .lp-motion .sp-tile.is-in .sp-sum > *,
+  .lp-motion .sp-tile.is-in .sp-back .is-given {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .lp-motion .sp-sum > :nth-child(1) {
+    transition-delay: 0.4s;
+  }
+  .lp-motion .sp-sum > :nth-child(2) {
+    transition-delay: 0.55s;
+  }
+  .lp-motion .sp-sum > :nth-child(3) {
+    transition-delay: 0.7s;
+  }
+  .lp-motion .sp-sum > :nth-child(4) {
+    transition-delay: 0.85s;
+  }
+  .lp-motion .sp-sum > :nth-child(5) {
+    transition-delay: 1s;
+  }
+  .lp-motion .sp-back .is-given {
+    transition-delay: 0.9s;
+  }
+}
+@keyframes sp-flow-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes sp-flow-big {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@keyframes sp-flow-tap {
+  to {
+    border-color: rgb(40 240 65 / 0.7);
+    background: rgb(40 240 65 / 0.12);
+  }
+}
+@keyframes sp-flow-finger {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+@keyframes sp-flow-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sp-flow-hide {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes sp-flow-press {
+  50% {
+    scale: 0.96;
+  }
+}
+/* Retouches after a look: the title heads the column of steps, the screen rises from the foot
+   of its stage and leaves the big number clear, the chip no longer hides the coin. */
+.sp-flow-grid {
+  margin-top: 0;
+}
+.sp-flow-grid > header {
+  order: -2;
+}
+.sp-flow-grid > .sp-how-cta {
+  margin-top: 8px;
+}
+.sp-flow-stage {
+  place-items: end center;
+  padding-top: 96px;
+}
+.sp-flow-big {
+  top: 10px;
+  right: auto;
+  left: 22px;
+  font-size: 84px;
+}
+.sp-flow-device {
+  border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+}
+.sp-flow-line {
+  margin-top: 4px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+.sp-tile-chip {
+  top: 4%;
+  right: 0;
+  bottom: auto;
+  left: auto;
+}
+.sp-bars {
+  gap: 18px;
+}
+.sp-bars i {
+  height: 12px;
+}
+@media (min-width: 900px) {
+  .sp-flow-grid {
+    grid-template-rows: auto auto auto;
+    column-gap: clamp(40px, 6vw, 88px);
+    row-gap: 0;
+  }
+  .sp-flow-grid > header,
+  .sp-flow-grid > .sp-flow-steps,
+  .sp-flow-grid > .sp-how-cta {
+    grid-column: 1;
+  }
+  .sp-flow-grid > header {
+    align-self: end;
+    padding-bottom: clamp(28px, 3.4vw, 44px);
+  }
+  .sp-flow-grid > .sp-how-cta {
+    align-self: start;
+    margin-top: clamp(28px, 3.4vw, 40px);
+  }
+  .sp-flow-stage {
+    grid-row: 1 / 4;
+    grid-column: 2;
+    align-self: stretch;
+    min-height: 620px;
+    padding-top: 120px;
+  }
+  .sp-flow-big {
+    top: 14px;
+    left: 30px;
+    font-size: 112px;
+  }
+  .sp-flow-device {
+    width: min(350px, 100% - 36px);
+    height: 470px;
+  }
+}
+@media (min-width: 900px) {
+  .sp-flow-stage {
+    align-self: center;
+    height: 640px;
+    min-height: 0;
+  }
+}
+
+/* ---- Third look at the stage of the steps: the locker room behind, a real phone leaning
+   a little, and what the step is about floating round it ---- */
+.sp-flow .sp-flow-stage {
+  place-items: center;
+  height: 590px;
+  min-height: 0;
+  padding: 0;
+  border-color: rgb(255 255 255 / 0.1);
+  background: #070908;
+  perspective: 1400px;
+}
+.sp-flow-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 50%;
+  opacity: 0.75;
+}
+.sp-flow-stage::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(70% 45% at 50% 100%, rgb(40 240 65 / 0.32), transparent 72%),
+    linear-gradient(180deg, rgb(7 9 8 / 0.82), rgb(7 9 8 / 0.35) 45%, rgb(7 9 8 / 0.7));
+  content: "";
+}
+.sp-flow-count {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  padding: 7px 12px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 999px;
+  background: rgb(10 12 11 / 0.6);
+  color: #9aa09c;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(8px);
+}
+.sp-flow-count b {
+  display: inline-block;
+  color: var(--green);
+}
+.sp-flow-phone {
+  position: relative;
+  width: 268px;
+  height: 530px;
+  padding: 8px;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 44px;
+  background: #040505;
+  box-shadow:
+    inset 0 0 0 2px #1d2020,
+    0 60px 80px -34px #000,
+    0 0 120px -14px rgb(40 240 65 / 0.5);
+  transform: rotateY(-11deg) rotateX(5deg) rotate(1.5deg);
+}
+.sp-flow-island {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  z-index: 2;
+  width: 78px;
+  height: 22px;
+  margin-left: -39px;
+  border-radius: 999px;
+  background: #000;
+}
+.sp-flow .sp-flow-phone .sp-flow-device {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 36px;
+  box-shadow: none;
+}
+.sp-flow-phone .sp-flow-screen {
+  inset: 44px 0 54px;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.sp-flow-tabs {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 54px;
+  padding: 0 10px 6px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  background: #0b0d0d;
+  color: #5d6460;
+}
+.sp-flow-tabs svg:first-child {
+  color: var(--green);
+}
+.sp-flow-phone .sp-flow-row {
+  gap: 9px;
+  padding: 8px 10px;
+}
+.sp-flow-phone .sp-flow-crest:not(.is-big),
+.sp-flow-phone .sp-flow-icon {
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+}
+.sp-flow-phone .sp-flow-bubble {
+  font-size: 12.5px;
+}
+.sp-flow-sats {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.sp-flow-sats.is-on {
+  opacity: 1;
+}
+.sp-flow-sats > * {
+  position: absolute;
+}
+.sp-flow-sats .sp-flow-crest {
+  width: 74px;
+  height: 74px;
+  padding: 13px;
+  border-color: rgb(255 255 255 / 0.2);
+  background: rgb(18 21 21 / 0.92);
+  box-shadow: 0 24px 40px -16px #000;
+}
+.sp-flow-sats .sp-flow-crest:nth-child(1) {
+  top: 16%;
+  right: 5%;
+}
+.sp-flow-sats .sp-flow-crest:nth-child(2) {
+  bottom: 30%;
+  left: 4%;
+  width: 62px;
+  height: 62px;
+  padding: 11px;
+}
+.sp-flow-chip {
+  bottom: 12%;
+  right: 4%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 999px;
+  background: rgb(13 15 15 / 0.9);
+  box-shadow: 0 22px 40px -18px #000;
+  color: #d5d9d5;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+}
+.sp-flow-chip b {
+  color: var(--green);
+  font-size: 16px;
+}
+.sp-flow-chip i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: #f4f5f3;
+}
+.sp-flow-chip.is-done {
+  right: auto;
+  bottom: 20%;
+  left: 3%;
+  border-color: rgb(40 240 65 / 0.5);
+  color: #f4f5f3;
+}
+.sp-flow-chip.is-done i {
+  background: var(--green);
+  color: #071009;
+}
+.sp-flow-sats:nth-of-type(3) .sp-flow-chip {
+  right: auto;
+  bottom: 16%;
+  left: 3%;
+}
+.sp-flow-coin {
+  top: 9%;
+  right: -3%;
+  width: 150px;
+  height: auto;
+  filter: drop-shadow(0 20px 30px rgb(40 240 65 / 0.4));
+}
+@media (min-width: 900px) {
+  .sp-flow .sp-flow-stage {
+    height: 680px;
+  }
+  .sp-flow-phone {
+    width: 292px;
+    height: 580px;
+  }
+  .sp-flow-sats .sp-flow-crest {
+    width: 88px;
+    height: 88px;
+    padding: 16px;
+  }
+  .sp-flow-coin {
+    width: 190px;
+  }
+  .sp-flow-chip {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sp-flow-phone {
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .sp-flow-stage:hover .sp-flow-phone {
+    transform: rotateY(-3deg) rotateX(1deg);
+  }
+  .sp-flow-count b {
+    animation: sp-flow-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .sp-flow-sats {
+    transition: opacity 0.35s;
+  }
+  .sp-flow-sats.is-on > * {
+    animation:
+      sp-flow-pop 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) 0.5s both,
+      sp-float 5s ease-in-out 1.1s infinite alternate;
+  }
+  .sp-flow-sats.is-on > :nth-child(2) {
+    animation-delay: 0.7s, 1.3s;
+  }
+  .sp-flow-sats.is-on > :nth-child(3) {
+    animation-delay: 0.9s, 1.5s;
+  }
+  /* The coin and the word come once the contact has unlocked. */
+  .sp-flow-sats.is-on > .sp-flow-coin {
+    animation-delay: 1.3s, 1.9s;
+  }
+  .sp-flow-sats.is-on > .is-done {
+    animation-delay: 2.1s, 2.7s;
+  }
+}
+@keyframes sp-flow-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* ================= Trial of 2026-11-22, `.is-airy`: two light slabs in the dark page, more
+   room between sections, and green kept for buttons and one strong moment per section.
+   Without the class (see /avant/) the page is the all-dark one. ================= */
+.sp.is-airy .sp-flow,
+.sp.is-airy .sp-moves,
+.sp.is-airy .sp-feature,
+.sp.is-airy .sp-block,
+.sp.is-airy .lp-section {
+  padding-block: clamp(88px, 12vw, 176px);
+}
+.sp.is-airy .sp-moves,
+.sp.is-airy .sp-feature,
+.sp.is-airy .sp-block {
+  border-top: 0;
+}
+
+/* ---- The light slabs ---- */
+.sp.is-airy .is-light {
+  margin-inline: clamp(8px, 1.2vw, 20px);
+  border: 0;
+  border-radius: clamp(28px, 4vw, 56px);
+  background: #f1f2ee;
+  color: #0c0e0d;
+}
+.sp.is-airy #tarifs.is-light {
+  padding-bottom: clamp(40px, 5vw, 72px);
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.sp.is-airy #faq.is-light {
+  padding-top: clamp(40px, 5vw, 72px);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.sp.is-airy .is-light::before {
+  content: none;
+}
+.sp.is-airy .is-light h2,
+.sp.is-airy .is-light h3,
+.sp.is-airy .is-light strong,
+.sp.is-airy .is-light .sp-stats dd,
+.sp.is-airy .is-light .lp-price,
+.sp.is-airy .is-light summary {
+  color: #0c0e0d;
+}
+.sp.is-airy .is-light p,
+.sp.is-airy .is-light li,
+.sp.is-airy .is-light .lp-price small,
+.sp.is-airy .is-light .lp-plan-moves small {
+  color: #4a514d;
+}
+.sp.is-airy .is-light .sp-kicker,
+.sp.is-airy .is-light .sp-stats dt,
+.sp.is-airy .is-light .lp-plan-note,
+.sp.is-airy .is-light .lp-saving-note {
+  color: #626964;
+}
+.sp.is-airy .is-light .sp-stats,
+.sp.is-airy .is-light .sp-stats div {
+  border-color: rgb(12 14 13 / 0.14);
+}
+/* Crests on white tiles, with no outline. */
+.sp.is-airy .is-light .sp-reel li {
+  border: 0;
+  background: #fff;
+  box-shadow: 0 14px 30px -22px rgb(12 14 13 / 0.45);
+}
+.sp.is-airy .is-light .sp-reel img {
+  filter: none;
+}
+/* Plans: white cards without a line, the advised one in black. */
+.sp.is-airy .is-light .lp-plan {
+  border: 0;
+  background: #fff;
+  box-shadow: 0 20px 44px -34px rgb(12 14 13 / 0.5);
+  color: #0c0e0d;
+}
+.sp.is-airy .is-light .lp-plan li svg,
+.sp.is-airy .is-light .lp-plan-moves > svg {
+  color: #0c0e0d;
+}
+.sp.is-airy .is-light .lp-plan li.is-off,
+.sp.is-airy .is-light .lp-plan li.is-off svg {
+  color: #6b726e;
+}
+.sp.is-airy .is-light .lp-plan-moves {
+  border: 0;
+  background: #f1f2ee;
+}
+.sp.is-airy .is-light .lp-plan-moves > span {
+  border: 0;
+  background: #e2e4df;
+  color: #3b413e;
+}
+.sp.is-airy .is-light .lp-plan-moves b {
+  color: inherit;
+}
+.sp.is-airy .is-light .lp-btn-quiet {
+  border: 1px solid #0c0e0d;
+  background: transparent;
+  color: #0c0e0d;
+}
+.sp.is-airy .is-light .lp-btn-quiet:hover {
+  background: #0c0e0d;
+  color: #f4f5f3;
+}
+.sp.is-airy .is-light .lp-plan.is-advised {
+  background: #0c0e0d;
+  box-shadow: 0 30px 60px -30px rgb(12 14 13 / 0.7);
+  color: #f4f5f3;
+}
+.sp.is-airy .is-light .lp-plan.is-advised h3,
+.sp.is-airy .is-light .lp-plan.is-advised strong,
+.sp.is-airy .is-light .lp-plan.is-advised .lp-price {
+  color: #f4f5f3;
+}
+.sp.is-airy .is-light .lp-plan.is-advised p,
+.sp.is-airy .is-light .lp-plan.is-advised li,
+.sp.is-airy .is-light .lp-plan.is-advised .lp-price small,
+.sp.is-airy .is-light .lp-plan.is-advised .lp-plan-moves small,
+.sp.is-airy .is-light .lp-plan.is-advised .lp-plan-note {
+  color: #b9beba;
+}
+.sp.is-airy .is-light .lp-plan.is-advised li svg,
+.sp.is-airy .is-light .lp-plan.is-advised .lp-plan-moves > svg {
+  color: var(--green);
+}
+.sp.is-airy .is-light .lp-plan.is-advised .lp-plan-moves {
+  background: #1a1d1c;
+}
+.sp.is-airy .is-light .lp-plan.is-advised .lp-plan-moves > span {
+  background: #2a2e2c;
+  color: #d5d9d5;
+}
+.sp.is-airy .is-light .lp-plan.is-advised header span {
+  border: 0;
+  background: var(--green);
+  color: #071009;
+}
+.sp.is-airy .is-light .lp-faq details {
+  border: 0;
+  background: #fff;
+}
+.sp.is-airy .is-light .lp-faq summary::after {
+  color: #0c0e0d;
+}
+
+/* ---- Less green: it stays on buttons, the title word, the halo and the coin ---- */
+.sp.is-airy .sp-flow-steps .is-on .sp-flow-num,
+.sp.is-airy .sp-flow-count b,
+.sp.is-airy .sp-flow-chip b,
+.sp.is-airy .sp-flow-tabs svg:first-child,
+.sp.is-airy .sp-sum .is-total b {
+  color: #f4f5f3;
+}
+.sp.is-airy .sp-bars i::after {
+  background: #f4f5f3;
+}
+.sp.is-airy .sp-tile.is-lead {
+  border-color: rgb(255 255 255 / 0.12);
+}
+.sp.is-airy .sp-back .is-given {
+  border-color: rgb(255 255 255 / 0.3);
+  background: rgb(255 255 255 / 0.08);
+  color: #f4f5f3;
+}
+.sp.is-airy.lp-motion .sp-tile:not(.is-lead):hover {
+  border-color: rgb(255 255 255 / 0.3);
+}
+.sp.is-airy::after {
+  background: rgb(244 245 243 / 0.75);
+}
+.sp.is-airy .is-light .lp-plan-moves > span {
+  width: fit-content;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+/* ---- The locker room fills the whole section of the steps; the phone stands on it with no frame ---- */
+.sp .sp-flow {
+  position: relative;
+  isolation: isolate;
+  background: #0a0b0b url("/images/vestiaire.webp") 60% 50% / cover no-repeat;
+}
+.sp .sp-flow::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, #0a0b0b 0%, rgb(10 11 11 / 0) 16%, rgb(10 11 11 / 0) 84%, #0a0b0b 100%),
+    linear-gradient(180deg, rgb(8 10 9 / 0.84), rgb(8 10 9 / 0.62) 30%, rgb(8 10 9 / 0.62) 55%, rgb(8 10 9 / 0.88) 75%);
+  content: "";
+}
+.sp .sp-flow .sp-flow-stage {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.sp .sp-flow .sp-flow-stage::before {
+  content: none;
+}
+.sp-flow-phone {
+  box-shadow:
+    inset 0 0 0 2px #1d2020,
+    0 70px 90px -30px #000,
+    0 0 160px -10px rgb(40 240 65 / 0.55);
+}
+@media (min-width: 900px) {
+  .sp .sp-flow::before {
+    background:
+      linear-gradient(180deg, #0a0b0b 0%, rgb(10 11 11 / 0) 18%, rgb(10 11 11 / 0) 82%, #0a0b0b 100%),
+      linear-gradient(90deg, rgb(8 10 9 / 0.93) 0%, rgb(8 10 9 / 0.8) 42%, rgb(8 10 9 / 0.38) 100%);
+  }
+}
+
+/* ---- The clubs stay dark; the Moves take the light slab instead: white tiles, the coin's in black ---- */
+.sp.is-airy .is-light .sp-tile {
+  border: 0;
+  background: #fff;
+  box-shadow: 0 20px 44px -34px rgb(12 14 13 / 0.5);
+}
+.sp.is-airy .is-light .sp-tile.is-lead {
+  background:
+    radial-gradient(95% 55% at 55% 100%, rgb(40 240 65 / 0.34), transparent 72%),
+    linear-gradient(180deg, #121514, #0a0c0b);
+  box-shadow: 0 30px 60px -30px rgb(12 14 13 / 0.7);
+}
+.sp.is-airy .is-light .sp-tile.is-lead h2,
+.sp.is-airy .is-light .sp-tile-chip b {
+  color: #f4f5f3;
+}
+.sp.is-airy .is-light .sp-tile.is-lead h2 span {
+  color: var(--green);
+}
+.sp.is-airy .is-light .sp-tile.is-lead > p {
+  color: #c4c9c5;
+}
+.sp.is-airy .is-light .sp-tile.is-lead .sp-kicker,
+.sp.is-airy .is-light .sp-tile-chip small {
+  color: #9aa09c;
+}
+.sp.is-airy .is-light .sp-bars i {
+  background: rgb(12 14 13 / 0.08);
+}
+.sp.is-airy .is-light .sp-bars i::after {
+  background: #0c0e0d;
+}
+.sp.is-airy .is-light .sp-bars b,
+.sp.is-airy .is-light .sp-sum b,
+.sp.is-airy .is-light .sp-sum .is-total b {
+  color: #0c0e0d;
+}
+.sp.is-airy .is-light .sp-bars .is-cap,
+.sp.is-airy .is-light .sp-sum small,
+.sp.is-airy .is-light .sp-sum em {
+  color: #626964;
+}
+.sp.is-airy .is-light .sp-back span {
+  border-color: rgb(12 14 13 / 0.18);
+  color: #626964;
+}
+.sp.is-airy .is-light .sp-back .is-given {
+  border-color: #0c0e0d;
+  background: #0c0e0d;
+  color: #f4f5f3;
+}
+
+/* ================= Copy pass of 2026-11-23: the pain, what NextMoov is not, the promise,
+   and the price set against what players already pay. Dark by default, light in a slab. ===== */
+/* What is never promised, and what is. */
+.sp-vow .lp-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+}
+.sp .sp-vow h2 {
+  margin: 0;
+  color: #8d938f;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sp .sp-vow-line {
+  margin: 0;
+  color: #f4f5f3;
+  font-size: clamp(32px, 5.4vw, 72px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.sp .sp-vow-box {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  max-width: 640px;
+  margin: 14px 0 0;
+  padding: 16px 22px;
+  border: 1px solid rgb(40 240 65 / 0.45);
+  border-radius: 18px;
+  background: rgb(40 240 65 / 0.07);
+  color: #f4f5f3;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.45;
+  text-align: left;
+}
+.sp-vow-box svg {
+  flex: none;
+  margin-top: 4px;
+  color: #28f041;
+}
+
+.sp .lp-ours,
+.sp.is-airy .is-light .lp-ours {
+  margin-top: 20px;
+  font-size: clamp(18px, 1.9vw, 24px);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--lp-text);
+}
+.sp.is-airy .is-light .lp-ours {
+  color: #0c0e0d;
+}
+.sp .lp-eq {
+  display: inline-block;
+  margin: 26px 0 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #28f041;
+  color: #06140a;
+  font-size: clamp(15px, 1.3vw, 17px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.sp.is-airy .is-light .lp-eq {
+  background: #0c0e0d;
+  color: #f4f5f3;
+}
+.lp-after {
+  margin-top: clamp(40px, 6vw, 80px);
+}
+.sp .lp-after h3 {
+  margin: 0 0 22px;
+  font-size: clamp(20px, 2.2vw, 28px);
+  letter-spacing: -0.03em;
+}
+.lp-after ol {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-after li {
+  position: relative;
+  padding: 0 0 22px 28px;
+  border-left: 2px solid rgb(255 255 255 / 0.16);
+}
+.lp-after li:last-child {
+  padding-bottom: 0;
+}
+.lp-after li::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: -7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--lp-text);
+}
+.lp-after li:first-child::before {
+  background: #28f041;
+  box-shadow: 0 0 0 4px rgb(40 240 65 / 0.22);
+}
+.lp-after b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--lp-text);
+  font-size: 16px;
+}
+.sp .lp-after p,
+.sp.is-airy .is-light .lp-after p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.sp.is-airy .is-light .lp-after li {
+  border-color: rgb(12 14 13 / 0.16);
+}
+.sp.is-airy .is-light .lp-after li::before,
+.sp.is-airy .is-light .lp-after b {
+  background-color: transparent;
+  color: #0c0e0d;
+}
+.sp.is-airy .is-light .lp-after li::before {
+  background: #0c0e0d;
+}
+.sp.is-airy .is-light .lp-after li:first-child::before {
+  background: #28f041;
+}
+@media (min-width: 820px) {
+  .lp-after ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lp-after li {
+    padding: 26px 28px 0 0;
+    border-left: 0;
+    border-top: 2px solid rgb(255 255 255 / 0.16);
+  }
+  .lp-after li::before {
+    top: -7px;
+    left: 0;
+  }
+}
+
+/* The button's label is long: the menu shortens it on a phone, the cards keep it on one line. */
+.sp-cta .is-tight {
+  display: none;
+}
+.sp-cta.is-small {
+  gap: 0.28em;
+}
+@media (max-width: 520px) {
+  .sp-cta .is-wide {
+    display: none;
+  }
+  .sp-cta .is-tight {
+    display: inline;
+  }
+  .lp-nav .lp-logo {
+    flex: none;
+  }
+  .sp .sp-table-foot .sp-cta,
+  .sp .lp-plan .lp-btn {
+    width: 100%;
+    justify-content: center;
+    padding-inline: 10px;
+    font-size: clamp(13px, 3.9vw, 15px);
+    white-space: nowrap;
+  }
+  .sp .sp-table-foot .sp-cta svg,
+  .sp .lp-plan .lp-btn svg {
+    display: none;
+  }
+}
+/* A step is picked with the thumb: its title is a full-height target. */
+.sp .sp-flow-steps button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* ================= Design of the sections added with the copy, 2026-11-23 ================= */
+/* The network: four boxes nobody ticks for you, and the one that is ticked. */
+.sp-net .lp-wrap {
+  display: grid;
+  gap: clamp(36px, 6vw, 96px);
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .sp-net .lp-wrap {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+}
+.sp-net-copy {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.sp .sp-net-copy h2 {
+  margin: 0 0 8px;
+  font-size: clamp(32px, 4.6vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.sp .sp-net-copy p,
+.sp.is-airy .is-light .sp-net-copy p {
+  max-width: 46ch;
+  margin: 0;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.55;
+}
+.sp-net-copy .sp-cta {
+  margin-top: 14px;
+}
+.sp-check {
+  padding: clamp(22px, 3vw, 36px);
+  border-radius: clamp(24px, 3vw, 36px);
+  background: #fff;
+  box-shadow: 0 40px 80px -50px rgb(12 14 13 / 0.55);
+}
+.sp .sp-check-lead,
+.sp.is-airy .is-light .sp-check-lead {
+  margin: 0 0 10px;
+  color: #626964;
+  font-size: 15px;
+}
+.sp-check ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp .sp-check li,
+.sp.is-airy .is-light .sp-check li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 15px 0;
+  border-top: 1px solid rgb(12 14 13 / 0.1);
+  color: #0c0e0d;
+  font-size: clamp(16px, 1.4vw, 19px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+.sp-check li i {
+  width: 26px;
+  height: 26px;
+  border: 2px solid rgb(12 14 13 / 0.22);
+  border-radius: 8px;
+}
+.sp-check-us {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin: 10px calc(clamp(22px, 3vw, 36px) * -0.5) calc(clamp(22px, 3vw, 36px) * -0.5);
+  padding: 18px clamp(16px, 2vw, 22px);
+  border-radius: clamp(16px, 2vw, 24px);
+  background: #0c0e0d;
+}
+.sp-check-us i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #28f041;
+  color: #06140a;
+}
+.sp .sp-check-us p,
+.sp.is-airy .is-light .sp-check-us p {
+  margin: 0;
+  color: #f4f5f3;
+  font-size: clamp(17px, 1.6vw, 21px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.sp .sp-check-us small,
+.sp.is-airy .is-light .sp-check-us small {
+  display: block;
+  margin-bottom: 3px;
+  color: #9da39f;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+@media (min-width: 900px) {
+  .sp-check {
+    rotate: 1.2deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-motion .sp-check-us i {
+    transform: scale(0.4);
+    opacity: 0;
+    transition:
+      transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 0.7s,
+      opacity 0.2s 0.7s;
+  }
+  .lp-motion .sp-check.is-in .sp-check-us i {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* The signature is the one thing struck out. */
+.sp-strike {
+  position: relative;
+  white-space: nowrap;
+}
+.sp-strike::after {
+  content: "";
+  position: absolute;
+  top: 54%;
+  right: -2%;
+  left: -2%;
+  height: 0.09em;
+  border-radius: 99px;
+  background: #28f041;
+  transform: rotate(-2deg);
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-motion [data-reveal] .sp-strike::after {
+    transform: rotate(-2deg) scaleX(0);
+    transition: transform 0.7s cubic-bezier(0.6, 0, 0.2, 1) 0.5s;
+  }
+  .lp-motion [data-reveal].is-in .sp-strike::after {
+    transform: rotate(-2deg) scaleX(1);
+  }
+}
+
+/* ================= Headings on one scale, 2026-11-23: every section title has the size of
+   `.sp h2`; only the first screen and the last call are larger. ================= */
+.sp .sp-pain h2,
+.sp .sp-net-copy h2,
+.sp .sp-not .lp-wrap > h2,
+.sp .lp-faq h2,
+.sp h2.sp-vow-line {
+  font-size: clamp(30px, 4.2vw, 52px);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+.sp h2.sp-vow-line {
+  margin: 0;
+  color: #f4f5f3;
+  text-transform: none;
+  text-wrap: balance;
+}
+.sp .sp-lock .sp-lock-role {
+  margin-bottom: 0;
+}
+.sp .sp-people h3 {
+  font-weight: 700;
+}
+/* The promise follows the founders closely: their bottom room is enough above it. */
+.sp .sp-vow,
+.sp.is-airy .sp-vow {
+  padding-top: 0;
+  padding-bottom: clamp(72px, 9vw, 128px);
+  border-top: 0;
+}
+.sp.is-airy #fondateurs {
+  padding-bottom: clamp(56px, 6vw, 96px);
+}
+
+/* ================= Second format of the pain and of the comparison, 2026-11-23 ================= */
+/* The pain on one screen: the title, four short facts on two columns, the turn, the player. */
+.sp .sp-pain {
+  position: relative;
+  padding-block: clamp(72px, 9vw, 128px);
+  background: #000 url("/images/vente/hero.webp") right center / auto 100% no-repeat;
+}
+.sp-pain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#0a0b0b, transparent 90px, transparent calc(100% - 90px), #0a0b0b),
+    linear-gradient(90deg, #000 36%, transparent 76%);
+  pointer-events: none;
+}
+.sp-pain .lp-wrap {
+  position: relative;
+}
+.sp .sp-pain h2 {
+  max-width: 16ch;
+  margin: 0;
+  text-wrap: balance;
+}
+.sp-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(20px, 3vw, 40px);
+  max-width: 680px;
+  margin: clamp(28px, 4vw, 48px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-facts li {
+  padding: 16px 0 18px;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+}
+.sp-facts span {
+  display: block;
+  margin-bottom: 6px;
+  color: #28f041;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sp .sp-facts p {
+  margin: 0;
+  color: #e9ebe8;
+  font-size: clamp(16px, 1.3vw, 18px);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+.sp .sp-turn {
+  max-width: 28ch;
+  margin: clamp(24px, 3vw, 40px) 0 0;
+  color: #f4f5f3;
+  font-size: clamp(22px, 2.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.sp-turn span {
+  color: #28f041;
+}
+@media (max-width: 899px) {
+  .sp .sp-pain {
+    padding-top: clamp(200px, 54vw, 320px);
+    background-position: 80% top;
+    background-size: auto clamp(280px, 76vw, 440px);
+  }
+  .sp-pain::before {
+    background:
+      linear-gradient(#0a0b0b, transparent 60px),
+      linear-gradient(transparent clamp(110px, 30vw, 180px), #000 clamp(260px, 72vw, 420px));
+  }
+  .sp-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-facts li {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    padding: 13px 0;
+  }
+  .sp-facts span {
+    margin: 3px 0 0;
+  }
+}
+
+/* The comparison: elsewhere on the left, NextMoov in one black column on the right. */
+.sp-table {
+  width: 100%;
+  margin-top: clamp(28px, 4vw, 56px);
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+}
+.sp-table thead th {
+  padding: 0 clamp(18px, 2.4vw, 32px) 16px;
+  color: #626964;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sp-table thead th:last-child {
+  padding-block: 22px 16px;
+  border-radius: 28px 28px 0 0;
+  background: #0c0e0d;
+}
+.sp-table thead img {
+  display: block;
+  width: auto;
+  height: 30px;
+}
+.sp-table tbody th,
+.sp-table tbody td {
+  padding: clamp(18px, 2.2vw, 28px) clamp(18px, 2.4vw, 32px);
+  border-top: 1px solid rgb(12 14 13 / 0.14);
+  vertical-align: top;
+}
+.sp-table tbody th {
+  width: 24%;
+  padding-left: 0;
+  color: #0c0e0d;
+  font-size: clamp(18px, 1.8vw, 23px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.sp-table tbody th span {
+  display: block;
+  width: fit-content;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(12 14 13 / 0.07);
+  color: #4a514d;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.sp-table tbody td {
+  position: relative;
+  padding-left: calc(clamp(18px, 2.4vw, 32px) + 34px);
+  color: #4a514d;
+  font-size: clamp(15px, 1.25vw, 17px);
+  line-height: 1.5;
+}
+.sp-table tbody td svg {
+  position: absolute;
+  top: calc(clamp(18px, 2.2vw, 28px) + 2px);
+  left: clamp(18px, 2.4vw, 32px);
+  padding: 4px;
+  border-radius: 50%;
+  background: rgb(12 14 13 / 0.1);
+  color: #4a514d;
+  box-sizing: content-box;
+}
+.sp-table tbody td:last-child {
+  width: 34%;
+  border-top-color: rgb(255 255 255 / 0.12);
+  background: #0c0e0d;
+  color: #f4f5f3;
+  font-weight: 600;
+}
+.sp-table tbody td:last-child svg {
+  background: #28f041;
+  color: #06140a;
+}
+.sp-table tbody tr:last-child td:last-child {
+  border-radius: 0 0 28px 28px;
+}
+.sp-table-foot {
+  display: grid;
+  gap: 22px;
+  justify-items: start;
+  margin-top: clamp(32px, 4vw, 56px);
+}
+.sp .sp-table-foot p,
+.sp.is-airy .is-light .sp-table-foot p {
+  max-width: 34ch;
+  margin: 0;
+  color: #0c0e0d;
+  font-size: clamp(22px, 2.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.sp-table-foot p span {
+  background: linear-gradient(transparent 62%, #28f041 62%, #28f041 94%, transparent 94%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+@media (min-width: 900px) {
+  .sp-table-foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+@media (max-width: 759px) {
+  .sp-table,
+  .sp-table tbody,
+  .sp-table tr,
+  .sp-table tbody th,
+  .sp-table tbody td {
+    display: block;
+    width: auto;
+  }
+  .sp-table thead {
+    display: none;
+  }
+  .sp-table tbody tr {
+    margin-bottom: 10px;
+    border-radius: 22px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .sp-table tbody th {
+    padding: 20px 20px 0;
+    border: 0;
+  }
+  .sp-table tbody th span {
+    display: inline-block;
+    margin: 0 0 0 8px;
+    vertical-align: middle;
+  }
+  .sp-table tbody td {
+    padding: 12px 20px 16px 54px;
+    border: 0;
+  }
+  .sp-table tbody td svg {
+    top: 14px;
+    left: 20px;
+  }
+  .sp-table tbody td:last-child {
+    width: auto;
+    padding-block: 16px;
+  }
+  .sp-table tbody td:last-child svg {
+    top: 18px;
+  }
+  .sp-table tbody tr:last-child td:last-child {
+    border-radius: 0;
+  }
+}
+
+/* ================= Real screens of the app in the steps phone, 2026-11-25 ================= */
+.sp .sp-flow-phone {
+  height: auto;
+  aspect-ratio: 268 / 562;
+}
+.sp-flow-island {
+  display: none;
+}
+.sp-flow-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  visibility: hidden;
+}
+.sp-flow-shot.is-on {
+  opacity: 1;
+  visibility: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-motion .sp-flow-shot {
+    transition:
+      opacity 0.5s ease,
+      visibility 0.5s;
+  }
+}
+
+.sp .sp-bars .is-cap {
+  font-size: 12px;
+}
+
+/* ================= Hero of 2026-11-27: the level aimed for, and the championships ============ */
+/* The emblems of the level picked, as a honeycomb of white cells that float a little. */
+.sp-leagues {
+  grid-area: 2 / 2 / span 2;
+  align-self: center;
+  position: relative;
+}
+.sp-leagues::before {
+  content: "";
+  position: absolute;
+  inset: -12% -8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(40 240 65 / 0.22), transparent);
+  filter: blur(18px);
+  pointer-events: none;
+}
+.sp .sp-leagues > p {
+  position: relative;
+  margin: 0 0 18px;
+  color: #c9cdc9;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.sp-leagues ul {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  filter: drop-shadow(0 22px 26px rgb(0 0 0 / 0.55));
+}
+.sp-leagues li {
+  grid-column: span 2;
+  position: relative;
+  aspect-ratio: 1 / 1.1547;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: #fff;
+}
+/* Second row: half a cell to the right, tucked under the first. */
+.sp-leagues li:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+.sp-leagues li:nth-child(n + 4) {
+  margin-top: -27%;
+}
+/* Placed inside the cell, never stretching it: a tall emblem keeps the same hexagon as the others. */
+.sp-leagues img {
+  position: absolute;
+  inset: 21% 17%;
+  width: 66%;
+  height: 58%;
+  object-fit: contain;
+}
+.sp-leagues-none {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 22px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 18px;
+  background: rgb(10 12 11 / 0.72);
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+.sp-leagues-none strong {
+  color: #f4f5f3;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.sp-leagues-none span {
+  color: #b9beba;
+  font-size: 15px;
+}
+@media (max-width: 899px) {
+  .sp-leagues {
+    grid-area: auto;
+    width: min(100%, 380px);
+    margin: 44px auto 40px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sp-leagues > p,
+  .sp-leagues-none {
+    animation: sp-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
+  }
+  .sp-leagues li {
+    animation:
+      sp-cell-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) calc(0.25s + var(--i) * 70ms) both,
+      sp-cell-float 5.5s ease-in-out calc(1s + var(--i) * 420ms) infinite;
+  }
+}
+@keyframes sp-cell-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+@keyframes sp-cell-float {
+  50% {
+    translate: 0 -6px;
+  }
+}
+/* The journey: eight categories scroll sideways on a phone instead of wrapping. */
+.pw-seg.is-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pw-seg.is-scroll button {
+  flex: 0 0 auto;
+  min-width: 72px;
+}
+.pw-tools .pw-seg + .pw-seg {
+  margin-top: 8px;
+}
+
+/* ---- Speed ---- */
+/* Under the film the picture is hidden: no need to keep it breathing. */
+.sp-hero picture.is-film img {
+  animation: none;
+}

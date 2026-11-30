@@ -15,6 +15,22 @@ export function LandingMotion() {
     const stop = () => window.removeEventListener("scroll", onScroll);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return stop;
 
+    // The film of the hero starts once the page is drawn and the browser has a quiet moment:
+    // fetched earlier, it competes with everything the first screen needs.
+    const film = page.querySelector<HTMLVideoElement>("video[data-film]");
+    let filmTimer = 0;
+    const startFilm = () => {
+      filmTimer = window.setTimeout(() => {
+        if (!film?.dataset.film || film.src) return;
+        film.src = film.dataset.film;
+        film.play().catch(() => {});
+      }, 1200);
+    };
+    if (film) {
+      if (document.readyState === "complete") startFilm();
+      else window.addEventListener("load", startFilm, { once: true });
+    }
+
     page.classList.add("lp-motion");
     const reveal = new IntersectionObserver(
       (entries) => {
@@ -62,6 +78,8 @@ export function LandingMotion() {
 
     return () => {
       stop();
+      window.removeEventListener("load", startFilm);
+      clearTimeout(filmTimer);
       reveal.disconnect();
       count.disconnect();
       frames.forEach(cancelAnimationFrame);

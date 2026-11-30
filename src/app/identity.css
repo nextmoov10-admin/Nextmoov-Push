@@ -1,6 +1,6 @@
 /* Compatibility layer. The active visual system is foundation.css. */
 @layer legacy {
-/* NEXT MOVE / Connection.
+/* NextMoov / Connection.
    Solid ink, sports typography, round endpoints and a rising trajectory.
    The client logo is unchanged. Motion is finite and optional. */
 :root {
@@ -211,7 +211,7 @@ h1 {
 .nm-dashboard .aside-heading > span {
   margin-right: auto;
 }
-/* NEXT MOVE player identity: a dark collectible with a personal portrait. */
+/* NextMoov player identity: a dark collectible with a personal portrait. */
 .career-player.player-card {
   --card-paper: #141714;
   --card-ink: #f0f2ec;

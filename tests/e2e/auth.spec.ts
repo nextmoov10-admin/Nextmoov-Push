@@ -100,11 +100,12 @@ test("Signup sends the correct redirect, explains confirmation and remains acces
 }) => {
   const calls = await mockAuth(page);
   await page.goto("/connexion/");
+  await page.getByLabel("Prénom").fill("Léa");
   await page.getByLabel("Adresse e-mail").fill(email);
   await page
     .getByLabel("Mot de passe", { exact: true })
     .fill("Unique-password-123");
-  await page.getByRole("button", { name: "Créer mon compte gratuit" }).click();
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page.getByRole("status")).toContainText(
     "e-mail de confirmation",
   );
@@ -113,6 +114,7 @@ test("Signup sends the correct redirect, explains confirmation and remains acces
   ).toHaveCount(0);
   const signup = calls.find((c) => c.path.endsWith("/signup"))!;
   expect(signup.body.email).toBe(email);
+  expect((signup.body.data as { first_name?: string }).first_name).toBe("Léa");
   expect(new URL(signup.url).searchParams.get("redirect_to")).toBe(
     "http://127.0.0.1:3100/connexion/",
   );
@@ -272,16 +274,17 @@ test("Expired links and rate limits show actionable messages without exposing ra
       json: { code: "over_email_send_rate_limit", msg: "internal detail" },
     }),
   );
+  await page.getByLabel("Prénom").fill("Léa");
   await page.getByLabel("Adresse e-mail").fill(email);
   await page
     .getByLabel("Mot de passe", { exact: true })
     .fill("Unique-password-123");
-  await page.getByRole("button", { name: "Créer mon compte gratuit" }).click();
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "Trop de tentatives",
   );
   await expect(
-    page.getByRole("button", { name: "Créer mon compte gratuit" }),
+    page.getByRole("button", { name: "Créer mon compte" }),
   ).toBeEnabled();
 });
 
@@ -312,7 +315,11 @@ test("Email confirmation opens the app and never enables password recovery", asy
 test("Sign-up points at the field to fix, in French, without losing the input", async ({ page }) => {
   await page.goto("/connexion/?offre=medium");
   await expect(page.locator(".auth-steps li").first()).toHaveAttribute("aria-current", "step");
-  await page.getByRole("button", { name: "Créer mon compte gratuit" }).click();
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(page.locator("#auth-first-name-error")).toContainText("Indique ton prénom");
+  await expect(page.locator("#auth-first-name")).toBeFocused();
+  await page.locator("#auth-first-name").fill("Léa");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page.locator("#auth-email-error")).toContainText("adresse e-mail valide");
   await expect(page.locator("#auth-email")).toBeFocused();
   await expect(page.locator("#auth-email")).toHaveAttribute("aria-invalid", "true");

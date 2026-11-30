@@ -21,8 +21,7 @@ export type View =
   | "network"
   | "profile"
   | "journey"
-  | "guides"
-  | "favorites";
+  | "guides";
 export type Profile = {
   firstName: string;
   lastName: string;
@@ -67,6 +66,25 @@ export const positions = [
   "Défenseur central",
   "Latéral",
   "Gardien",
+];
+/** Levels and goals a player picks from, in the profile and in the first questions. */
+export const levels = [
+  "Départemental",
+  "Régional 3",
+  "Régional 2",
+  "Régional 1",
+  "National U17",
+  "National U19",
+  "National 2",
+  "National 1",
+  "Ligue 3",
+  "Sans club",
+];
+export const goals = [
+  "Passer au niveau supérieur",
+  "Trouver un nouveau club",
+  "Reprendre la compétition",
+  "Découvrir un championnat étranger",
 ];
 export const defaultProfile: Profile = {
   firstName: "Alex",
@@ -138,6 +156,8 @@ export function completion(p: Profile) {
 export type Action =
   | { type: "read-guide"; id: string }
   | { type: "card-style"; style: CardStyle }
+  /** What the server knows of the Vestiaire, read on another device. */
+  | { type: "career-sync"; career: { xp: number; guidesRead: string[]; cardStyle: string } }
   | { type: "profile"; profile: Profile }
   | { type: "favorite"; id: string }
   | { type: "apply"; id: string }
@@ -166,6 +186,12 @@ export function reducer(
         xp: state.career.xp + activityXp.guide,
       },
     };
+  }
+  if (action.type === "career-sync") {
+    const read = [...new Set([...state.career.guidesRead, ...action.career.guidesRead.filter((id) => guides.some((g) => g.id === id))])];
+    const xp = Math.max(state.career.xp, action.career.xp);
+    if (read.length === state.career.guidesRead.length && xp === state.career.xp) return state;
+    return { ...state, career: { ...state.career, guidesRead: read, xp } };
   }
   if (action.type === "card-style") {
     if (
@@ -315,7 +341,8 @@ export function parseSaved(value: string | null): DemoState | null {
       c !== undefined &&
       (!c ||
         !Array.isArray(c.guidesRead) ||
-        !c.guidesRead.every((id: unknown) => guides.some((g) => g.id === id)) ||
+        // A guide the team removed must not cost the player their progress.
+        !c.guidesRead.every((id: unknown) => typeof id === "string") ||
         !["volt", "carbon", "ice"].includes(c.cardStyle))
     )
       return null;
@@ -374,10 +401,28 @@ export function parseSaved(value: string | null): DemoState | null {
     return null;
   }
 }
-export const guides = [
+export const guideCategories = [
+  { id: "mental", label: "Mental", tagline: "Prépare ton esprit" },
+  { id: "physique", label: "Physique", tagline: "Progresse plus fort" },
+  { id: "technique", label: "Technique", tagline: "Perfectionne ton jeu" },
+  { id: "nutrition", label: "Nutrition", tagline: "Prends soin de toi" },
+  { id: "tactique", label: "Tactique", tagline: "Comprends le jeu" },
+  { id: "demarches", label: "Démarches", tagline: "Fais-toi connaître" },
+] as const;
+export type GuideCategory = (typeof guideCategories)[number]["id"];
+export const guides: {
+  id: string;
+  tag: string;
+  category: GuideCategory;
+  title: string;
+  duration: string;
+  color: string;
+  intro: string;
+}[] = [
   {
     id: "message",
     tag: "PRISE DE CONTACT",
+    category: "demarches",
     title: "Le premier message qui donne envie de te répondre.",
     duration: "4 min",
     color: "mint",
@@ -386,6 +431,7 @@ export const guides = [
   {
     id: "cv",
     tag: "PROFIL & VISIBILITÉ",
+    category: "demarches",
     title: "Un CV de joueur clair, en une seule page.",
     duration: "3 min",
     color: "blue",
@@ -394,9 +440,55 @@ export const guides = [
   {
     id: "trial",
     tag: "PRÉPARER UN ESSAI",
+    category: "mental",
     title: "Le jour J commence bien avant le coup d’envoi.",
     duration: "5 min",
     color: "amber",
     intro: "Prépare ton organisation pour arriver disponible et concentré.",
+  },
+  {
+    id: "kit",
+    tag: "ÉQUIPEMENT",
+    category: "physique",
+    title: "Bien choisir sa tenue pour performer.",
+    duration: "3 min",
+    color: "mint",
+    intro: "Une tenue à ta taille et adaptée à la météo te laisse jouer sans y penser.",
+  },
+  {
+    id: "mindset",
+    tag: "MENTAL",
+    category: "mental",
+    title: "Garder le bon état d’esprit, même sans réponse.",
+    duration: "4 min",
+    color: "violet",
+    intro: "Les silences et les refus font partie du parcours. Voici comment rester régulier.",
+  },
+  {
+    id: "fuel",
+    tag: "NUTRITION",
+    category: "nutrition",
+    title: "Bien manger et bien boire avant un match.",
+    duration: "4 min",
+    color: "amber",
+    intro: "Des repères simples pour arriver avec de l’énergie, sans régime compliqué.",
+  },
+  {
+    id: "freedom",
+    tag: "TECHNIQUE",
+    category: "technique",
+    title: "Jouer libéré le jour d’un essai.",
+    duration: "3 min",
+    color: "blue",
+    intro: "Montre ce que tu sais faire, simplement, dès les premières minutes.",
+  },
+  {
+    id: "boots",
+    tag: "ÉQUIPEMENT",
+    category: "physique",
+    title: "Choisir les bons crampons selon le terrain.",
+    duration: "3 min",
+    color: "mint",
+    intro: "Le bon appui dépend de la surface. Trois repères pour ne pas glisser.",
   },
 ];

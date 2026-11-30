@@ -5,7 +5,18 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import type { Club, Contact, ContactCharacter } from "../src/lib/catalogue";
+import type { Club, Contact } from "../src/lib/catalogue";
+import {
+  classifyRole,
+  contactColors as colors,
+  contactOffer,
+  initials,
+  normalizePhone,
+  plain,
+  roleCategory,
+  slug,
+} from "../src/lib/contact-rules";
+export { classifyRole, normalizePhone };
 
 const SOURCE =
   process.env.CLUBS_DIR ??
@@ -37,12 +48,6 @@ export function parseCsv(text: string): Row[] {
     .map((r) => Object.fromEntries(head.map((h, i) => [h, r[i].trim()])));
 }
 
-const plain = (v: string) =>
-  v
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
-
 const SIGLES =
   /^(AC|AF|AJ|AS|ASC|ASM|CA|CS|CSSM|ES|FA|FC|FCSR|GC|GJ|JA|JS|OGC|OM|PSG|RC|RCO|SA|SAG|SC|SCS|SMUC|SO|SP|ST|SU|UF|UJS|US|USSA|APM|AFC|USM|QRM|SAS|CAS|PF|II|III|VF|LOSC|FA|ASPTT|USL|RCS|GFA|SNAF)$/;
 const SMALL = /^(AU|AUX|DE|DU|DES|LA|LE|LES|EN|ET|SUR|SOUS|LÈS)$/;
@@ -65,56 +70,6 @@ export function clubName(raw: string) {
     .join(" ");
 }
 
-export function normalizePhone(raw: string) {
-  const digits = raw.replace(/\D/g, "").replace(/^(0033|33)/, "0");
-  if (!/^0[1-9]\d{8}$/.test(digits)) return null;
-  return digits.replace(/(\d{2})(?=\d)/g, "$1 ");
-}
-
-type Kind = {
-  role: string;
-  character: ContactCharacter;
-  general?: boolean;
-};
-const OFF_TOPIC =
-  /tresor|partenar|communication|marketing|arbitre|emploi|billetterie|boutique|presse|benevol/;
-/** Published roles may hold a name: only these fixed labels reach the browser. */
-export function classifyRole(raw: string): Kind | null {
-  const r = plain(raw);
-  if (OFF_TOPIC.test(r)) return null;
-  const u = /\bu ?(\d{1,2})(f?)\b/.exec(r);
-  const category = u
-    ? `U${u[1]}${u[2] ? " féminines" : ""}`
-    : /senior/.test(r)
-      ? `Seniors${/femin/.test(r) ? " féminines" : ""}`
-      : null;
-  if (/coach|entraineur/.test(r))
-    return {
-      role: category ? `Entraîneur ${category}` : "Entraîneur",
-      character: "coach",
-    };
-  if (/recrut|scout|detection/.test(r))
-    return {
-      role: category ? `Détection ${category}` : "Recrutement",
-      character: "scout",
-    };
-  if (/directeur sportif/.test(r))
-    return { role: "Directeur sportif", character: "director" };
-  if (/preformation|formation|academie|centre de/.test(r))
-    return { role: "Responsable formation", character: "coach" };
-  if (/jeune|ecole de foot|technique|rtj|section/.test(r))
-    return { role: "Responsable des jeunes", character: "coach" };
-  if (/coordinat|sportif|sportive|football/.test(r) && !/club/.test(r))
-    return { role: "Coordination sportive", character: "staff" };
-  if (/president|directeur|direction/.test(r))
-    return { role: "Direction du club", character: "director" };
-  return {
-    role: /secret/.test(r) ? "Secrétariat du club" : "Contact du club",
-    character: "welcome",
-    general: true,
-  };
-}
-
 export type Secret = {
   name: string;
   email: string;
@@ -128,33 +83,9 @@ const UNSURE = /homonym|perime|non confirm|incertain/;
 // Read behind a protection the site chose to set up: not taken.
 const PROTECTED = /cloudflare|decodage|obfusqu/;
 
-function initials(name: string) {
-  const words = name.split(/[\s-]+/).filter((w) => !/^(de|du|des|la|le|les|en|et)$/.test(w));
-  const sigle = words.find((w) => /^[A-Z]{3,}$/.test(w));
-  if (sigle) return sigle.slice(0, 4);
-  return words
-    .slice(0, 3)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-}
-
 /** Clubs playing in a French league from another country. */
 const COUNTRIES: Record<string, string> = { "AS MONACO": "Monaco" };
 
-const slug = (v: string) =>
-  plain(v)
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
-const colors: Record<ContactCharacter, string> = {
-  welcome: "violet",
-  coach: "mint",
-  staff: "blue",
-  trainer: "mint",
-  scout: "amber",
-  director: "blue",
-};
 
 async function fetchLogo(url: string, target: string) {
   const parsed = new URL(url);
@@ -234,32 +165,25 @@ async function main() {
       const key = `${kind.role}|${email}|${phone}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      const free = kind.general || reliability === "basse";
       const channel = phone ? "phone" : "email";
+      const offer = contactOffer(kind, channel, reliability === "basse");
       // Six hex digits: enough to stay stable, too short to find a number back.
       const hash = createHash("sha256")
         .update(key)
         .digest("hex")
         .slice(0, 6);
       const contactId = `${id}--${hash}`;
-      const team = /(?:U\d{1,2}|Seniors)(?: féminines)?$/.exec(kind.role);
       own.push({
         id: contactId,
         clubId: id,
-        tier: free ? "freemium" : channel === "phone" ? "premium" : "classic",
+        tier: offer.tier,
         character: kind.character,
         channel,
         role: kind.role,
         region: entry.region,
         level: "",
-        category: team ? team[0] : "Toutes catégories",
-        cost: free
-          ? 0
-          : channel === "email"
-            ? 2
-            : kind.character === "coach"
-              ? 3
-              : 4,
+        category: roleCategory(kind.role),
+        cost: offer.cost,
         initials: initials(kind.role),
         color: colors[kind.character],
       });

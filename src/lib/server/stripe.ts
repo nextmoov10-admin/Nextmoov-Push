@@ -3,11 +3,14 @@ import Stripe from "stripe";
 
 let client: Stripe | undefined;
 
-/** Server-only Stripe client. Refuses anything but a test-mode key. */
+/** True while the key is a test key: no real money moves. */
+export const stripeTestMode = () => !process.env.STRIPE_SECRET_KEY?.startsWith("sk_live_");
+
+/** Server-only Stripe client, on a test key or on the real one. */
 export function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
-  if (!key?.startsWith("sk_test_"))
-    throw new Error("STRIPE_SECRET_KEY must be a test key (sk_test_).");
+  if (!key || !/^sk_(test|live)_/.test(key))
+    throw new Error("STRIPE_SECRET_KEY must be a Stripe secret key (sk_test_ or sk_live_).");
   client ??= new Stripe(key);
   return client;
 }

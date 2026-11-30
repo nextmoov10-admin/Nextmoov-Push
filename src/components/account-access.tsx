@@ -6,6 +6,7 @@ import type { User } from "@supabase/supabase-js";
 import { ArrowLeft, ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import { authError, authRedirectUrl, getSupabase } from "@/lib/supabase";
 import { isOffer, saveOfferIntent, type OfferId } from "@/lib/offer-intent";
+import { takePathClub } from "@/lib/path-intent";
 import { formatPrice, packs, plans } from "@/lib/plans";
 
 type Mode = "login" | "signup" | "forgot" | "reset";
@@ -22,6 +23,8 @@ export function AccountAccess({ visual }: { visual?: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [configured, setConfigured] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [nameError, setNameError] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -115,6 +118,7 @@ export function AccountAccess({ visual }: { visual?: ReactNode }) {
     setNotice("");
     setEmailError("");
     setPasswordError("");
+    setNameError("");
   }
 
   const asksEmail = mode !== "reset";
@@ -140,10 +144,12 @@ export function AccountAccess({ visual }: { visual?: ReactNode }) {
     setNotice("");
     const badEmail = asksEmail ? emailProblem() : "";
     const badPassword = asksPassword ? passwordProblem() : "";
+    const badName = mode === "signup" && firstName.trim().length < 2 ? "Indique ton prénom." : "";
+    setNameError(badName);
     setEmailError(badEmail);
     setPasswordError(badPassword);
-    if (badEmail || badPassword) {
-      document.getElementById(badEmail ? "auth-email" : "auth-password")?.focus();
+    if (badName || badEmail || badPassword) {
+      document.getElementById(badName ? "auth-first-name" : badEmail ? "auth-email" : "auth-password")?.focus();
       return;
     }
     if (mode === "reset" && password !== confirm) {
@@ -156,7 +162,7 @@ export function AccountAccess({ visual }: { visual?: ReactNode }) {
         const { error } = await client.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: authRedirectUrl() },
+          options: { emailRedirectTo: authRedirectUrl(), data: { first_name: firstName.trim().slice(0, 40) } },
         });
         if (error) throw error;
         setPassword("");
@@ -197,7 +203,9 @@ export function AccountAccess({ visual }: { visual?: ReactNode }) {
 
   useEffect(() => {
     if (!loading && user && mode !== "reset" && !busy) {
-      window.location.replace("/app/");
+      // Coming from the public path: the app opens on the club the player was looking at.
+      const club = takePathClub();
+      window.location.replace(club ? `/app/#network/${club}` : "/app/");
     }
   }, [loading, user, mode, busy]);
 
@@ -215,17 +223,13 @@ export function AccountAccess({ visual }: { visual?: ReactNode }) {
     <div className="auth-shell">
       <PitchBackdrop />
       <header className="auth-header">
-        <a className="auth-brand" href="/" aria-label="NEXT MOVE — accueil">
+        <a className="auth-brand" href="/" aria-label="NextMoov — accueil">
           <img
-            src="/images/brand-wordmark-sm.webp"
-            alt="NEXT MOVE"
+            src="/images/brand-nextmoov.webp"
+            alt="NextMoov"
             width="360"
             height="119"
           />
-        </a>
-        <a className="auth-back" href="/app/">
-          <ArrowLeft size={16} />
-          <span>Explorer l’aperçu</span>
         </a>
       </header>
       <main id="main-content" className="auth-layout">
@@ -262,7 +266,7 @@ export function AccountAccess({ visual }: { visual?: ReactNode }) {
           ) : (
             <>
               {account ? (
-                <p role="status">Ouverture de NEXT MOVE…</p>
+                <p role="status">Ouverture de NextMoov…</p>
               ) : (
                 <>
                   {(mode === "signup" || mode === "login") && (
@@ -299,9 +303,9 @@ export function AccountAccess({ visual }: { visual?: ReactNode }) {
                   </h2>
                   <p className="auth-intro">
                     {mode === "signup"
-                      ? "Un compte gratuit. Aucun abonnement imposé."
+                      ? "Ton compte d’abord, ton abonnement ensuite : l’espace membre est réservé aux abonnés."
                       : mode === "login"
-                        ? "Retrouve ton compte NEXT MOVE."
+                        ? "Retrouve ton compte NextMoov."
                         : mode === "forgot"
                           ? "Indique ton e-mail pour recevoir un lien de récupération."
                           : "Au moins 8 caractères pour protéger ton compte."}
@@ -317,6 +321,33 @@ export function AccountAccess({ visual }: { visual?: ReactNode }) {
                 </p>
               )}
                   <form onSubmit={submit} className="auth-form" noValidate>
+                    {mode === "signup" && (
+                      <label htmlFor="auth-first-name">
+                        Prénom
+                        <input
+                          id="auth-first-name"
+                          type="text"
+                          name="given-name"
+                          autoComplete="given-name"
+                          required
+                          maxLength={40}
+                          value={firstName}
+                          onChange={(event) => {
+                            setFirstName(event.target.value);
+                            if (nameError) setNameError("");
+                          }}
+                          aria-invalid={nameError ? true : undefined}
+                          aria-describedby={nameError ? "auth-first-name-error" : undefined}
+                          disabled={busy}
+                          placeholder="Ton prénom"
+                        />
+                        {nameError && (
+                          <small className="auth-field-error" id="auth-first-name-error">
+                            {nameError}
+                          </small>
+                        )}
+                      </label>
+                    )}
                     {mode !== "reset" && (
                       <label htmlFor="auth-email">
                         Adresse e-mail
@@ -438,7 +469,7 @@ export function AccountAccess({ visual }: { visual?: ReactNode }) {
                       {busy
                         ? "Un instant…"
                         : mode === "signup"
-                          ? "Créer mon compte gratuit"
+                          ? "Créer mon compte"
                           : mode === "login"
                             ? "Me connecter"
                             : mode === "forgot"

@@ -3,15 +3,17 @@
 import { useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Club } from "@/lib/catalogue";
-import { ClubCard } from "./club-card";
+import { ClubCard, type MatchProfile } from "./club-card";
 
 export function ClubCarousel({
   items,
   ownedByClub,
+  profile,
   onOpen,
   onAll,
 }: {
   items: Club[];
+  profile?: MatchProfile;
   ownedByClub: (id: string) => number;
   onOpen: (id: string) => void;
   onAll: () => void;
@@ -70,6 +72,7 @@ export function ClubCarousel({
             key={club.id}
             club={club}
             owned={ownedByClub(club.id)}
+            profile={profile}
             onOpen={onOpen}
           />
         ))}

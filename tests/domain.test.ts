@@ -345,3 +345,117 @@ test("A contact owned on the server can be marked as contacted", () => {
   const owned = reducer(initialState, { type: "contacted", id, owned: true });
   assert.deepEqual(owned.contacted, [id]);
 });
+
+test("club rarity, compatibility and team bands", async () => {
+  const { clubs } = await import("../src/lib/catalogue");
+  const { clubRarity, clubCompatibility, clubBands, playerCategory } =
+    await import("../src/lib/network");
+  const club = (id: string) => clubs.find((c) => c.id === id)!;
+  // FC Horizon: one premium and two classic contacts.
+  assert.deepEqual(clubRarity(club("fc-horizon")), { stars: 5, label: "Légendaire", tone: "legendary" });
+  assert.equal(clubRarity(club("racing-lorrain")).stars, 4);
+  assert.equal(playerCategory("15"), "U16");
+  assert.equal(playerCategory("23"), "Seniors");
+  assert.equal(playerCategory(""), null);
+  // Category (40) and distance (40) are known here; the club's level is not, so they share the whole.
+  // A U20 player is next to the Seniors, in the same region.
+  assert.equal(clubCompatibility(club("fc-horizon"), { age: "19", region: "Île-de-France" }), 75);
+  assert.equal(clubCompatibility(club("fc-horizon"), { age: "25", region: "Île-de-France" }), 100);
+  assert.equal(clubCompatibility(club("fc-horizon"), { age: "12", region: "Bretagne" }), 22);
+  // The same player from Toulouse: the category still fits half, the distance hardly.
+  assert.equal(clubCompatibility(club("fc-horizon"), { age: "19", region: "Occitanie", city: "Toulouse" }), 30);
+  // A level on each side joins the score: one step above the player is a full fit.
+  assert.equal(
+    clubCompatibility({ ...club("fc-horizon"), level: "Régional 1" }, { age: "25", region: "Île-de-France", level: "Régional 2" }),
+    100,
+  );
+  assert.equal(
+    clubCompatibility({ ...club("fc-horizon"), level: "National 2" }, { age: "25", region: "Île-de-France", level: "Départemental 2" }),
+    83,
+  );
+  assert.equal(clubCompatibility(club("fc-horizon"), { age: "", region: "" }), null);
+  const bands = clubBands(club("fc-horizon"));
+  assert.deepEqual(bands.map((b) => [b.label, b.contacts.length]), [
+    ["Tout le club", 1],
+    ["Équipe Seniors", 3],
+  ]);
+  assert.deepEqual(bands[1].missing, ["Entraîneur adjoint", "Kiné"]);
+});
+
+test("every opportunity has a place on the map", async () => {
+  const { opportunities } = await import("../src/lib/catalogue");
+  const { cityPoint, project } = await import("../src/lib/geo");
+  const map = (await import("../src/lib/map.generated.json")).default;
+  const { exampleOpportunities } = await import("../src/lib/catalogue-examples");
+  for (const o of [...opportunities, ...exampleOpportunities])
+    assert.ok(cityPoint(o.city), `${o.city} is unknown`);
+  // Examples never reach the test catalogue, and never reuse an id.
+  assert.equal(opportunities.length, 4);
+  assert.equal(new Set([...opportunities, ...exampleOpportunities].map((o) => o.id)).size, 14);
+  assert.ok(exampleOpportunities.some((o) => o.country === "Espagne"));
+  // Paris falls inside the box of Île-de-France.
+  const [x, y] = project(2.35, 48.86);
+  const idf = map.regions.find((r) => r.name === "Île-de-France")!;
+  assert.ok(x > idf.box[0] && x < idf.box[2] && y > idf.box[1] && y < idf.box[3]);
+  assert.equal(map.regions.length, 13);
+  assert.equal(cityPoint("Ville inconnue"), null);
+});
+
+test("the review queue sorts itself: sure, to check, off topic, duplicates", async () => {
+  const { findingBucket, duplicatesOf } = await import("../src/lib/finding-sort");
+  const club = { site: "https://www.fc-essai.fr/" };
+  const f = (over: Record<string, unknown>) => ({ kind: "phone" as const, value: "06 00 00 00 00", methods: ["regex"], score: 0.3, role_raw: "", ...over });
+  assert.equal(findingBucket(f({ methods: ["tel_mailto"], score: 0.8 }), club).bucket, "sure");
+  assert.equal(findingBucket(f({}), club).bucket, "check");
+  assert.equal(findingBucket(f({ kind: "email", value: "contact@fc-essai.fr" }), club).bucket, "sure");
+  // A hosted site is not the club's own domain.
+  assert.equal(findingBucket(f({ kind: "email", value: "x@fc.footeo.com" }), { site: "https://fc.footeo.com/" }).bucket, "check");
+  assert.equal(findingBucket(f({ role_raw: "Trésorier", methods: ["tel_mailto"], score: 0.9 }), club).bucket, "off");
+  assert.equal(findingBucket(f({ role_raw: "Trésorier" }), { ...club, agency: true }).bucket, "check");
+  assert.equal(findingBucket(f({ methods: ["pdf"], role_raw: "Entraîneur U17", score: 0.6 }), club).bucket, "sure");
+  assert.equal(findingBucket(f({ methods: ["pdf"] }), club).bucket, "check");
+  // The same number at two clubs is looked at; at three or more it belongs to none of them.
+  assert.equal(findingBucket(f({ methods: ["tel_mailto"], score: 0.9 }), club, ["FC Autre"]).bucket, "check");
+  assert.equal(findingBucket(f({ methods: ["tel_mailto"], score: 0.9 }), club, ["FC Autre", "US Tiers"]).bucket, "off");
+  // An abandoned site: even a clickable number is only worth a look.
+  assert.equal(findingBucket(f({ methods: ["tel_mailto"], score: 0.9 }), { ...club, note: "dernière actualité datée : 2017" }).bucket, "check");
+  const twins = duplicatesOf(
+    [
+      { id: "a", club_key: "un", kind: "phone", value: "06 00 00 00 00" },
+      { id: "b", club_key: "deux", kind: "phone", value: "0600000000" },
+      { id: "c", club_key: "deux", kind: "email", value: "seul@exemple.fr" },
+    ],
+    (key) => `Club ${key}`,
+  );
+  assert.deepEqual([...twins.entries()], [["a", ["Club deux"]], ["b", ["Club un"]]]);
+});
+
+test("roles are named and ranked the way the founders asked", async () => {
+  const { classifyRole, rolePriority } = await import("../src/lib/contact-rules");
+  const label = (raw: string) => classifyRole(raw)?.role;
+  assert.equal(label("Entraîneur adjoint Seniors"), "Entraîneur adjoint Seniors");
+  assert.equal(label("Entraîneur des gardiens"), "Entraîneur des gardiens");
+  assert.equal(label("Préparateur physique"), "Préparateur physique");
+  assert.equal(label("Président"), "Président");
+  assert.equal(label("Responsable technique U15"), "Responsable technique U15");
+  assert.equal(label("Entraîneur U17"), "Entraîneur U17");
+  const seniors = ["Préparateur physique", "Recrutement", "Entraîneur adjoint Seniors", "Président", "Directeur sportif", "Entraîneur Seniors", "Contact du club"];
+  assert.deepEqual([...seniors].sort((a, b) => rolePriority(a) - rolePriority(b)), [
+    "Entraîneur Seniors", "Directeur sportif", "Président", "Entraîneur adjoint Seniors", "Recrutement", "Préparateur physique", "Contact du club",
+  ]);
+  const youth = ["Détection U17", "Entraîneur adjoint U17", "Responsable technique U17", "Entraîneur U17"];
+  assert.deepEqual([...youth].sort((a, b) => rolePriority(a) - rolePriority(b)), [
+    "Entraîneur U17", "Responsable technique U17", "Entraîneur adjoint U17", "Détection U17",
+  ]);
+});
+
+test("a function two readings agree on is sure, one reading alone is to check", async () => {
+  const { findingBucket } = await import("../src/lib/finding-sort");
+  const club = { site: "https://www.club.test/" };
+  const base = { kind: "phone" as const, value: "+352621000000", score: 0.5 };
+  assert.equal(findingBucket({ ...base, methods: ["regex", "ia", "accord"], role_raw: "Entraîneur U17" }, club).bucket, "sure");
+  assert.equal(findingBucket({ ...base, methods: ["regex", "ia"], role_raw: "Entraîneur U17" }, club).bucket, "check");
+  // An address at the club's own domain is no longer sure by itself once a model read it and found no function.
+  assert.equal(findingBucket({ kind: "email", value: "x@club.test", score: 0.5, methods: ["tel_mailto", "ia"], role_raw: "" }, club).bucket, "check");
+  assert.equal(findingBucket({ ...base, methods: ["regex", "ia", "accord"], role_raw: "hors sujet : Trésorier" }, club).bucket, "off");
+});

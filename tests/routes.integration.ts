@@ -30,6 +30,21 @@ const stripe = () => getStripe();
 
 type Player = { id: string; token: string };
 
+/** The member area is for subscribers: gives the player an active subscription. */
+const subscribe = async (id: string) =>
+  assert.ifError(
+    (
+      await service.from("subscriptions").insert({
+        user_id: id,
+        stripe_customer_id: `cus_test_${id}`,
+        stripe_subscription_id: `sub_test_${id}`,
+        plan: "starter",
+        status: "active",
+        current_period_end: new Date(Date.now() + 20 * 86_400_000).toISOString(),
+      })
+    ).error,
+  );
+
 async function withPlayer(fn: (p: Player, cleanup: (fn: () => Promise<void>) => void) => Promise<void>) {
   const email = `routes-${randomUUID()}@example.com`;
   const password = `Pw-${randomUUID()}`;
@@ -127,6 +142,9 @@ test("plan session: amount, metadata, urls, locale", async () => {
 
 test("pack session: amount, payment intent metadata", async () => {
   await withPlayer(async (p, cleanup) => {
+    // A recharge comes on top of a subscription, never instead of one.
+    assert.equal((await checkout(post("/api/checkout", p.token, { product: "pack_25" }))).status, 403);
+    await subscribe(p.id);
     const res = await checkout(post("/api/checkout", p.token, { product: "pack_25" }));
     assert.equal(res.status, 200);
     const { url } = await res.json();
@@ -151,6 +169,7 @@ test("subscription_data metadata is sent to Stripe", async () => {
     try {
       const plan = await (await checkout(post("/api/checkout", p.token, { product: "starter" }))).json();
       cleanup(expire(plan.url));
+      await subscribe(p.id);
       const pack = await (await checkout(post("/api/checkout", p.token, { product: "pack_10" }))).json();
       cleanup(expire(pack.url));
     } finally {
@@ -163,6 +182,7 @@ test("subscription_data metadata is sent to Stripe", async () => {
 
 test("the same Stripe customer is reused at the second purchase", async () => {
   await withPlayer(async (p, cleanup) => {
+    await subscribe(p.id);
     const a = await (await checkout(post("/api/checkout", p.token, { product: "pack_10" }))).json();
     cleanup(expire(a.url));
     const first = await customerOf(p.id);
@@ -177,6 +197,7 @@ test("the same Stripe customer is reused at the second purchase", async () => {
 test("active player: plan goes to the portal, pack to Checkout", async () => {
   for (const status of ["active", "past_due"]) {
     await withPlayer(async (p, cleanup) => {
+    await subscribe(p.id);
       await makeActive(p.id, status);
       assert.deepEqual(await (await checkout(post("/api/checkout", p.token, { product: "premium" }))).json(), { portal: true });
       const res = await checkout(post("/api/checkout", p.token, { product: "pack_10" }));
@@ -214,7 +235,7 @@ test("account: empty player, then plan, ledger and purchases", async () => {
     const empty = await (await account(get(p.token))).json();
     assert.deepEqual(empty, {
       balance: 0, plan: null, status: null, currentPeriodEnd: null,
-      cancelAtPeriodEnd: false, ledger: [], purchases: [],
+      cancelAtPeriodEnd: false, ledger: [], purchases: [], admin: false,
     });
     await makeActive(p.id);
     for (let i = 0; i < 25; i++) {
@@ -248,7 +269,7 @@ test("Stripe failure gives a 502 without details", async () => {
       throw new Error("secret internal detail sk_test_xxx");
     };
     try {
-      const res = await checkout(post("/api/checkout", p.token, { product: "pack_10" }));
+      const res = await checkout(post("/api/checkout", p.token, { product: "starter" }));
       assert.equal(res.status, 502);
       const text = await res.text();
       assert.ok(!text.includes("secret"));
@@ -281,8 +302,12 @@ test("asking for another plan expires the open session of the first", async () =
 
 test("a live Stripe subscription sends a plan request to the portal before any webhook", async () => {
   await withPlayer(async (p, cleanup) => {
+    // A recharge needs a subscription: one is recorded for this first purchase only, then
+    // taken away, so that the plan request below meets Stripe before any webhook.
+    await subscribe(p.id);
     const first = await (await checkout(post("/api/checkout", p.token, { product: "pack_10" }))).json();
     cleanup(expire(first.url));
+    assert.ifError((await service.from("subscriptions").delete().eq("user_id", p.id)).error);
     const customer = (await customerOf(p.id))!;
     const pm = await stripe().paymentMethods.attach("pm_card_visa", { customer });
     await stripe().customers.update(customer, { invoice_settings: { default_payment_method: pm.id } });
@@ -296,6 +321,7 @@ test("a live Stripe subscription sends a plan request to the portal before any w
 
 test("double click gives one open session; a click after expiry gives a live url", async () => {
   await withPlayer(async (p, cleanup) => {
+    await subscribe(p.id);
     const [a, b] = await Promise.all(
       [0, 1].map(async () => (await checkout(post("/api/checkout", p.token, { product: "pack_25" }))).json()),
     );
@@ -317,6 +343,7 @@ test("double click gives one open session; a click after expiry gives a live url
 
 test("a customer deleted in Stripe is replaced at checkout and cleared at the portal", async () => {
   await withPlayer(async (p, cleanup) => {
+    await subscribe(p.id);
     const old = await stripe().customers.create({ metadata: { user_id: p.id } });
     await service.from("stripe_customers").upsert({ user_id: p.id, stripe_customer_id: old.id }, { onConflict: "user_id" });
     await stripe().customers.del(old.id);
@@ -336,6 +363,7 @@ test("a customer deleted in Stripe is replaced at checkout and cleared at the po
 
 test("a missing NEXT_PUBLIC_SITE_URL fails clearly, without building undefined links", async () => {
   await withPlayer(async (p) => {
+    await subscribe(p.id);
     const saved = process.env.NEXT_PUBLIC_SITE_URL;
     delete process.env.NEXT_PUBLIC_SITE_URL;
     try {
@@ -369,6 +397,7 @@ async function credit(id: string, moves: number) {
 
 test("spend reads the price from the catalogue and never trusts the request", async () => {
   await withPlayer(async (p) => {
+    await subscribe(p.id);
     await credit(p.id, 10);
     const res = await spend(post("/api/spend", p.token, { type: "application", id: "opp-1", moves: 0, cost: 0 }));
     assert.equal(res.status, 200);
@@ -380,6 +409,7 @@ test("spend reads the price from the catalogue and never trusts the request", as
 
 test("spend: duplicate keeps the balance, insufficient does not debit", async () => {
   await withPlayer(async (p) => {
+    await subscribe(p.id);
     await credit(p.id, 5);
     assert.equal((await (await spend(post("/api/spend", p.token, { type: "contact", id: "contact-1" }))).json()).result, "ok");
     const dup = await (await spend(post("/api/spend", p.token, { type: "contact", id: "contact-1" }))).json();
@@ -391,6 +421,7 @@ test("spend: duplicate keeps the balance, insufficient does not debit", async ()
 
 test("spend: a free contact is ok without a negative ledger line", async () => {
   await withPlayer(async (p) => {
+    await subscribe(p.id);
     const free = (await import("../src/lib/catalogue")).contacts.find((c) => c.cost === 0)!;
     const res = await (await spend(post("/api/spend", p.token, { type: "contact", id: free.id }))).json();
     assert.deepEqual(res, { result: "ok", balance: 0 });
@@ -403,6 +434,7 @@ test("spend: a free contact is ok without a negative ledger line", async () => {
 
 test("spend: a closed opportunity returns closed without debit (server clock)", async () => {
   await withPlayer(async (p) => {
+    await subscribe(p.id);
     await credit(p.id, 10);
     const realNow = Date.now;
     Date.now = () => Date.parse("2028-01-01T00:00:00Z");
@@ -419,6 +451,7 @@ test("spend: a closed opportunity returns closed without debit (server clock)", 
 
 test("spend: already applied, then closed, stays duplicate without debit", async () => {
   await withPlayer(async (p) => {
+    await subscribe(p.id);
     await credit(p.id, 10);
     assert.equal((await (await spend(post("/api/spend", p.token, { type: "application", id: "opp-1" }))).json()).result, "ok");
     const realNow = Date.now;
@@ -434,6 +467,7 @@ test("spend: already applied, then closed, stays duplicate without debit", async
 
 test("spend: rejects bad input and missing tokens", async () => {
   await withPlayer(async (p) => {
+    await subscribe(p.id);
     const status = async (t: string | null, body?: unknown, raw?: string) =>
       (await spend(post("/api/spend", t, body, raw))).status;
     assert.equal(await status(null, { type: "contact", id: "contact-1" }), 401);

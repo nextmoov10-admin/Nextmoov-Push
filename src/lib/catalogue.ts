@@ -2,6 +2,8 @@
 // their coordinates: this file reaches the browser, coordinates never do.
 import generated from "./catalogue.generated.json";
 import { demoClubs, demoContacts } from "./catalogue-demo";
+import { exampleOpportunities } from "./catalogue-examples";
+import { CONTACT_MOVES } from "./plans";
 
 export type Opportunity = {
   id: string;
@@ -11,6 +13,8 @@ export type Opportunity = {
   type: "Essai en club" | "Stage" | "Mise en relation";
   region: string;
   city: string;
+  /** France when absent. */
+  country?: string;
   level: string;
   position: string;
   cost: number;
@@ -22,7 +26,7 @@ export type Opportunity = {
   description: string;
   criteria: string[];
 };
-export const opportunities: Opportunity[] = [
+const baseOpportunities: Opportunity[] = [
   {
     id: "opp-1",
     title: "Essai pour un milieu central",
@@ -138,8 +142,18 @@ export type Club = {
   city: string;
   /** Path of the logo under /public, initials are shown without one. */
   logo?: string;
+  /** « regional » or « national », set in /admin. See club-tiers.ts for a club without one. */
+  tier?: string;
+  /** Level of the first team, as the team writes it (« Régional 1 », « National 2 »). */
+  level?: string;
   /** Youth categories the club plays in. */
   categories?: string[];
+  /** An agents' agency, shown under « Agents » and never among the clubs. */
+  kind?: "agency";
+  /** Agency: how many players it represents. */
+  players?: number;
+  /** Agency: ids of the championships its players play in (see championships.ts). */
+  championships?: string[];
 };
 export type Contact = {
   clubId: string;
@@ -158,7 +172,16 @@ export type Contact = {
 
 // Tests run on the fixed fictional catalogue, whatever the last import produced.
 const demo = process.env.NEXT_PUBLIC_CATALOGUE === "demo";
-export const clubs: Club[] = demo ? demoClubs : (generated.clubs as Club[]);
+export const opportunities: Opportunity[] = demo
+  ? baseOpportunities
+  : [...baseOpportunities, ...exampleOpportunities];
+export const isAgency = (club: Club) => club.kind === "agency";
+const everyClub: Club[] = demo ? demoClubs : (generated.clubs as Club[]);
+export const clubs: Club[] = everyClub.filter((c) => !isAgency(c));
+/** Agents' agencies: added by the team in /admin, kept apart from the clubs. */
+export const agencies: Club[] = everyClub.filter(isAgency);
+/** The real catalogue has one price; the fictional one keeps its own, for the tests. */
+export const flatPrice = !demo;
 export const contacts: Contact[] = demo
   ? demoContacts
-  : (generated.contacts as Contact[]);
+  : (generated.contacts as Contact[]).map((c) => ({ ...c, cost: CONTACT_MOVES }));

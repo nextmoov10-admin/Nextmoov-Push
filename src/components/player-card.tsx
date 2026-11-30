@@ -1,7 +1,7 @@
 "use client";
 import { useState, type PointerEvent } from "react";
 import { PlayerInitials } from "./role-mark";
-import { ArrowUpRight, Camera, Check, LockKeyhole } from "lucide-react";
+import { ArrowUpRight, Camera, Check, Download, LockKeyhole } from "lucide-react";
 import type { Profile } from "@/lib/demo";
 import type { CardStyle } from "@/lib/career";
 
@@ -13,6 +13,8 @@ export function ProfileCard({
   style = "volt",
   onStyle,
   xp = 0,
+  canExport = true,
+  onExported,
 }: {
   profile: Profile;
   large?: boolean;
@@ -21,7 +23,22 @@ export function ProfileCard({
   style?: CardStyle;
   onStyle?: (s: CardStyle) => void;
   xp?: number;
+  /** False hides the way to the picture; it is open to every player by default. */
+  canExport?: boolean;
+  onExported?: (ok: boolean) => void;
 }) {
+  const [exporting, setExporting] = useState(false);
+  const save = async () => {
+    setExporting(true);
+    try {
+      const { exportCard } = await import("@/lib/card-image");
+      onExported?.(await exportCard(profile));
+    } catch {
+      onExported?.(false);
+    } finally {
+      setExporting(false);
+    }
+  };
   const [face, setFace] = useState<"card" | "pitch">("card");
   // The card leans toward the pointer. Touch and reduced motion keep it still.
   const tilt = (e: PointerEvent<HTMLDivElement>) => {
@@ -79,8 +96,8 @@ export function ProfileCard({
         <div className="fut-card-header">
           <img
             className="card-wordmark"
-            src="/images/brand-wordmark-sm.webp"
-            alt="NEXT MOVE"
+            src="/images/brand-nextmoov.webp"
+            alt="NextMoov"
           />
           <span className="card-edition">26—27</span>
         </div>
@@ -168,7 +185,7 @@ export function ProfileCard({
           <div role="group" aria-label="Style de carte">
             {(
               [
-                ["volt", "Volt"],
+                ["volt", "Vert"],
                 ["carbon", "Carbone"],
                 ["ice", "Glace"],
               ] as const
@@ -198,6 +215,17 @@ export function ProfileCard({
             ))}
           </div>
         </div>
+      )}
+      {large && (
+        <>
+          <button className="player-card-export" disabled={!canExport || exporting} onClick={() => void save()}>
+            {canExport ? <Download size={16} aria-hidden="true" /> : <LockKeyhole size={15} aria-hidden="true" />}
+            {exporting ? "Préparation…" : "Télécharger ma carte en image"}
+          </button>
+          {!canExport && (
+            <p className="player-card-locked">Débloque ton premier contact pour partager ta carte.</p>
+          )}
+        </>
       )}
       <button className="player-card-link" onClick={onEdit}>
         {large ? "Modifier mon profil" : "Voir mon profil"}

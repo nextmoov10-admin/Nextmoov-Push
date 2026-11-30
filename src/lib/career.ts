@@ -20,7 +20,7 @@ export function careerXp(career: CareerState) {
 }
 export function careerLevel(xp: number) {
   const number = Math.floor(Math.max(0, xp) / 100) + 1;
-  return { number, title: "Ton activité NEXT MOVE", next: number * 100 };
+  return { number, title: "Ton activité NextMoov", next: number * 100 };
 }
 
 // Only used to migrate old browser saves; these missions are no longer offered.

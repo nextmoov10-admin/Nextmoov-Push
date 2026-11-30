@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import type { User } from "@supabase/supabase-js";
-import { ArrowUpRight, Check, Coins, Minus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Minus } from "lucide-react";
+import { MoveCoin } from "./move-coin";
 import {
   currentPlan,
   formatDate,
@@ -10,9 +11,12 @@ import {
   type Account,
 } from "@/lib/account";
 import {
+  CONTACT_MOVES,
   formatPrice,
   bestPack,
   packs,
+  planCopy,
+  planIncluded,
   plans,
   type PackId,
   type PlanId,
@@ -22,7 +26,6 @@ type Billing = ReturnType<typeof useBilling>;
 
 const planIds = Object.keys(plans) as PlanId[];
 const packIds = Object.keys(packs) as PackId[];
-const biggestPack = Math.max(...packIds.map((id) => packs[id].moves));
 
 export function PackStrip({
   billing,
@@ -33,30 +36,33 @@ export function PackStrip({
   disabled?: boolean;
 }) {
   return (
-    <section className="pack-strip" aria-labelledby="pack-strip-title">
-      <div className="pack-strip-head">
-        <h3 id="pack-strip-title">Recharger</h3>
-        <span>Jusqu’à {packs[bestPack].bonus} Moves offerts</span>
+    <section className="nm-packs" aria-labelledby="pack-strip-title">
+      <div className="nm-packs-head">
+        <h3 id="pack-strip-title">Recharger des Moves</h3>
+        <span>Sans abonnement · jusqu’à {packs[bestPack].bonus} Moves offerts</span>
       </div>
-      <div className="pack-tiles">
+      <div className="nm-pack-list">
         {packIds.map((id) => {
           const { moves, bonus, priceCents } = packs[id];
           return (
             <button
               key={id}
-              className={id === bestPack ? "pack-tile is-best" : "pack-tile"}
+              className={id === bestPack ? "nm-pack is-best" : "nm-pack"}
               aria-label={`Acheter ${moves} Moves pour ${formatPrice(priceCents)}${bonus ? `, dont ${bonus} offerts` : ""}`}
               disabled={disabled || billing.busy !== null}
               onClick={() => billing.buy(id)}
-              style={{ "--fill": `${(moves / biggestPack) * 100}%` } as React.CSSProperties}
             >
-              <Coins size={18} aria-hidden="true" />
-              {id === bestPack && <em className="pack-best">Top offre</em>}
-              <strong>+{moves}</strong>
-              <small className={bonus ? "pack-bonus" : "pack-bonus is-empty"}>
-                {bonus ? `+${bonus} offerts` : "Moves"}
-              </small>
-              <span>{billing.busy === id ? "Un instant…" : formatPrice(priceCents)}</span>
+              <MoveCoin size={30} />
+              <span className="nm-pack-what">
+                <strong>{moves} Moves</strong>
+                <small className={bonus ? "is-bonus" : ""}>
+                  {bonus ? `dont ${bonus} offerts` : "1 Move = 1 contact"}
+                </small>
+              </span>
+              <span className="nm-pack-price">
+                {billing.busy === id ? "Un instant…" : formatPrice(priceCents)}
+              </span>
+              {id === bestPack && <em>Top offre</em>}
             </button>
           );
         })}
@@ -86,7 +92,8 @@ export function SubscriptionStatus({
   const late = account.status === "past_due";
   const end = account.currentPeriodEnd && formatDate(account.currentPeriodEnd);
   return (
-    <div className={`subscription-status ${late ? "is-late" : ""}`}>
+    <div className={`nm-sub ${late ? "is-late" : ""}`}>
+      <i aria-hidden="true" />
       <div>
         <small>Ton abonnement</small>
         <strong>{plans[plan].name}</strong>
@@ -121,12 +128,15 @@ export function PlansPanel({
   loading,
   refresh,
   onWallet,
+  packs = true,
 }: {
   user: User | null;
   account: Account | null;
   loading: boolean;
   refresh: () => Promise<Account | null>;
   onWallet: () => void;
+  /** False at the door of the member area, where only a subscription can be taken. */
+  packs?: boolean;
 }) {
   const billing = useBilling(user, account);
   const userId = user?.id;
@@ -140,84 +150,75 @@ export function PlansPanel({
   const off = loading || billing.busy !== null;
 
   return (
-    <div className="offers">
-      <header className="offers-head">
-        <h2>Les offres</h2>
+    <div className="nm-offers">
+      <header className="nm-offers-head">
+        <h2>{plan ? "Ton offre." : "Choisis ton offre."}</h2>
+        <p>Sans engagement. Tu arrêtes quand tu veux, tes Moves restent acquis.</p>
       </header>
       <SubscriptionStatus account={account} billing={billing} />
-      <div className="plan-grid">
-        <article
-          className={`plan-card plan-free ${known && !plan ? "is-current" : ""}`}
-          aria-label="Offre Gratuit"
-        >
-          <header>
-            <h3>Gratuit</h3>
-            {known && !plan && <span className="plan-current">Ton offre</span>}
-          </header>
-          <p className="plan-price">
-            {formatPrice(0)} <small>sans abonnement</small>
-          </p>
-          <p className="plan-moves">
-            <Coins size={18} aria-hidden="true" />
-            <strong>0 Move</strong>
-            <span>par mois</span>
-          </p>
-          <ul>
-            <li>
-              <Check size={15} /> Recharge possible
-            </li>
-            <li className="is-off">
-              <Minus size={15} /> Sans Vestiaire
-            </li>
-          </ul>
-          {user ? (
-            !plan && (
-              <button className="button secondary" onClick={onWallet}>
-                Recharger <ArrowUpRight size={16} />
-              </button>
-            )
-          ) : (
-            !loading && (
-              <a className="button secondary" href="/connexion/">
-                Créer mon compte <ArrowUpRight size={16} />
-              </a>
-            )
-          )}
-        </article>
+      <div className="nm-plans">
         {planIds.map((id) => {
           const offer = plans[id];
           const current = plan === id;
+          const advised = id === "medium";
           return (
             <article
               key={id}
-              className={`plan-card plan-${id} ${current ? "is-current" : ""}`}
+              className={`nm-plan ${advised ? "is-advised" : ""} ${current ? "is-current" : ""}`}
               aria-label={`Offre ${offer.name}`}
             >
               <header>
                 <h3>{offer.name}</h3>
                 {current ? (
-                  <span className="plan-current">Ton offre</span>
+                  <span className="nm-plan-current">Ton offre</span>
                 ) : (
-                  id === "medium" && <span className="plan-advised">Recommandé</span>
+                  advised && <span className="nm-plan-advised">Recommandé</span>
                 )}
               </header>
-              <p className="plan-price">
-                {formatPrice(offer.priceCents)} <small>par mois</small>
+              <p className="nm-plan-copy">{planCopy[id]}</p>
+              <p className="nm-plan-price">
+                {formatPrice(offer.priceCents)} <small>/ mois</small>
               </p>
-              <p className="plan-moves">
-                <Coins size={18} aria-hidden="true" />
-                <strong>{offer.moves} Moves</strong>
-                <span>par mois</span>
-              </p>
+              <div className="nm-plan-moves">
+                <MoveCoin size={22} />
+                <p>
+                  <strong>{Math.floor(offer.moves / CONTACT_MOVES)} contacts</strong>
+                  <small>chaque mois</small>
+                </p>
+                <span>{offer.moves} Moves</span>
+              </div>
               <ul>
-                <li className={offer.lockerAccess ? "" : "is-off"}>
-                  {offer.lockerAccess ? <Check size={15} /> : <Minus size={15} />}{" "}
-                  {offer.lockerAccess ? "Vestiaire inclus" : "Sans Vestiaire"}
+                <li>
+                  <Check size={16} aria-hidden="true" />
+                  Moves conservés d’un mois à l’autre
                 </li>
+                <li>
+                  <Check size={16} aria-hidden="true" />
+                  Move rendu si un contact ne répond plus
+                </li>
+                <li className={offer.lockerAccess ? "" : "is-off"}>
+                  {offer.lockerAccess ? (
+                    <Check size={16} aria-hidden="true" />
+                  ) : (
+                    <Minus size={16} aria-hidden="true" />
+                  )}
+                  {offer.lockerAccess ? "Le Vestiaire : message, CV, jour de l’essai" : "Sans le Vestiaire"}
+                </li>
+                {planIncluded.map((item) => (
+                  <li key={item}>
+                    <Check size={16} aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
               </ul>
-              {!current && (
+              {current ? (
+                <p className="nm-plan-running">
+                  <Check size={16} aria-hidden="true" />
+                  Offre en cours
+                </p>
+              ) : (
                 <button
-                  className="button plan-cta"
+                  className={`button ${advised ? "primary" : "secondary"} nm-plan-cta`}
                   disabled={off}
                   onClick={() => (plan ? billing.portal() : billing.buy(id))}
                 >
@@ -226,7 +227,7 @@ export function PlansPanel({
                     : plan
                       ? "Changer d’offre"
                       : `Choisir ${offer.name}`}
-                  <ArrowUpRight size={16} />
+                  <ArrowRight size={16} aria-hidden="true" />
                 </button>
               )}
             </article>
@@ -234,10 +235,8 @@ export function PlansPanel({
         })}
       </div>
       <BillingError billing={billing} />
-      <p className="offers-terms">
-        Résiliable à tout moment. Tes Moves restent acquis.
-      </p>
-      <PackStrip billing={billing} disabled={loading} />
+      {/* Recharges come on top of a subscription: the door of the member area shows none. */}
+      {packs && <PackStrip billing={billing} disabled={loading} />}
     </div>
   );
 }

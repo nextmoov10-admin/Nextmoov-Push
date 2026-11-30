@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { ArrowRight, ArrowUpRight, Check, Coins, Plus, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Plus, X } from "lucide-react";
 import {
   currentPlan,
   useBilling,
@@ -10,6 +10,7 @@ import {
   type PaymentPhase,
   type PurchaseType,
 } from "@/lib/account";
+import { formatPrice, plans } from "@/lib/plans";
 import { BillingError, PackStrip, SubscriptionStatus } from "./plans-panel";
 
 const shortDate = new Intl.DateTimeFormat("fr-FR", {
@@ -51,32 +52,18 @@ export function WalletPanel({
   }, [userId, refresh]);
 
   // Until the session is known, this may be a signed-in player: nothing local shows.
-  if (!user && !loading) return <DemoWallet demo={demo} billing={billing} />;
+  if (!user && !loading) return <DemoWallet demo={demo} billing={billing} onPlans={onPlans} />;
 
   return (
-    <div className="wallet-panel">
+    <div className="nm-wallet">
       <span className="eyebrow">MON PORTEFEUILLE</span>
       <h2>Mes Moves.</h2>
-      <div className="wallet-hero">
-        <svg
-          viewBox="0 0 300 160"
-          fill="none"
-          aria-hidden="true"
-          preserveAspectRatio="xMaxYMid meet"
-        >
-          <path
-            d="M186 150H200Q212 150 217 138L243 50Q250 26 266 26H292"
-            stroke="currentColor"
-            strokeWidth="7"
-            strokeLinecap="round"
-          />
-          <circle cx="292" cy="26" r="9" fill="currentColor" />
-        </svg>
+      <div className="nm-wallet-hero wallet-hero">
         {account ? (
-          <>
+          <p>
             <strong>{account.balance}</strong>
             <span>Moves disponibles</span>
-          </>
+          </p>
         ) : failed ? (
           <div className="wallet-unavailable">
             <p>Solde indisponible</p>
@@ -85,27 +72,24 @@ export function WalletPanel({
             </button>
           </div>
         ) : (
-          <>
+          <p>
             <strong>—</strong>
             <span>Moves disponibles</span>
-          </>
+          </p>
         )}
+        <img src="/images/vente/moves.webp" width={900} height={602} alt="" aria-hidden="true" />
       </div>
       {missing !== undefined && (
-        <p className="wallet-missing" role="status">
+        <p className="nm-wallet-missing" role="status">
           Il te manque {missing} Move{missing > 1 ? "s" : ""}.
         </p>
       )}
       <SubscriptionStatus account={account} billing={billing} />
       <PackStrip billing={billing} disabled={!user} />
       <BillingError billing={billing} />
-      {account && !currentPlan(account) && (
-        <button className="text-button wallet-plans-link" onClick={onPlans}>
-          Voir les offres <ArrowRight size={15} />
-        </button>
-      )}
+      {account && !currentPlan(account) && <PlansNudge onPlans={onPlans} />}
       {account && (
-        <section className="wallet-moves" aria-labelledby="wallet-moves-title">
+        <section className="nm-ledger" aria-labelledby="wallet-moves-title">
           <h3 id="wallet-moves-title">Derniers mouvements</h3>
           {account.ledger.length ? (
             <ul>
@@ -131,45 +115,67 @@ export function WalletPanel({
   );
 }
 
+/** A subscription is the cheaper Move: said once, under the top-ups. */
+function PlansNudge({ onPlans }: { onPlans: () => void }) {
+  return (
+    <div className="nm-nudge">
+      <p>
+        <strong>Le Move revient moins cher avec un abonnement.</strong>
+        Dès {formatPrice(plans.starter.priceCents)} par mois pour {plans.starter.moves} Moves.
+      </p>
+      <button className="button secondary" onClick={onPlans}>
+        Voir les offres <ArrowRight size={15} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 /** The visitor's local demo. Buying a real pack asks for an account first. */
 function DemoWallet({
   demo,
   billing,
+  onPlans,
 }: {
   demo: Demo;
   billing: ReturnType<typeof useBilling>;
+  onPlans: () => void;
 }) {
   return (
-    <div className="modal-content">
+    <div className="nm-wallet">
       <span className="eyebrow">TON PORTEFEUILLE DE DÉMONSTRATION</span>
       <h2>Mes Moves.</h2>
-      <div className="wallet-balance">
-        <Coins size={32} />
-        <strong>{demo.credits}</strong>
-        <span>Moves fictifs disponibles</span>
+      <div className="nm-wallet-hero">
+        <p>
+          <strong>{demo.credits}</strong>
+          <span>Moves fictifs disponibles</span>
+        </p>
+        <img src="/images/vente/moves.webp" width={900} height={602} alt="" aria-hidden="true" />
       </div>
-      <p>Solde fictif. Les recharges sont gratuites dans cet aperçu.</p>
       <button className="button primary full" onClick={demo.onTopUp}>
         <Plus size={18} />
         Ajouter 50 Moves de démonstration
       </button>
+      <p className="nm-wallet-note">Solde fictif. Les recharges sont gratuites dans cet aperçu.</p>
       <PackStrip billing={billing} />
-      <h3 className="spaced">Derniers mouvements</h3>
-      {demo.ledger.length ? (
-        <div className="wallet-history">
-          {demo.ledger.slice(0, 6).map((t) => (
-            <div key={t.id}>
-              <span>{t.label}</span>
-              <strong className={t.amount > 0 ? "positive" : ""}>
-                {t.amount > 0 ? "+" : ""}
-                {t.amount}
-              </strong>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <p className="muted">Tes premiers mouvements apparaîtront ici.</p>
-      )}
+      <PlansNudge onPlans={onPlans} />
+      <section className="nm-ledger" aria-labelledby="wallet-moves-title">
+        <h3 id="wallet-moves-title">Derniers mouvements</h3>
+        {demo.ledger.length ? (
+          <ul>
+            {demo.ledger.slice(0, 6).map((t) => (
+              <li key={t.id}>
+                <span>{t.label}</span>
+                <strong className={t.amount > 0 ? "is-credit" : ""}>
+                  {t.amount > 0 ? "+" : ""}
+                  {t.amount}
+                </strong>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">Tes premiers mouvements apparaîtront ici.</p>
+        )}
+      </section>
     </div>
   );
 }

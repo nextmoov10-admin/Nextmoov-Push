@@ -1,3 +1,4 @@
+import { openProfile } from "./fixtures";
 // Real journey on the deployed preview, Stripe test mode, real webhook deliveries.
 // Excluded from the default suite. Run: npm run test:live
 // Logs counts and amounts only: no address, no key.
@@ -104,7 +105,7 @@ async function payOnStripe(page: Page, info: TestInfo, step: string) {
   await number.fill("4242 4242 4242 4242");
   await page.locator("#cardExpiry").fill("12 / 34");
   await page.locator("#cardCvc").fill("123");
-  await page.locator("#billingName").fill("Test NEXT MOVE");
+  await page.locator("#billingName").fill("Test NextMoov");
   const postal = page.locator("#billingPostalCode");
   if (await postal.isVisible()) await postal.fill("75001");
   const remember = page.locator("#enableStripePass");
@@ -224,8 +225,12 @@ test("Premium, pack, contact, guide, cancellation", async ({ page }, info) => {
     expect(redirects.every((r) => r.redirected)).toBe(true);
 
     // Premium through the real offer window and the hosted page.
-    await page.getByRole("button", { name: "Ouvrir mon espace personnel" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Les offres" }).click();
+    {
+      const door = page.getByRole("button", { name: /^(Découvrir les offres|Mon abonnement)$/ });
+      if (!(await door.first().isVisible()))
+        await openProfile(page);
+      await door.first().click();
+    }
     await page.getByRole("button", { name: "Choisir Premium" }).click();
     await payOnStripe(page, info, "01-premium");
     await expect(page.locator(".billing-notice")).toContainText("Paiement confirmé", {
@@ -300,7 +305,7 @@ test("Premium, pack, contact, guide, cancellation", async ({ page }, info) => {
     await page.goto("/app/#dashboard");
     await page.reload();
     await wallet(page).click();
-    const status = page.getByRole("dialog").locator(".subscription-status");
+    const status = page.getByRole("dialog").locator(".nm-sub");
     await expect(status).toContainText("Premium");
     const endDate = new Intl.DateTimeFormat("fr-FR", {
       day: "numeric",

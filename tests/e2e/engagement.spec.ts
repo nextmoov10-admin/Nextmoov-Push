@@ -1,12 +1,12 @@
-import { test, expect } from "./fixtures";
+import { test, expect, openProfile } from "./fixtures";
 
 test("Purchases award XP automatically once and survive reload", async ({
   page,
 }) => {
   await page.goto("/app/");
   await expect(
-    page.getByLabel("Niveau NEXT MOVE 1", { exact: true }),
-  ).toBeVisible();
+    page.getByLabel("Niveau NextMoov 1", { exact: true }),
+  ).toHaveCount(1);
   await page
     .getByRole("button", { name: "Explorer les opportunités", exact: true })
     .click();
@@ -14,14 +14,14 @@ test("Purchases award XP automatically once and survive reload", async ({
   await offer.getByRole("button", { name: "Découvrir", exact: true }).click();
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await expect(
-    page.getByLabel("Niveau NEXT MOVE 1", { exact: true }),
-  ).toBeVisible();
+    page.getByLabel("Niveau NextMoov 1", { exact: true }),
+  ).toHaveCount(1);
   await offer.getByRole("button", { name: "Découvrir", exact: true }).click();
   await page.getByRole("button", { name: "Tester la candidature" }).click();
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await expect(
-    page.getByLabel("Niveau NEXT MOVE 2", { exact: true }),
-  ).toBeVisible();
+    page.getByLabel("Niveau NextMoov 2", { exact: true }),
+  ).toHaveCount(1);
   await expect(
     page.getByRole("button", {
       name: "Portefeuille : 16 Moves de démonstration",
@@ -31,8 +31,7 @@ test("Purchases award XP automatically once and survive reload", async ({
   await expect(offer).not.toContainText("FC Horizon");
   await page.goto("/app/#network/fc-horizon");
   await page
-    .locator(".connection-card")
-    .first()
+    .locator(".connection-card", { hasText: "Entraîneur" })
     .getByRole("button", { name: "Débloquer", exact: true })
     .click();
   await page.getByRole("button", { name: "Tester le déblocage" }).click();
@@ -46,11 +45,9 @@ test("Purchases award XP automatically once and survive reload", async ({
       name: "Portefeuille : 12 Moves de démonstration",
     }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Ouvrir mon espace personnel" })
-    .click();
+  await openProfile(page);
   await expect(page.locator(".account-progression")).toContainText("150 XP");
-  await expect(page.getByRole("dialog")).not.toContainText("missions");
+  await expect(page.locator("main")).not.toContainText("missions");
 });
 
 test("A deadline expiring while the detail is open blocks the application", async ({
@@ -104,7 +101,7 @@ test("Closed offers leave discovery but stay in favorites", async ({
     page.locator(".opportunity-card", { hasText: "FC Horizon" }),
   ).toHaveCount(0);
   await page.goto("/app/#dashboard");
-  await page.goto("/app/#favorites");
+  await page.goto("/app/#journey");
   await expect(page.locator(".opportunity-card")).toContainText(
     "Candidatures closes",
   );

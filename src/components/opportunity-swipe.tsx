@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState, type PointerEvent } from "react";
-import { ArrowRight, Bookmark, Check, RotateCcw, X } from "lucide-react";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { ArrowRight, Bookmark, Check, ChevronLeft, ChevronRight, RotateCcw, X } from "lucide-react";
 import type { Opportunity } from "@/lib/demo";
-import { OpportunityFifaCard, OpportunityPeek } from "./opportunity-fifa-card";
+import { OpportunityFifaCard } from "./opportunity-fifa-card";
 
 export function OpportunitySwipe({
   items,
@@ -25,6 +25,7 @@ export function OpportunitySwipe({
   onFavorites: () => void;
 }) {
   const [history, setHistory] = useState<string[]>([]);
+  const [lead, setLead] = useState<string | null>(null);
   const [drag, setDrag] = useState(0);
   const [announcement, setAnnouncement] = useState("");
   const gesture = useRef<{
@@ -39,13 +40,39 @@ export function OpportunitySwipe({
   const remaining = items.filter(
     (item) => !history.includes(item.id) && !applications.includes(item.id),
   );
-  const current = remaining[0];
-  const rightPeek = remaining[1];
-  const leftPeek = remaining[2] ?? remaining[1];
+  // The card in the middle: the one the player scrolled to, else the next one
+  // after it in the catalogue order, else the first.
+  const leadAt = lead ? items.findIndex((item) => item.id === lead) : -1;
+  const current =
+    remaining.find((item) => item.id === lead) ??
+    remaining.find((item) => items.indexOf(item) > leadAt) ??
+    remaining[0];
+  const currentAt = current ? remaining.indexOf(current) : 0;
+  const reach = Math.floor(remaining.length / 2);
+  /** Place around the middle card, the row closing on itself like a carousel. */
+  const offsetOf = (index: number) => {
+    let offset = index - currentAt;
+    if (offset > reach) offset -= remaining.length;
+    if (offset < reach - remaining.length + 1) offset += remaining.length;
+    return offset;
+  };
+
+  /** Scroll to a neighbour without deciding anything. */
+  function scroll(offset: number) {
+    const target =
+      remaining[(currentAt + offset + remaining.length) % remaining.length];
+    if (!target) return;
+    decided.current = null;
+    gesture.current = null;
+    setDrag(0);
+    setLead(target.id);
+    setAnnouncement("");
+  }
 
   function pass() {
     if (!current || decided.current === current.id) return;
     decided.current = current.id;
+    setLead(remaining[(currentAt + 1) % remaining.length].id);
     setHistory((previous) => [...previous, current.id]);
     setAnnouncement(`${current.club} : opportunité passée.`);
     setDrag(0);
@@ -64,6 +91,7 @@ export function OpportunitySwipe({
     decided.current = null;
     gesture.current = null;
     setDrag(0);
+    setLead(history[history.length - 1]);
     setHistory((previous) => previous.slice(0, -1));
     setAnnouncement(
       "Dernier choix annulé. L’opportunité est de nouveau affichée.",
@@ -115,6 +143,9 @@ export function OpportunitySwipe({
     if (decided) {
       if (distance > 0) buy();
       else pass();
+    } else if (!start.axis && current) {
+      // A press without a move is a tap on the card: it opens, like a club card.
+      onOpen(current.id);
     }
   }
 
@@ -124,57 +155,83 @@ export function OpportunitySwipe({
       aria-label="Découvrir les opportunités une par une"
     >
       <h2 className="visually-hidden">L’opportunité à découvrir</h2>
-      <div className="swipe-caption">
-        <span>← NON</span>
-        <span>CANDIDATER →</span>
-      </div>
       <div className={`swipe-stack ${current ? "" : "is-finished"}`}>
-        {leftPeek && <OpportunityPeek opp={leftPeek} side="left" />}
-        {rightPeek && <OpportunityPeek opp={rightPeek} side="right" />}
         {current ? (
-          <div
-            key={current.id}
-            className={`swipe-surface ${drag ? "is-dragging" : ""}`}
-            style={{
-              transform: `translateX(${drag}px) rotate(${drag / 28}deg)`,
-            }}
-            onPointerDown={start}
-            onPointerMove={move}
-            onPointerUp={finish}
-            onPointerCancel={() => {
-              gesture.current = null;
-              setDrag(0);
-            }}
-            onLostPointerCapture={() => {
-              gesture.current = null;
-              setDrag(0);
-            }}
-            onDragStart={(event) => event.preventDefault()}
-            onClickCapture={(event) => {
-              if (suppressClick.current && event.detail > 0) {
-                event.preventDefault();
-                event.stopPropagation();
-                suppressClick.current = false;
-              }
-            }}
-          >
-            <OpportunityFifaCard
-              opp={current}
-              now={now}
-              saved={favorites.includes(current.id)}
-              onSave={() => onToggleFavorite(current.id)}
-              onOpen={() => onOpen(current.id)}
-            />
-            {Math.abs(drag) > 12 && (
-              <span
-                aria-hidden="true"
-                className={`swipe-stamp ${drag > 0 ? "keep" : "pass"}`}
-                style={{ opacity: Math.min(1, Math.abs(drag) / 90) }}
+          remaining.map((opp, index) => {
+            const offset = offsetOf(index);
+            const away = Math.abs(offset);
+            const slot = {
+              "--x": Math.sign(offset) * [0, 1, 1.82, 2.5, 3][Math.min(away, 4)],
+              "--away": Math.min(away, 4),
+              "--turn": `${Math.sign(offset) * Math.min(away, 3) * 9}deg`,
+              "--drag": `${offset === 0 ? drag : 0}px`,
+              zIndex: 10 - away,
+            } as CSSProperties;
+            if (offset !== 0)
+              return (
+                <div
+                  key={opp.id}
+                  className={`swipe-slot swipe-peek ${offset < 0 ? "left" : "right"}${away > 3 ? " is-out" : ""}`}
+                  style={slot}
+                  aria-hidden="true"
+                  onClick={() => scroll(offset)}
+                >
+                  <div inert>
+                    <OpportunityFifaCard
+                      peek
+                      opp={opp}
+                      now={now}
+                      saved={favorites.includes(opp.id)}
+                      onSave={() => {}}
+                      onOpen={() => {}}
+                    />
+                  </div>
+                </div>
+              );
+            return (
+              <div
+                key={opp.id}
+                className={`swipe-slot swipe-surface ${drag ? "is-dragging" : ""}`}
+                style={slot}
+                onPointerDown={start}
+                onPointerMove={move}
+                onPointerUp={finish}
+                onPointerCancel={() => {
+                  gesture.current = null;
+                  setDrag(0);
+                }}
+                onLostPointerCapture={() => {
+                  gesture.current = null;
+                  setDrag(0);
+                }}
+                onDragStart={(event) => event.preventDefault()}
+                onClickCapture={(event) => {
+                  if (suppressClick.current && event.detail > 0) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    suppressClick.current = false;
+                  }
+                }}
               >
-                {drag > 0 ? "CANDIDATER" : "NON"}
-              </span>
-            )}
-          </div>
+                <OpportunityFifaCard
+                  opp={opp}
+                  now={now}
+                  saved={favorites.includes(opp.id)}
+                  onSave={() => onToggleFavorite(opp.id)}
+                  onOpen={() => onOpen(opp.id)}
+                />
+                {Math.abs(drag) > 12 && (
+                  <span
+                    aria-hidden="true"
+                    className={`swipe-stamp ${drag > 0 ? "keep" : "pass"}`}
+                    style={{ opacity: Math.min(1, Math.abs(drag) / 90) }}
+                  >
+                    {drag > 0 ? "CANDIDATER" : "NON"}
+                  </span>
+                )}
+              </div>
+            );
+          })
         ) : (
           <div className="swipe-complete">
             <span className="swipe-complete-icon">
@@ -194,6 +251,7 @@ export function OpportunitySwipe({
               className="text-button"
               onClick={() => {
                 setHistory([]);
+                setLead(null);
                 decided.current = null;
                 setAnnouncement(
                   "Toutes les opportunités sont de nouveau disponibles.",
@@ -206,6 +264,16 @@ export function OpportunitySwipe({
           </div>
         )}
       </div>
+      {remaining.length > 1 && (
+        <div className="swipe-arrows">
+          <button aria-label="Opportunité précédente" onClick={() => scroll(-1)}>
+            <ChevronLeft size={22} aria-hidden="true" />
+          </button>
+          <button aria-label="Opportunité suivante" onClick={() => scroll(1)}>
+            <ChevronRight size={22} aria-hidden="true" />
+          </button>
+        </div>
+      )}
       <div className="swipe-controls">
         <button
           className="swipe-choice pass"

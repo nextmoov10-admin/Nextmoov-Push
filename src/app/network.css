@@ -1,6 +1,6 @@
 /* Compatibility layer. The active visual system is foundation.css. */
 @layer legacy {
-/* NEXT MOVE / a football collection, with a direct search path. */
+/* NextMoov / a football collection, with a direct search path. */
 .network-page {
   max-width: 1240px;
   margin-inline: auto;
@@ -655,4 +655,34 @@
     }
   }
 }
+}
+
+/* « This contact no longer answers »: quiet, under the unlocked coordinates. */
+.contact-report {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+  color: #bdcbb1;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.contact-report label {
+  display: grid;
+  gap: 6px;
+}
+.contact-report textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 10px;
+  background: rgb(0 0 0 / 0.25);
+  color: #f4f5f3;
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+.contact-report [role="alert"] {
+  color: #ffc9c0;
 }

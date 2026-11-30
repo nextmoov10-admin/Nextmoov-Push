@@ -2,18 +2,53 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { ArrowUpRight, Coins, LogOut, Sparkles, UserRound } from "lucide-react";
+import { ArrowUpRight, LogOut, Sparkles, UserRound } from "lucide-react";
+import { MoveCoin } from "./move-coin";
 import { storedUser } from "@/lib/account";
 import { authError, getSupabase } from "@/lib/supabase";
 
 type AccountAction = "profile" | "wallet" | "plans";
 
-export function AuthEntry({
+/** The signed-in player, or null. Follows sign-in and sign-out. */
+function useAccountUser() {
+  const [user, setUser] = useState<User | null>(null);
+  useEffect(() => {
+    const client = getSupabase();
+    if (!client) return;
+    const { data } = client.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? storedUser()));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return user;
+}
+
+/** For a visitor only: the way in. A signed-in player uses the bubble of their account. */
+export function AuthEntry() {
+  const user = useAccountUser();
+  if (user) return null;
+  return (
+    <a className="auth-entry" href="/connexion/" aria-label="Se connecter ou créer un compte">
+      <UserRound size={18} />
+      <span>Connexion</span>
+    </a>
+  );
+}
+
+/**
+ * The bubble at the end of the bar. For a visitor it opens the profile; for a signed-in
+ * player it opens the account menu (profile, Moves, offers, sign out).
+ */
+export function AccountChip({
+  children,
+  title,
+  current,
   onAction,
 }: {
+  children: React.ReactNode;
+  title: string;
+  current: boolean;
   onAction: (action: AccountAction) => void;
 }) {
-  const [user, setUser] = useState<User | null>(null);
+  const user = useAccountUser();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -22,16 +57,8 @@ export function AuthEntry({
   const panelId = useId();
 
   useEffect(() => {
-    const client = getSupabase();
-    if (!client) return;
-    const { data } = client.auth.onAuthStateChange((_event, session) => {
-      const current = session?.user ?? storedUser();
-      setUser(current);
-      if (!current) setOpen(false);
-    });
-    return () => data.subscription.unsubscribe();
-  }, []);
-
+    if (!user) setOpen(false);
+  }, [user]);
   useEffect(() => {
     if (!open) return;
     function outside(event: PointerEvent) {
@@ -70,14 +97,15 @@ export function AuthEntry({
 
   if (!user)
     return (
-      <a
-        className="auth-entry"
-        href="/connexion/"
-        aria-label="Se connecter ou créer un compte"
+      <button
+        className="account-chip"
+        aria-label="Ouvrir mon profil"
+        title={title}
+        aria-current={current ? "page" : undefined}
+        onClick={() => onAction("profile")}
       >
-        <UserRound size={18} />
-        <span>Connexion</span>
-      </a>
+        {children}
+      </button>
     );
 
   return (
@@ -89,9 +117,10 @@ export function AuthEntry({
       }}
     >
       <button
-        className="auth-entry"
+        className="account-chip"
         ref={trigger}
         aria-label="Mon compte"
+        title={title}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => {
@@ -99,27 +128,18 @@ export function AuthEntry({
           setError("");
         }}
       >
-        <UserRound size={18} />
-        <span>Mon compte</span>
+        {children}
       </button>
       {open && (
-        <nav
-          id={panelId}
-          className="account-dropdown"
-          aria-label="Actions du compte"
-        >
+        <nav id={panelId} className="account-dropdown" aria-label="Actions du compte">
           <div className="account-dropdown-identity">
-            <span className="eyebrow">CONNECTÉ À NEXT MOVE</span>
+            <span className="eyebrow">CONNECTÉ À NEXTMOOV</span>
             <strong>{user.email}</strong>
           </div>
           {(
             [
-              {
-                action: "profile",
-                label: "Mon profil joueur",
-                icon: UserRound,
-              },
-              { action: "wallet", label: "Mes Moves", icon: Coins },
+              { action: "profile", label: "Mon profil joueur", icon: UserRound },
+              { action: "wallet", label: "Mes Moves", icon: MoveCoin },
               { action: "plans", label: "Les offres", icon: Sparkles },
             ] as const
           ).map(({ action, label, icon: Icon }) => (

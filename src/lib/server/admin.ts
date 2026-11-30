@@ -13,3 +13,21 @@ export function getAdmin(): SupabaseClient {
   });
   return client;
 }
+
+/**
+ * The database answers 1000 rows at most per request, whatever limit is asked.
+ * Reads the rest page by page; `page` must sort its rows so pages do not overlap.
+ */
+export async function everyRow<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+  max = 100_000,
+): Promise<T[]> {
+  const rows: T[] = [];
+  for (let from = 0; from < max; from += 1000) {
+    const { data, error } = await page(from, from + 999);
+    if (error) throw error;
+    rows.push(...(data ?? []));
+    if ((data ?? []).length < 1000) break;
+  }
+  return rows;
+}

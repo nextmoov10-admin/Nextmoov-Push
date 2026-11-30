@@ -12,6 +12,31 @@ const config: NextConfig = {
     const assets = [
       { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
     ];
+    // What the pages may load and where they may send: the site itself, the Supabase project
+    // (accounts, pictures of the catalogue) and nothing else. Inline scripts stay allowed, the
+    // framework writes some; what this closes is a script or a request towards another host.
+    // Pictures may come from any secure host: the admin previews logos found on clubs' sites.
+    const supabase = (() => {
+      try {
+        return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").origin;
+      } catch {
+        return "";
+      }
+    })();
+    const policy = [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https:",
+      "media-src 'self' blob:",
+      "font-src 'self' data:",
+      `connect-src 'self' ${supabase} ${supabase.replace(/^https/, "wss")}`.trim(),
+      "frame-src 'none'",
+      "frame-ancestors 'none'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join("; ");
     return [
       { source: "/images/:path*", headers: assets },
       { source: "/clubs/:path*", headers: assets },
@@ -20,6 +45,8 @@ const config: NextConfig = {
         headers: [
           { key: "Strict-Transport-Security", value: "max-age=31536000" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // Observed first: a violation is written in the browser's console and blocks nothing.
+          { key: process.env.CSP_ENFORCE === "1" ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only", value: policy },
         ],
       },
     ];

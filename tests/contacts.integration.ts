@@ -44,7 +44,8 @@ test("coordinates are absent from the catalogue sent to the browser", () => {
 });
 
 test("coordinates are given only after the unlock, to that player only", async () => {
-  const free = contacts.find((c) => c.cost === 0)!;
+  // Every contact costs one Move in the real catalogue: any second contact stands for « another one ».
+  const free = contacts.find((c) => c.cost === 0) ?? contacts[1];
   const paying = contacts.find((c) => c.cost > 0)!;
   const ids: string[] = [];
   const player = async () => {
@@ -53,6 +54,16 @@ test("coordinates are given only after the unlock, to that player only", async (
     const made = await service.auth.admin.createUser({ email, password, email_confirm: true });
     assert.ifError(made.error);
     ids.push(made.data.user!.id);
+    // The member area is for subscribers: the player has an active subscription.
+    const sub = await service.from("subscriptions").insert({
+      user_id: made.data.user!.id,
+      stripe_customer_id: `cus_test_${made.data.user!.id}`,
+      stripe_subscription_id: `sub_test_${made.data.user!.id}`,
+      plan: "starter",
+      status: "active",
+      current_period_end: new Date(Date.now() + 20 * 86_400_000).toISOString(),
+    });
+    assert.ifError(sub.error);
     const s = await anon.auth.signInWithPassword({ email, password });
     assert.ifError(s.error);
     return s.data.session!.access_token;
@@ -65,6 +76,9 @@ test("coordinates are given only after the unlock, to that player only", async (
     assert.equal((await ask(paying.id, token)).status, 403);
     assert.equal((await ask("inconnu", token)).status, 404);
 
+    // One Move to spend: no contact is free any more.
+    const ownId = ids[0];
+    assert.ifError((await service.rpc("credit_moves", { p_user: ownId, p_amount: 2, p_kind: "pack", p_reference: `test:${randomUUID()}`, p_label: "Test" })).error);
     const bought = await spend(
       new Request("http://x/api/spend", {
         method: "POST",

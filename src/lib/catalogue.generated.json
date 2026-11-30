@@ -22,7 +22,8 @@
     "U15",
     "U16",
     "U18"
-   ]
+   ],
+   "logo": "/clubs/racing-besancon.webp"
   },
   {
    "id": "thouars-foot-79",
@@ -44,7 +45,8 @@
    "city": "",
    "categories": [
     "U14"
-   ]
+   ],
+   "logo": "/clubs/fc-gueugnon.webp"
   },
   {
    "id": "grand-ouest-association-lyonnaise",
@@ -55,7 +57,8 @@
    "categories": [
     "U14",
     "U15"
-   ]
+   ],
+   "logo": "/clubs/grand-ouest-association-lyonnaise.webp"
   },
   {
    "id": "fc-mas-31",
@@ -102,7 +105,8 @@
    "city": "",
    "categories": [
     "U15"
-   ]
+   ],
+   "logo": "/clubs/ac-garona.webp"
   },
   {
    "id": "guipavas-coataudon-fc",
@@ -122,7 +126,8 @@
    "city": "",
    "categories": [
     "U14"
-   ]
+   ],
+   "logo": "/clubs/olympique-saint-quentin.webp"
   },
   {
    "id": "rc-lons-le-saunier",
@@ -144,7 +149,8 @@
    "categories": [
     "U14",
     "U16"
-   ]
+   ],
+   "logo": "/clubs/so-chatellerault.webp"
   },
   {
    "id": "us-orleans",
@@ -157,7 +163,8 @@
     "U15",
     "U16",
     "U18"
-   ]
+   ],
+   "logo": "/clubs/us-orleans.webp"
   },
   {
    "id": "aj-auxerre",
@@ -752,7 +759,8 @@
    "city": "Albi",
    "categories": [
     "U14"
-   ]
+   ],
+   "logo": "/clubs/albi-marssac-tarn-football-asptt.webp"
   },
   {
    "id": "angouleme-charente-fc",
@@ -764,7 +772,8 @@
     "U14",
     "U16",
     "U18"
-   ]
+   ],
+   "logo": "/clubs/angouleme-charente-fc.webp"
   },
   {
    "id": "arrats-gimone",
@@ -774,7 +783,8 @@
    "city": "",
    "categories": [
     "U18"
-   ]
+   ],
+   "logo": "/clubs/arrats-gimone.webp"
   },
   {
    "id": "as-beziers",
@@ -787,7 +797,8 @@
     "U15",
     "U16",
     "U18"
-   ]
+   ],
+   "logo": "/clubs/as-beziers.webp"
   },
   {
    "id": "as-fabregues",
@@ -842,7 +853,8 @@
    "categories": [
     "U14",
     "U15"
-   ]
+   ],
+   "logo": "/clubs/as-toulouse-lardenne.webp"
   },
   {
    "id": "as-toulouse-mirail",
@@ -863,7 +875,8 @@
    "categories": [
     "U14",
     "U18"
-   ]
+   ],
+   "logo": "/clubs/asptt-marseille.webp"
   },
   {
    "id": "auch-foot",
@@ -874,7 +887,8 @@
    "categories": [
     "U14",
     "U16"
-   ]
+   ],
+   "logo": "/clubs/auch-foot.webp"
   },
   {
    "id": "aurillac-football-club",
@@ -885,7 +899,8 @@
    "categories": [
     "U16",
     "U18"
-   ]
+   ],
+   "logo": "/clubs/aurillac-football-club.webp"
   },
   {
    "id": "avenir-sportif-rousson",
@@ -908,7 +923,8 @@
     "U15",
     "U16",
     "U18"
-   ]
+   ],
+   "logo": "/clubs/balma-sc.webp"
   },
   {
    "id": "blagnac-fc",
@@ -997,7 +1013,8 @@
    "categories": [
     "U14",
     "U16"
-   ]
+   ],
+   "logo": "/clubs/cs-bretigny-football.webp"
   },
   {
    "id": "es-bruges",
@@ -1030,7 +1047,8 @@
    "city": "",
    "categories": [
     "U14"
-   ]
+   ],
+   "logo": "/clubs/fc-3mtkd.webp"
   },
   {
    "id": "fc-annecy",
@@ -1053,7 +1071,8 @@
    "categories": [
     "U14",
     "U16"
-   ]
+   ],
+   "logo": "/clubs/fc-bassin-d-arcachon.webp"
   },
   {
    "id": "fc-bourgoin-jallieu",
@@ -1088,7 +1107,8 @@
     "U15",
     "U16",
     "U18"
-   ]
+   ],
+   "logo": "/clubs/fc-chalon.webp"
   },
   {
    "id": "fc-nantes",
@@ -1135,7 +1155,8 @@
     "U14",
     "U16",
     "U18"
-   ]
+   ],
+   "logo": "/clubs/fc-villefranche-beaujolais.webp"
   },
   {
    "id": "fcsr-haguenau",
@@ -1195,7 +1216,8 @@
     "U14",
     "U15",
     "U16"
-   ]
+   ],
+   "logo": "/clubs/montlucon-football.webp"
   },
   {
    "id": "montrouge-fc-92",
@@ -1207,7 +1229,8 @@
     "U14",
     "U15",
     "U18"
-   ]
+   ],
+   "logo": "/clubs/montrouge-fc-92.webp"
   },
   {
    "id": "nantes-la-mellinet",
@@ -1240,7 +1263,8 @@
     "U14",
     "U15",
     "U16"
-   ]
+   ],
+   "logo": "/clubs/pau-fc.webp"
   },
   {
    "id": "perigny-fc",
@@ -1261,7 +1285,8 @@
    "categories": [
     "U14",
     "U16"
-   ]
+   ],
+   "logo": "/clubs/qrm.webp"
   },
   {
    "id": "quevilly-rouen-metropole",
@@ -1272,7 +1297,8 @@
    "categories": [
     "U15",
     "U18"
-   ]
+   ],
+   "logo": "/clubs/quevilly-rouen-metropole.webp"
   },
   {
    "id": "rc-strasbourg-alsace",
@@ -1328,7 +1354,8 @@
    "categories": [
     "U14",
     "U16"
-   ]
+   ],
+   "logo": "/clubs/sc-bastia.webp"
   },
   {
    "id": "so-millau",
@@ -1380,7 +1407,8 @@
    "categories": [
     "U15",
     "U16"
-   ]
+   ],
+   "logo": "/clubs/stade-briochin.webp"
   },
   {
    "id": "stade-pessacais",
@@ -1390,7 +1418,8 @@
    "city": "",
    "categories": [
     "U14"
-   ]
+   ],
+   "logo": "/clubs/stade-pessacais.webp"
   },
   {
    "id": "tarbes-pyrenees-football",
@@ -1402,7 +1431,8 @@
     "U14",
     "U16",
     "U18"
-   ]
+   ],
+   "logo": "/clubs/tarbes-pyrenees-football.webp"
   },
   {
    "id": "trelissac-apfc",
@@ -1424,7 +1454,8 @@
    "city": "",
    "categories": [
     "U18"
-   ]
+   ],
+   "logo": "/clubs/troyes-municipal.webp"
   },
   {
    "id": "ua-niort-saint-florent",
@@ -1482,7 +1513,8 @@
    "categories": [
     "U14",
     "U18"
-   ]
+   ],
+   "logo": "/clubs/us-creteil-lusitanos.webp"
   },
   {
    "id": "vandoeuvre-us",

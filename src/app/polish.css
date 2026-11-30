@@ -13,7 +13,6 @@
 }
 .fut-card,
 .opportunity-fifa,
-.swipe-peek-title,
 .fifa-rating {
   --display: "Barlow Condensed", "Arial Narrow", sans-serif;
 }
@@ -1224,7 +1223,6 @@ dialog .opportunity-deadline strong,
 .skin-choice span,
 .completion-circle span,
 .profile-disclaimer,
-.swipe-caption span,
 .eyebrow,
 .nm-dashboard .stat-strip span,
 .guide-card span,
@@ -2494,4 +2492,1763 @@ dialog.modal {
 }
 .pack-tile .pack-bonus.is-empty {
   color: var(--muted);
+}
+
+/* ---------- Rareté et compatibilité des clubs ---------- */
+.club-card {
+  --tone: 150 158 155;
+  position: relative;
+  border-color: rgb(var(--tone) / 0.38);
+  background:
+    linear-gradient(180deg, rgb(var(--tone) / 0.1), transparent 46%),
+    var(--card, var(--surface));
+  box-shadow: 0 0 0 1px rgb(var(--tone) / 0.06), 0 18px 40px -26px rgb(var(--tone) / 0.55);
+}
+.club-card.rarity-uncommon { --tone: 40 240 65; }
+.club-card.rarity-rare { --tone: 64 168 255; }
+.club-card.rarity-epic { --tone: 170 110 255; }
+.club-card.rarity-legendary {
+  --tone: 245 197 66;
+  border-color: rgb(245 197 66 / 0.7);
+  background:
+    linear-gradient(160deg, rgb(245 197 66 / 0.2), transparent 38%),
+    linear-gradient(340deg, rgb(245 197 66 / 0.08), transparent 30%),
+    var(--card, var(--surface));
+}
+@media (hover: hover) {
+  .club-card:hover {
+    border-color: rgb(var(--tone) / 0.85);
+  }
+}
+.club-card-top {
+  position: relative;
+}
+.club-card-top .club-card-art {
+  place-items: center start;
+  padding-left: 22px;
+  background:
+    radial-gradient(60% 90% at 30% 50%, rgb(var(--tone) / 0.2), transparent 72%),
+    linear-gradient(90deg, transparent 49.8%, rgb(255 255 255 / 0.07) 49.8%, rgb(255 255 255 / 0.07) 50.2%, transparent 50.2%),
+    #0c0f0e;
+}
+.club-card-top .club-card-art::before {
+  left: 30%;
+}
+.club-card-badges {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.rarity {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.rarity-stars {
+  display: flex;
+  gap: 2px;
+}
+.rarity-stars svg {
+  width: 15px;
+  height: 15px;
+  fill: rgb(255 255 255 / 0.14);
+}
+.rarity-stars svg.is-on {
+  fill: rgb(var(--tone));
+  filter: drop-shadow(0 0 4px rgb(var(--tone) / 0.6));
+}
+.rarity-label {
+  padding: 1px 9px;
+  border: 1px solid rgb(var(--tone) / 0.55);
+  border-radius: 999px;
+  background: rgb(var(--tone) / 0.14);
+  color: rgb(var(--tone));
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.club-card.rarity-common .rarity-label {
+  color: #c9cfcd;
+}
+.match-gauge {
+  display: grid;
+  justify-items: center;
+  line-height: 1;
+}
+.match-gauge svg {
+  width: 64px;
+  height: 38px;
+  overflow: visible;
+}
+.match-gauge path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 6;
+}
+.match-track {
+  stroke: rgb(255 255 255 / 0.12);
+}
+.match-fill {
+  stroke: var(--green);
+}
+.match-gauge.is-mid .match-fill { stroke: #c8e84a; }
+.match-gauge.is-low .match-fill { stroke: #f0a540; }
+.match-gauge strong {
+  margin-top: -20px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.match-gauge small {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.match-gauge.is-empty {
+  max-width: 100px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.match-gauge.is-lg svg {
+  width: 92px;
+  height: 54px;
+}
+.match-gauge.is-lg strong {
+  margin-top: -28px;
+  font-size: 20px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .match-fill {
+    animation: match-fill 0.9s var(--ease-move, ease-out) both;
+  }
+  @keyframes match-fill {
+    from { stroke-dasharray: 0 100; }
+  }
+}
+
+/* ---------- Réseau : bascule Clubs / Agents ---------- */
+.network-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.network-header .network-owned {
+  justify-self: end;
+}
+.network-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #2c3130;
+  border-radius: 999px;
+  background: rgb(8 10 9 / 0.7);
+}
+.network-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 136px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: 700 15px/1 "Manrope", sans-serif;
+  cursor: pointer;
+  transition: color 0.18s, background 0.18s, border-color 0.18s;
+}
+.network-switch button[aria-pressed="true"] {
+  border-color: rgb(40 240 65 / 0.6);
+  background: rgb(40 240 65 / 0.14);
+  color: var(--text);
+  box-shadow: 0 0 22px -6px rgb(40 240 65 / 0.55);
+}
+.network-switch button[aria-pressed="true"] svg {
+  color: var(--green);
+}
+.network-switch button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .network-switch button:hover:not([aria-pressed="true"]) {
+    color: var(--text);
+  }
+}
+.network-agents-soon > svg {
+  color: var(--green);
+}
+@media (max-width: 760px) {
+  .network-header {
+    grid-template-columns: 1fr auto;
+  }
+  .network-switch {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .network-switch button {
+    min-width: 0;
+  }
+}
+
+/* ---------- Page club : rareté, compatibilité, bandes ---------- */
+.club-header {
+  --tone: 40 240 65;
+}
+.club-header.rarity-common { --tone: 150 158 155; }
+.club-header.rarity-rare { --tone: 64 168 255; }
+.club-header.rarity-epic { --tone: 170 110 255; }
+.club-header.rarity-legendary { --tone: 245 197 66; }
+.club-header {
+  border-color: rgb(var(--tone) / 0.45);
+  background:
+    radial-gradient(70% 170% at 100% 0%, rgb(var(--tone) / 0.18), transparent 66%),
+    var(--card);
+}
+.club-header .rarity {
+  justify-items: start;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.club-match {
+  display: grid;
+  place-items: center;
+  padding: 0 4px 0 22px;
+  border-left: 1px solid #2c3130;
+}
+.club-match-note {
+  margin: 10px 4px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.club-bands {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+.team-band {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid #2c3130;
+  border-left: 4px solid var(--green);
+  border-radius: 18px;
+  background:
+    linear-gradient(90deg, rgb(40 240 65 / 0.07), transparent 40%),
+    var(--card, var(--surface));
+}
+.team-band.is-empty {
+  border-left-color: #3a403e;
+  background: rgb(15 18 17 / 0.6);
+}
+.team-band-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 18px;
+  border-right: 1px solid #232827;
+}
+.team-band-head > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--green);
+}
+.team-band.is-empty .team-band-head > svg {
+  color: var(--muted);
+}
+.team-band-head h3 {
+  margin: 0;
+  font: 800 18px/1.2 "Manrope", sans-serif;
+  letter-spacing: -0.015em;
+}
+.team-band-head p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.team-band {
+  position: relative;
+}
+.team-band-body {
+  min-width: 0;
+}
+.team-band-track {
+  display: flex;
+  gap: 10px;
+  padding: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: #2c3130 transparent;
+}
+.team-band-track:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+.team-band-track > * {
+  flex: 0 0 240px;
+  scroll-snap-align: start;
+}
+.team-band-missing {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 16px;
+  border: 1px dashed #343a38;
+  border-radius: 14px;
+  background: rgb(8 10 9 / 0.4);
+  color: var(--muted);
+}
+.team-band-missing .role-mark {
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px #343a38;
+  color: #8d9592;
+}
+.team-band-missing strong {
+  color: #c9cfcd;
+  font-size: 15px;
+}
+.team-band-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  font-size: 12px;
+  font-weight: 600;
+}
+.team-band-arrows {
+  position: absolute;
+  left: 18px;
+  bottom: 16px;
+  display: none;
+  gap: 6px;
+}
+@media (hover: hover) and (min-width: 761px) {
+  .team-band-arrows {
+    display: flex;
+  }
+  .team-band-head {
+    padding-bottom: 54px;
+  }
+}
+.team-band-arrows button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #2c3130;
+  border-radius: 50%;
+  background: #0f1211;
+  color: var(--text);
+  cursor: pointer;
+}
+.team-band-arrows button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+@media (max-width: 760px) {
+  .team-band {
+    grid-template-columns: 1fr;
+  }
+  .team-band-head {
+    padding: 14px 16px 0;
+    border-right: 0;
+  }
+  .team-band-track > * {
+    flex-basis: min(240px, 78%);
+  }
+  .club-match {
+    padding: 14px 0 0;
+    border-left: 0;
+  }
+}
+.club-header .rarity {
+  display: flex;
+  align-items: center;
+}
+/* Inside a band, club and category are already known: keep the card short. */
+.team-band .connection-level,
+.team-band .connection-facts li:first-child {
+  display: none;
+}
+.team-band .connection-card {
+  gap: 10px;
+}
+
+/* Team door to /admin: in the side menu, and on the profile where that menu is hidden. */
+a.nav-item {
+  text-decoration: none;
+  color: inherit;
+}
+.phone-entry {
+  display: none;
+  text-decoration: none;
+}
+.page-heading + .account-progression {
+  align-items: center;
+  margin-bottom: 18px;
+  padding: 16px 20px;
+}
+.page-heading + .account-progression small {
+  font-size: 12px;
+}
+
+/* ================= Member area changes of 2026-11-25 ================= */
+/* A whole club or contact card answers the tap: its button covers it. */
+.club-card,
+.connection-card {
+  position: relative;
+  cursor: pointer;
+}
+.club-card .connection-open::after,
+.connection-card .connection-open::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: inherit;
+}
+.club-card:has(.connection-open:focus-visible),
+.connection-card:has(.connection-open:focus-visible) {
+  outline: 2px solid var(--accent, #28f041);
+  outline-offset: 3px;
+}
+.club-card .connection-open:focus-visible,
+.connection-card .connection-open:focus-visible {
+  outline: 0;
+}
+
+/* Opportunities stay closed until the profile is complete. */
+.opp-gate {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  max-width: 560px;
+  margin: clamp(24px, 6vw, 64px) auto;
+  padding: clamp(24px, 4vw, 40px);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 22px;
+  background: #111413;
+  text-align: center;
+}
+.opp-gate-ring {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background:
+    radial-gradient(#111413 0 60%, transparent 61%),
+    conic-gradient(#28f041 var(--progress), rgb(255 255 255 / 0.12) 0);
+}
+.opp-gate-ring strong {
+  font-size: 20px;
+}
+.opp-gate h2 {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.opp-gate p {
+  margin: 0;
+  color: #b9beba;
+  line-height: 1.5;
+}
+.home-progress.is-open {
+  border-color: rgb(40 240 65 / 0.6);
+  background: rgb(40 240 65 / 0.1);
+}
+.home-progress.is-open > svg {
+  margin-left: auto;
+  color: #28f041;
+}
+
+/* How well a contact fits the player, beside its access level. */
+.connection-fit {
+  margin-left: auto;
+  padding: 3px 9px;
+  border: 1px solid rgb(40 240 65 / 0.35);
+  border-radius: 999px;
+  color: #b8ffc1;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Home: the Académie, under the player card. */
+.academy-card {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 0 0 20px;
+  border: 1px solid rgb(40 240 65 / 0.5);
+  border-radius: 18px;
+  background: #0f1211;
+  box-shadow: 0 0 60px -30px rgb(40 240 65 / 0.7);
+  overflow: hidden;
+}
+.academy-art {
+  position: relative;
+  aspect-ratio: 16 / 8;
+}
+.academy-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+}
+.academy-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 35%, #0f1211);
+}
+.academy-card h2 {
+  margin: -34px 20px 0;
+  position: relative;
+  font-size: 24px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.academy-card h2 span {
+  display: block;
+  color: #28f041;
+  font-style: italic;
+}
+.academy-card ul {
+  display: grid;
+  gap: 0;
+  margin: 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.academy-card li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  color: #e9ebe8;
+  font-size: 15px;
+}
+.academy-card li svg {
+  flex: none;
+  color: #28f041;
+}
+.academy-card .button {
+  justify-self: stretch;
+  justify-content: center;
+  margin: 4px 20px 0;
+  text-decoration: none;
+}
+
+/* Behind the lock, the real page shows through, blurred, so the player sees what completing the profile opens. */
+.opp-locked {
+  position: relative;
+}
+.opp-locked.has-back {
+  display: grid;
+  min-height: 560px;
+  overflow: hidden;
+  border-radius: 22px;
+}
+.opp-locked.has-back > * {
+  grid-area: 1 / 1;
+}
+.opp-locked-back {
+  max-height: 760px;
+  overflow: hidden;
+  filter: blur(6px);
+  opacity: 0.9;
+  pointer-events: none;
+  user-select: none;
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+.opp-locked.has-back .opp-gate {
+  position: relative;
+  z-index: 1;
+  align-self: start;
+  margin-top: clamp(28px, 7vw, 72px);
+  margin-bottom: 28px;
+  width: calc(100% - 32px);
+  background: rgb(17 20 19 / 0.8);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(10px);
+}
+
+/* The favourites section of Mes démarches, reached from the opportunities page. */
+.journey-anchor {
+  scroll-margin-top: 84px;
+}
+
+/* The subscription, always in the top bar: take one, move up, or see it running. */
+.plan-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgb(40 240 65 / 0.55);
+  border-radius: 8px;
+  background: rgb(40 240 65 / 0.12);
+  color: var(--green);
+  font-size: 13px;
+  white-space: nowrap;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.plan-chip:hover {
+  border-color: var(--green);
+  background: rgb(40 240 65 / 0.2);
+}
+.plan-chip strong {
+  font-weight: 700;
+}
+.plan-chip.is-active {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+.plan-chip.is-active:hover {
+  border-color: var(--green);
+}
+.plan-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 3px rgb(40 240 65 / 0.18);
+}
+.plan-chip span {
+  padding-left: 8px;
+  border-left: 1px solid rgb(255 255 255 / 0.16);
+  color: var(--green);
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .topbar .topbar-actions {
+    gap: 8px;
+  }
+  .plan-chip {
+    min-height: 44px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .plan-chip span,
+  .plan-chip svg {
+    display: none;
+  }
+  /* The coin says what the number counts, and the level stays on the profile:
+     their room goes to the subscription. */
+  .topbar .wallet-button > span,
+  .topbar .account-level {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .topbar .topbar-actions {
+    gap: 5px;
+  }
+  .topbar .mobile-brand img {
+    width: 58px;
+    height: auto;
+  }
+  .plan-chip {
+    padding: 0 7px;
+  }
+  .topbar .wallet-button {
+    padding: 0 7px;
+    gap: 5px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Offers and Moves windows, laid out as the prices of the sales page:
+   one line of copy, a large price, contacts before Moves, one clear button.
+   ------------------------------------------------------------------ */
+.nm-offers,
+.nm-wallet {
+  display: grid;
+  gap: 18px;
+  padding: clamp(22px, 3vw, 34px);
+}
+.nm-offers-head {
+  display: grid;
+  gap: 6px;
+  padding-right: 52px;
+}
+.nm-offers-head h2,
+.nm-wallet h2 {
+  margin: 0;
+  font: 800 clamp(26px, 3vw, 34px) / 1.08 "Manrope", sans-serif;
+  letter-spacing: -0.035em;
+}
+.nm-offers-head p {
+  margin: 0;
+  color: #b9beba;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.nm-plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+.nm-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 20px;
+  background: #101312;
+}
+.nm-plan.is-advised {
+  border-color: rgb(40 240 65 / 0.7);
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgb(40 240 65 / 0.16), transparent 70%),
+    #0c0f0e;
+  box-shadow: 0 18px 60px rgb(40 240 65 / 0.12);
+}
+.nm-plan.is-current:not(.is-advised) {
+  border-color: rgb(255 255 255 / 0.32);
+}
+.nm-plan > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 26px;
+}
+.nm-plan h3 {
+  margin: 0;
+  font: 700 19px/1.2 "Manrope", sans-serif;
+  letter-spacing: -0.02em;
+}
+.nm-plan-advised,
+.nm-plan-current {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.nm-plan-advised {
+  background: var(--green);
+  color: #06140a;
+}
+.nm-plan-current {
+  border: 1px solid rgb(255 255 255 / 0.28);
+  color: #e6e9e6;
+}
+.nm-plan-copy {
+  margin: -6px 0 0;
+  color: #b9beba;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.nm-plan-price {
+  margin: 6px 0 0;
+  font: 800 clamp(34px, 3.2vw, 44px) / 1 "Manrope", sans-serif;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.nm-plan-price small {
+  color: #b9beba;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.nm-plan-moves {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.055);
+}
+.nm-plan-moves p {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  margin: 0;
+  flex: 1;
+}
+.nm-plan-moves strong {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.nm-plan-moves small {
+  color: #b9beba;
+  font-size: 13px;
+}
+.nm-plan-moves > span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: #d5d9d5;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.nm-plan ul {
+  display: grid;
+  gap: 10px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+  align-content: start;
+}
+.nm-plan li {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 10px;
+  align-items: start;
+  color: #e6e9e6;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.nm-plan li svg {
+  margin-top: 2px;
+  color: var(--green);
+}
+.nm-plan li.is-off,
+.nm-plan li.is-off svg {
+  color: #8d938f;
+}
+.nm-plan .nm-plan-cta {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  justify-content: center;
+}
+.nm-plan-running {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  margin: 6px 0 0;
+  border-radius: 10px;
+  background: rgb(40 240 65 / 0.1);
+  color: var(--green);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* The free offer is a line under the three, not a fourth card. */
+.nm-plan.nm-plan-free {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  background: transparent;
+}
+.nm-plan-free h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+}
+.nm-plan-free p {
+  margin: 4px 0 0;
+  color: #b9beba;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.nm-plan-free .button {
+  flex: none;
+}
+
+/* Top-ups: what you get on the left, what it costs on the right. */
+.nm-packs {
+  display: grid;
+  gap: 12px;
+}
+.nm-packs-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.nm-packs-head h3,
+.nm-ledger h3 {
+  margin: 0;
+  font: 700 17px/1.2 "Manrope", sans-serif;
+  letter-spacing: -0.02em;
+}
+.nm-packs-head span {
+  color: #b9beba;
+  font-size: 13px;
+}
+.nm-pack-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.nm-wallet .nm-pack-list {
+  grid-template-columns: 1fr;
+}
+.nm-pack {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 12px 14px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 14px;
+  background: #101312;
+  color: var(--text);
+  text-align: left;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.15s;
+}
+.nm-pack:hover:not(:disabled) {
+  border-color: var(--green);
+  background: #131816;
+}
+.nm-pack:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.nm-pack:disabled {
+  opacity: 0.6;
+}
+.nm-pack.is-best {
+  border-color: rgb(40 240 65 / 0.55);
+}
+.nm-pack-what {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.nm-pack-what strong {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.nm-pack-what small {
+  color: #b9beba;
+  font-size: 13px;
+}
+.nm-pack-what small.is-bonus {
+  color: var(--green);
+  font-weight: 600;
+}
+.nm-pack-price {
+  flex: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.08);
+  font-weight: 800;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nm-pack.is-best .nm-pack-price {
+  background: var(--green);
+  color: #06140a;
+}
+.nm-pack em {
+  position: absolute;
+  top: -9px;
+  left: 14px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #06140a;
+  font-size: 11px;
+  font-weight: 800;
+  font-style: normal;
+}
+
+/* The running subscription. */
+.nm-sub {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid rgb(40 240 65 / 0.4);
+  border-radius: 16px;
+  background: rgb(40 240 65 / 0.07);
+}
+.nm-sub > i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 4px rgb(40 240 65 / 0.18);
+}
+.nm-sub > div {
+  flex: 1;
+  min-width: 0;
+}
+.nm-sub small {
+  display: block;
+  color: #b9beba;
+  font-size: 12px;
+}
+.nm-sub strong {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.nm-sub p {
+  margin: 2px 0 0;
+  color: #d5d9d5;
+  font-size: 14px;
+}
+.nm-sub.is-late {
+  border-color: rgb(255 176 32 / 0.6);
+  background: rgb(255 176 32 / 0.08);
+}
+.nm-sub.is-late > i {
+  background: #ffb020;
+  box-shadow: 0 0 0 4px rgb(255 176 32 / 0.2);
+}
+
+/* The wallet: the balance and the stack of Moves of the sales page. */
+.nm-wallet .eyebrow {
+  margin-bottom: -10px;
+}
+.nm-wallet-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 132px;
+  padding: 18px 22px;
+  border: 1px solid rgb(40 240 65 / 0.35);
+  border-radius: 20px;
+  background:
+    radial-gradient(80% 140% at 100% 50%, rgb(40 240 65 / 0.2), transparent 70%),
+    #0c0f0e;
+  overflow: hidden;
+}
+.nm-wallet-hero > p {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.nm-wallet-hero strong {
+  color: var(--text);
+  font: 800 clamp(52px, 9vw, 68px) / 0.95 "Manrope", sans-serif;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.nm-wallet-hero span {
+  color: #b9beba;
+  font-size: 14px;
+}
+.nm-wallet-hero img {
+  flex: none;
+  width: clamp(110px, 30%, 150px);
+  height: auto;
+  filter: drop-shadow(0 12px 24px rgb(40 240 65 / 0.25));
+}
+.nm-wallet-missing {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgb(255 176 32 / 0.1);
+  color: #ffd27a;
+  font-weight: 700;
+  font-size: 14px;
+}
+.nm-wallet-note {
+  margin: -8px 0 0;
+  color: #b9beba;
+  font-size: 13px;
+  text-align: center;
+}
+.nm-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px dashed rgb(255 255 255 / 0.18);
+  border-radius: 14px;
+}
+.nm-nudge p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  color: #b9beba;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.nm-nudge strong {
+  color: var(--text);
+  font-size: 14px;
+}
+.nm-nudge .button {
+  flex: none;
+}
+.nm-ledger {
+  display: grid;
+  gap: 8px;
+}
+.nm-ledger ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nm-ledger li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  font-size: 14px;
+}
+.nm-ledger li span {
+  display: grid;
+  gap: 2px;
+}
+.nm-ledger li small {
+  color: #8d938f;
+  font-size: 12px;
+}
+.nm-ledger li strong {
+  font-variant-numeric: tabular-nums;
+}
+.nm-ledger li strong.is-credit {
+  color: var(--green);
+}
+.nm-ledger .muted {
+  margin: 0;
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .nm-plans,
+  .nm-pack-list {
+    grid-template-columns: 1fr;
+  }
+  /* On a phone the recommended offer comes first. */
+  .nm-plan.is-advised {
+    order: -1;
+  }
+  .nm-plan {
+    padding: 20px;
+  }
+}
+@media (max-width: 560px) {
+  .nm-plan.nm-plan-free,
+  .nm-nudge,
+  .nm-sub {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .nm-sub > i {
+    display: none;
+  }
+  .nm-plan-free .button,
+  .nm-nudge .button,
+  .nm-sub .button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Alignment pass of 27 November: what the full review turned up.
+   ------------------------------------------------------------------ */
+/* Contact cards: the access label and the fit no longer touch on a narrow card. */
+.connection-head {
+  gap: 6px;
+}
+.connection-card .connection-access,
+.connection-card .connection-fit {
+  padding: 3px 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+/* Guides: the lock or the "read" line sits on the reading time, whatever the length of the text above. */
+.guide-card .guide-locked,
+.guide-card .guide-read {
+  margin-top: auto;
+}
+.guide-card .guide-locked + div,
+.guide-card .guide-read + div {
+  margin-top: 6px;
+}
+@media (max-width: 900px) {
+  /* Title and its button on one line, the sentence under them on the full width. */
+  .page-heading.has-switch > div:first-child {
+    display: contents;
+  }
+  .page-heading.has-switch h1 {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+  .page-heading.has-switch > .button,
+  .page-heading.has-switch > .network-owned {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+  .page-heading.has-switch > div:first-child > p {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0;
+  }
+  .page-heading.has-switch .network-switch {
+    grid-row: 3;
+  }
+}
+@media (max-width: 640px) {
+  /* The profile ring keeps room for its word. */
+  .profile-intro .completion-circle,
+  .completion-circle {
+    width: 90px;
+    height: 90px;
+  }
+  .completion-circle > span {
+    font-size: 12px;
+    margin-top: 1px;
+  }
+}
+
+@media (max-width: 700px) {
+  /* Le Réseau: title and "Mes contacts" on one line, the sentence under them on the full width. */
+  .network-page .network-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 10px 12px;
+    min-height: 0;
+  }
+  .network-page .network-header-copy {
+    display: contents;
+  }
+  .network-page .network-header h1 {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+  }
+  .network-page .network-header .network-owned {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    position: static;
+  }
+  .network-page .network-header p {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: none;
+  }
+  .network-page .network-header .network-switch {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+}
+
+/* Onboarding of a player who signed up directly: the questions of the public path, in a window. */
+.quick-start {
+  display: grid;
+  gap: 0;
+}
+.quick-start-step {
+  margin: 0 0 8px;
+  /* Clear of the closing button in the corner. */
+  padding-right: 56px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.modal-content.quick-start h2 {
+  margin: 0 0 10px;
+  padding-right: 56px;
+}
+.quick-start-lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.quick-start-options {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+.quick-start-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  padding: 0 18px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 12px;
+  background: none;
+  color: #f4f5f3;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.quick-start-options button svg {
+  color: #6b726e;
+}
+.quick-start-options button:hover {
+  border-color: rgb(255 255 255 / 0.4);
+  background: rgb(255 255 255 / 0.05);
+}
+.quick-start-recap {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 24px;
+  padding: 0;
+  list-style: none;
+  color: #d5d9d5;
+  font-size: 15px;
+}
+.quick-start-recap li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.quick-start-recap svg {
+  color: var(--green);
+}
+.quick-start-cta {
+  width: 100%;
+  min-height: 52px;
+}
+.quick-start-back {
+  justify-self: center;
+  min-height: 44px;
+  margin-top: 8px;
+}
+@media (max-width: 640px) {
+  .modal-content.quick-start {
+    padding: 24px 18px;
+  }
+}
+
+/* Under an unlocked contact: a first message ready to send, and the way to the Vestiaire. */
+.message-tip {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: left;
+  position: relative;
+}
+.message-tip-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.message-tip h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.message-tip-lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.message-tip-kinds {
+  display: inline-flex;
+  gap: 4px;
+  justify-self: start;
+  padding: 4px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+}
+.message-tip-kinds button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.message-tip-kinds button[aria-pressed="true"] {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.message-tip-text textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 220px;
+  padding: 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: rgb(0 0 0 / 0.25);
+  color: #e9eee5;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+  resize: vertical;
+}
+.message-tip-text textarea:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.message-tip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.message-tip-actions .button {
+  flex: 1 1 180px;
+  min-height: 48px;
+  justify-content: center;
+  gap: 8px;
+}
+.message-tip-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  margin-top: 4px;
+  padding: 12px 16px;
+  border: 1px solid rgb(40 240 65 / 0.3);
+  border-radius: 12px;
+  background: var(--green-soft);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+.message-tip-more strong {
+  display: block;
+  color: var(--green);
+  font-size: 15px;
+}
+.message-tip-more svg {
+  flex-shrink: 0;
+  color: var(--green);
+}
+.message-tip-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.message-tip-text {
+  position: relative;
+  display: block;
+}
+
+/* Agents' agencies: the club card and page, with players and championships instead of teams. */
+.club-card.is-agency {
+  border-color: rgb(40 240 65 / 0.22);
+}
+.agency-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  border: 1px solid rgb(40 240 65 / 0.35);
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.agency-players {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.agency-players strong {
+  color: #f4f5f3;
+  font-variant-numeric: tabular-nums;
+}
+.championship-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.championship-badges li {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.06);
+  overflow: hidden;
+}
+.championship-badges img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.championship-badges span {
+  color: #e9eee5;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.agency-championships {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  text-align: center;
+}
+.agency-championships small {
+  max-width: 180px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.agency-championships .championship-badges {
+  justify-content: center;
+}
+.agency-championships .championship-badges li {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+}
+.agency-championships .championship-badges img {
+  width: 46px;
+  height: 46px;
+}
+.club-header.is-agency {
+  border-color: rgb(40 240 65 / 0.25);
+}
+
+/* The door of the member area, for who is not a subscriber. */
+.member-gate {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg, #0b0d0c);
+  color: #f4f5f3;
+}
+.member-gate-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.member-gate-top img {
+  display: block;
+  width: auto;
+  height: 38px;
+}
+.member-gate-top .text-button {
+  min-height: 44px;
+}
+.member-gate-main {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 40px 16px 64px;
+  box-sizing: border-box;
+  text-align: center;
+}
+.member-gate-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgb(40 240 65 / 0.35);
+  border-radius: 16px;
+  background: var(--green-soft);
+  color: var(--green);
+}
+.member-gate-main h1 {
+  margin: 18px auto 10px;
+  max-width: 640px;
+  font-size: clamp(28px, 5vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.member-gate-lead {
+  margin: 0 auto 28px;
+  max-width: 560px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.member-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.member-gate-actions .button {
+  min-height: 52px;
+  padding: 0 24px;
+}
+.member-gate-note {
+  margin: 22px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+.member-gate-note a {
+  color: var(--green);
+}
+.member-gate-main .nm-offers,
+.member-gate-main .billing-notice {
+  text-align: left;
+}
+
+/* ================= Club emblems of 2026-11-29: cut out, and one for every club ============== */
+/* A logo stands on the page itself: no white tile. A soft light behind keeps dark logos readable. */
+.club-crest.club-crest.has-logo {
+  overflow: visible;
+  padding: 0;
+  border-radius: 0;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.06) 62%, transparent 76%);
+  box-shadow: none;
+}
+.club-crest.club-crest.has-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.55));
+}
+/* No logo yet: a shield in the club's own colour, with its initials. */
+.club-crest.club-crest.is-drawn {
+  position: relative;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.5));
+}
+.club-crest.is-drawn::before,
+.club-crest.is-drawn::after {
+  content: "";
+  position: absolute;
+  clip-path: polygon(50% 0, 96% 12%, 96% 56%, 50% 100%, 4% 56%, 4% 12%);
+}
+.club-crest.is-drawn::before {
+  inset: 2%;
+  background: rgb(255 255 255 / 0.85);
+}
+.club-crest.is-drawn::after {
+  inset: 6%;
+  background:
+    linear-gradient(115deg, transparent 49%, rgb(255 255 255 / 0.1) 50%, transparent 51%),
+    linear-gradient(160deg, hsl(var(--crest-hue) 62% 40%), hsl(var(--crest-hue) 70% 20%));
+}
+.club-crest.is-drawn > span {
+  position: relative;
+  z-index: 1;
+  margin-top: -12%;
+  color: #fff;
+  font-size: 0.82em;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+}
+.club-crest.club-crest.is-drawn > span {
+  display: block;
+}
+
+/* ================= Ground of the member area, 2026-11-29: still and plain ================= */
+.pitch-backdrop.pitch-backdrop {
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgb(255 255 255 / 0.035), transparent 60%),
+    linear-gradient(180deg, #0b0d0c, #080a09);
+}
+.pitch-backdrop .pb-glow {
+  animation: none;
+  transform: none;
+}
+.pitch-backdrop .pb-glow-a {
+  background: radial-gradient(closest-side, rgb(40 240 65 / 0.1), transparent);
+}
+.pitch-backdrop .pb-glow-b {
+  background: radial-gradient(closest-side, rgb(40 240 65 / 0.06), transparent);
+}
+
+/* Home: once the profile is complete, the tile says so in one calm line (2026-11-29). */
+.home-progress.is-open {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+}
+.home-progress.is-open strong {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.home-progress.is-open > span:nth-child(2) {
+  font-size: 14px;
+  line-height: 1.35;
+}
+.home-progress.is-open > svg {
+  margin-left: 0;
+}
+.opportunity-card {
+  cursor: pointer;
+}
+
+/* A link inside a sentence is told by more than its colour. */
+.member-gate-note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

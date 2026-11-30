@@ -35,6 +35,9 @@ export const plans: Record<
   },
 };
 
+/** One Move unlocks one contact, whoever it is. */
+export const CONTACT_MOVES = 1;
+
 /**
  * Top-ups. `moves` is what the webhook credits, bonus included; `bonus` is the
  * part offered on top of 1 Move per euro. Bonuses stay below Starter's rate
@@ -77,3 +80,16 @@ export function hasLockerAccess(
     plans[plan].lockerAccess
   );
 }
+
+/** One line per offer, the same on the sales page and in the offers window. */
+export const planCopy: Record<PlanId, string> = {
+  starter: "Pour contacter tes premiers clubs.",
+  medium: "Pour démarcher chaque mois, bien préparé.",
+  premium: "Pour viser large et multiplier les portes.",
+};
+/** What every subscription gives, whatever the offer. */
+export const planIncluded = [
+  "Tous les clubs du Réseau",
+  "Ta carte joueur et ton CV à télécharger",
+  "Le suivi de tes démarches",
+];

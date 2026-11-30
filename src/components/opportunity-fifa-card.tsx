@@ -7,6 +7,9 @@ const positionCodes: Record<string, string> = {
   Défenseur: "DEF",
   Gardien: "GB",
   "Tous postes": "TOUS",
+  Attaquant: "ATT",
+  Ailier: "AIL",
+  Latéral: "LAT",
 };
 
 function positionCode(position: string) {
@@ -19,7 +22,10 @@ export function OpportunityFifaCard({
   saved,
   onSave,
   onOpen,
+  peek = false,
 }: {
+  /** A neighbour of the current card in the deck: same look, nothing to act on. */
+  peek?: boolean;
   opp: Opportunity;
   now: number | null;
   saved: boolean;
@@ -27,7 +33,7 @@ export function OpportunityFifaCard({
   onOpen: () => void;
 }) {
   return (
-    <article className="opportunity-card opportunity-fifa">
+    <article className={peek ? "opportunity-fifa" : "opportunity-card opportunity-fifa"} onClick={peek ? undefined : onOpen}>
       <div className="fifa-inner">
         <div className="fifa-art">
           <img src={opp.image} width={1100} height={733} alt="" />
@@ -40,7 +46,10 @@ export function OpportunityFifaCard({
             className={`save-button ${saved ? "saved" : ""}`}
             aria-label={`${saved ? "Retirer" : "Ajouter"} ${opp.club} ${saved ? "des" : "aux"} favoris`}
             aria-pressed={saved}
-            onClick={onSave}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSave();
+            }}
           >
             <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
           </button>
@@ -70,44 +79,12 @@ export function OpportunityFifaCard({
             </div>
           </dl>
           <OpportunityDeadline closesAt={opp.closesAt} now={now} />
-          <button className="fifa-details" onClick={onOpen}>
+          <button className="fifa-details">
             Découvrir
             <ArrowUpRight size={15} />
           </button>
         </div>
       </div>
     </article>
-  );
-}
-
-/** A decorative neighbour, peeking out behind the current card. */
-export function OpportunityPeek({
-  opp,
-  side,
-}: {
-  opp: Opportunity;
-  side: "left" | "right";
-}) {
-  return (
-    <div className={`swipe-peek ${side}`} aria-hidden="true">
-      <div className="fifa-inner">
-        <div className="fifa-art">
-          <img src={opp.image} width={1100} height={733} alt="" />
-          <div className="fifa-rating">
-            <strong>{opp.cost}</strong>
-            <small>{opp.cost > 1 ? "MOVES" : "MOVE"}</small>
-            <span>{positionCode(opp.position)}</span>
-          </div>
-        </div>
-        <div className="fifa-body">
-          <span className="fifa-type">
-            <i />
-            {opp.type}
-          </span>
-          <p className="swipe-peek-title">{opp.title}</p>
-          <p className="fifa-club">{opp.club}</p>
-        </div>
-      </div>
-    </div>
   );
 }

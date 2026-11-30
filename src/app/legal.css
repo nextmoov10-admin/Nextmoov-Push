@@ -1,0 +1,258 @@
+/* Legal pages: one calm column, made to be read. */
+.lg {
+  min-height: 100vh;
+}
+.lg-top,
+.lg-main,
+.lg-foot {
+  width: min(100% - 32px, 760px);
+  margin-inline: auto;
+}
+.lg-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 0;
+}
+.lg-top img {
+  display: block;
+  width: auto;
+  height: 34px;
+}
+.lg-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--lp-line);
+  border-radius: 999px;
+  color: var(--lp-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.lg-back:hover {
+  border-color: #5c625e;
+}
+.lg-main {
+  padding: clamp(28px, 6vw, 64px) 0 clamp(56px, 8vw, 96px);
+}
+.lg-date {
+  margin: 0 0 14px;
+  color: #8d938f;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lg-main h1 {
+  margin: 0 0 20px;
+  font-size: clamp(30px, 5vw, 48px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.lg-intro {
+  margin-bottom: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--lp-line);
+  border-radius: 18px;
+  background: var(--lp-surface);
+}
+.lg-main h2 {
+  margin: clamp(36px, 5vw, 52px) 0 12px;
+  font-size: clamp(20px, 2.6vw, 26px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.lg-main h3 {
+  margin: 24px 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.lg-main p,
+.lg-main li,
+.lg-main dd,
+.lg-main td {
+  color: #c9cdc9;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.lg-main p {
+  margin: 0 0 12px;
+}
+.lg-main ul,
+.lg-main ol {
+  margin: 0 0 14px;
+  padding-left: 22px;
+}
+.lg-main li {
+  margin-bottom: 6px;
+}
+.lg-main strong {
+  color: var(--lp-text);
+  font-weight: 700;
+}
+.lg-main a {
+  color: var(--lp-text);
+  text-decoration: underline;
+  text-decoration-color: #28f041;
+  text-underline-offset: 3px;
+}
+.lg-main dl {
+  display: grid;
+  gap: 0;
+  margin: 0 0 14px;
+}
+.lg-main dl div {
+  display: grid;
+  gap: 2px;
+  padding: 12px 0;
+  border-top: 1px solid var(--lp-line);
+}
+.lg-main dt {
+  color: #8d938f;
+  font-size: 14px;
+}
+.lg-main dd {
+  margin: 0;
+  color: var(--lp-text);
+}
+@media (min-width: 640px) {
+  .lg-main dl div {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+.lg-scroll {
+  margin: 0 0 14px;
+  overflow-x: auto;
+}
+.lg-main table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  text-align: left;
+}
+.lg-main th,
+.lg-main td {
+  padding: 12px 14px 12px 0;
+  border-top: 1px solid var(--lp-line);
+  vertical-align: top;
+  font-size: 15px;
+}
+.lg-main th {
+  color: var(--lp-text);
+  font-weight: 700;
+}
+.lg-foot {
+  padding: 24px 0 40px;
+  border-top: 1px solid var(--lp-line);
+}
+.lg-foot p {
+  margin: 14px 0 0;
+  color: #8d938f;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.lg-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.lg-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: #c9cdc9;
+  font-size: 14px;
+  text-decoration: none;
+}
+.lg-links a:hover {
+  color: #f4f5f3;
+  text-decoration: underline;
+}
+/* The same links in the footer of the sales page. */
+.lp-footer .lg-links {
+  grid-column: 1 / -1;
+  padding-top: 14px;
+  border-top: 1px solid var(--lp-line);
+}
+
+/* The removal request form. */
+.lg-form {
+  display: grid;
+  gap: 16px;
+  margin: 18px 0 8px;
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--lp-line);
+  border-radius: 20px;
+  background: var(--lp-surface);
+}
+.lg-field {
+  display: grid;
+  gap: 6px;
+}
+.lg-form label {
+  color: var(--lp-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+.lg-form input,
+.lg-form textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #3a3f3c;
+  border-radius: 12px;
+  background: #0a0b0b;
+  color: var(--lp-text);
+  font: inherit;
+  font-size: 16px;
+}
+.lg-form textarea {
+  resize: vertical;
+}
+.lg-form input:focus-visible,
+.lg-form textarea:focus-visible {
+  outline: 2px solid #28f041;
+  outline-offset: 2px;
+}
+.lg-main .lg-field p {
+  margin: 0;
+  color: #9da39f;
+  font-size: 14px;
+}
+.lg-form button {
+  justify-self: start;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: #28f041;
+  color: #06140a;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lg-form button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.lg-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.lg-main .lg-form-error {
+  margin: 0;
+  color: #ffb4a8;
+}
+.lg-form.is-done p {
+  margin: 0;
+}

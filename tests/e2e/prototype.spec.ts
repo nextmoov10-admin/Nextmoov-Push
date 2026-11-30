@@ -1,14 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect } from "./fixtures";
+import { test, expect, openOffersWindow } from "./fixtures";
 import { signInWithGuides } from "./mock-session";
 
 test("Profile wizard saves changes and restores them after reload", async ({
   page,
 }) => {
-  await page.goto("/app/");
-  await page
-    .getByRole("button", { name: "Modifier ma carte joueur", exact: true })
-    .click();
+  await page.goto("/app/#profile");
+  await page.getByRole("button", { name: "Modifier mon profil" }).first().click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Prénom *", { exact: true }).fill("Sam");
   await dialog.getByLabel("Nom *", { exact: true }).fill("Dupont");
@@ -18,6 +16,8 @@ test("Profile wizard saves changes and restores them after reload", async ({
     .getByLabel("Présente-toi en quelques mots")
     .fill("Milieu central, disponible pour un nouveau projet sportif.");
   await dialog.getByRole("button", { name: "Enregistrer mon profil" }).click();
+  // The home page greets the player by the new first name, also after a reload.
+  await page.goto("/app/#dashboard");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Sam");
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Sam");
@@ -47,7 +47,8 @@ test("Opportunity favorite and application debit once", async ({ page }) => {
   await expect(
     page.locator(".activity-row").filter({ hasText: "FC Horizon" }),
   ).toBeVisible();
-  await page.goto("/app/#favorites");
+  // The saved offer sits in the same page, under its own heading.
+  await expect(page.getByRole("heading", { name: "Mes favoris" })).toBeVisible();
   await expect(page.locator(".opportunity-card")).toHaveCount(1);
 });
 
@@ -56,8 +57,7 @@ test("Contact purchase, tracking and persistent credit balance", async ({
 }) => {
   await page.goto("/app/#network/stade-d-armor");
   await page
-    .locator(".connection-card")
-    .first()
+    .locator(".connection-card", { hasText: "Entraîneur" })
     .getByRole("button", { name: "Débloquer", exact: true })
     .click();
   await page.getByRole("button", { name: "Tester le déblocage" }).click();
@@ -113,7 +113,7 @@ test("A visitor sees the guide title and intro, not the text, and is offered the
     dialog.getByRole("button", { name: "Marquer ce guide comme terminé" }),
   ).toHaveCount(0);
   await dialog.getByRole("button", { name: "Voir les offres" }).click();
-  await expect(page.locator(".plan-card")).toHaveCount(4);
+  await expect(page.locator(".nm-plan")).toHaveCount(3);
 });
 
 test("Every view fits narrow, tablet and wide layouts without page overflow", async ({
@@ -128,7 +128,6 @@ test("Every view fits narrow, tablet and wide layouts without page overflow", as
       "profile",
       "journey",
       "guides",
-      "favorites",
     ]) {
       await page.goto("/app/#" + view);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -241,7 +240,7 @@ test("On a phone, text stays readable and controls are thumb-sized", async ({ pa
       };
       const out: string[] = [];
       // The player and opportunity cards are artwork with their own scale.
-      const artwork = ".fut-card, .opportunity-fifa, .swipe-peek, .demo, .mobile-nav";
+      const artwork = ".fut-card, .opportunity-fifa, .swipe-peek, .demo, .mobile-nav, .sp-flow-stage";
       for (const el of document.querySelectorAll("body *")) {
         if (!seen(el) || el.closest(artwork)) continue;
         const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
@@ -262,7 +261,7 @@ test("On a phone, text stays readable and controls are thumb-sized", async ({ pa
 test("Every window passes axe, is named, and gives the focus back on close", async ({ page }) => {
   const opened: [string | RegExp, string, () => Promise<void>][] = [
     ["Mes Moves", "/app/#dashboard", () => page.locator(".wallet-button").click()],
-    ["Mon espace", "/app/#dashboard", () => page.locator(".account-chip").click()],
+    ["Les offres", "/app/#dashboard", () => openOffersWindow(page)],
     ["Détail de l’opportunité", "/app/#opportunities", () => page.locator(".fifa-details").first().click()],
     [/mon profil/i, "/app/#profile", () => page.getByRole("button", { name: "Modifier mon profil" }).first().click()],
   ];
@@ -291,6 +290,7 @@ test("A new screen has its own title and takes the focus", async ({ page }) => {
 test("A whole club card answers the tap", async ({ page }) => {
   await page.goto("/app/#network");
   await expect(page.locator(".club-card h3").first()).toBeVisible();
+  await page.locator(".club-card").first().evaluate((el) => el.scrollIntoView({ block: "center" }));
   const title = (await page.locator(".club-card h3").first().boundingBox())!;
   await page.mouse.click(title.x + 10, title.y + title.height / 2);
   await expect(page).toHaveURL(/#network\/.+/);
@@ -298,10 +298,9 @@ test("A whole club card answers the tap", async ({ page }) => {
 
 test("The offers window recommends the same offer as the sales page", async ({ page }) => {
   await page.goto("/app/#dashboard");
-  await page.locator(".account-chip").click();
-  await page.getByRole("dialog").getByRole("button", { name: "Les offres" }).click();
-  await expect(page.getByRole("article", { name: "Offre Medium" }).locator(".plan-advised")).toHaveText("Recommandé");
-  await expect(page.locator(".plan-advised")).toHaveCount(1);
+  await openOffersWindow(page);
+  await expect(page.getByRole("article", { name: "Offre Medium" }).locator(".nm-plan-advised")).toHaveText("Recommandé");
+  await expect(page.locator(".nm-plan-advised")).toHaveCount(1);
 });
 
 test("Lost and broken pages stay on brand, in French", async ({ page }) => {
@@ -309,7 +308,7 @@ test("Lost and broken pages stay on brand, in French", async ({ page }) => {
   expect(res?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cette page n’existe pas");
   await page.getByRole("link", { name: "Retour à l’accueil" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("hasard");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("ne viendra pas te chercher");
 });
 
 test("The sales page does not load the product's stylesheets or the account client", async ({ page }) => {

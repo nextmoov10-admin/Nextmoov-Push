@@ -1,20 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { test as realClockTest } from "@playwright/test";
-import { expect, freeAccount, mockBilling, subscriber, test } from "./fixtures";
+import { expect, freeAccount, mockBilling, subscriber, test, openOffersWindow } from "./fixtures";
 
 const wallet = (page: Page) =>
   page.getByRole("button", { name: /^Portefeuille/ });
 
 async function openOffers(page: Page) {
-  await page
-    .getByRole("button", { name: "Ouvrir mon espace personnel" })
-    .click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Les offres" })
-    .click();
-  await expect(page.locator(".plan-card")).toHaveCount(4);
+  await openOffersWindow(page);
+  await expect(page.locator(".nm-plan")).toHaveCount(3);
 }
 
 /** The first contact of a region, opened from the network screen. */
@@ -23,8 +17,7 @@ async function openContact(page: Page, region = "Bretagne") {
   await page.getByLabel("Région du club").selectOption(region);
   await page.getByRole("button", { name: "Voir le club" }).click();
   await page
-    .locator(".connection-card")
-    .first()
+    .locator(".connection-card", { hasText: "Entraîneur" })
     .getByRole("button", { name: "Débloquer", exact: true })
     .click();
   await expect(page.locator(".contact-detail")).toBeVisible();
@@ -39,44 +32,45 @@ async function openOpportunity(page: Page) {
     .click();
 }
 
-test("Offers show the four cards, the French prices and the Moves", async ({
+test("Offers show the three subscriptions, no free offer, the French prices and the Moves", async ({
   page,
 }) => {
   await page.goto("/app/");
   await openOffers(page);
-  const cards = page.locator(".plan-card");
-  await expect(cards.nth(0)).toContainText("Gratuit");
-  await expect(cards.nth(0)).toContainText("0 €");
-  await expect(cards.nth(1)).toContainText("9,99 €");
-  await expect(cards.nth(1)).toContainText("12");
-  await expect(cards.nth(2)).toContainText("14,99 €");
-  await expect(cards.nth(2)).toContainText("20");
-  await expect(cards.nth(3)).toContainText("29,99 €");
-  await expect(cards.nth(3)).toContainText("45");
-  await expect(cards.nth(1)).toContainText("Sans Vestiaire");
-  await expect(cards.nth(2)).toContainText("Vestiaire inclus");
-  await expect(cards.nth(3)).toContainText("Vestiaire inclus");
-  await expect(page.locator(".pack-tile")).toHaveCount(3);
-  await expect(page.locator(".pack-tile").nth(1)).toContainText("25 €");
+  const cards = page.locator(".nm-plan");
+  // Three subscriptions laid out as on the sales page: the member area has no free offer.
+  await expect(cards.nth(0)).toContainText("9,99 €");
+  await expect(cards.nth(0)).toContainText("12 contacts");
+  await expect(cards.nth(1)).toContainText("14,99 €");
+  await expect(cards.nth(1)).toContainText("20 contacts");
+  await expect(cards.nth(2)).toContainText("29,99 €");
+  await expect(cards.nth(2)).toContainText("45 contacts");
+  await expect(cards.nth(0)).toContainText("Sans le Vestiaire");
+  await expect(cards.nth(1)).toContainText("Le Vestiaire :");
+  await expect(cards.nth(2)).toContainText("Le Vestiaire :");
+  await expect(cards).toHaveCount(3);
+  await expect(page.getByRole("dialog")).not.toContainText("Gratuit");
+  await expect(page.locator(".nm-pack")).toHaveCount(3);
+  await expect(page.locator(".nm-pack").nth(1)).toContainText("25 €");
   await expect(page.getByRole("dialog")).not.toContainText("en préparation");
-  await expect(page.locator(".plan-current")).toHaveCount(0);
+  await expect(page.locator(".nm-plan-current")).toHaveCount(0);
 });
 
 test("The current offer is marked for a signed-in player", async ({ page }) => {
   await mockBilling(page, subscriber("medium"));
   await page.goto("/app/");
   await openOffers(page);
-  const current = page.locator(".plan-card.is-current");
+  const current = page.locator(".nm-plan.is-current");
   await expect(current).toHaveCount(1);
   await expect(current).toContainText("Medium");
   await expect(current).toContainText("Ton offre");
 });
 
-test("A cancelled subscription counts as the free offer", async ({ page }) => {
+test("A cancelled subscription is no subscription: every offer can be chosen again", async ({ page }) => {
   await mockBilling(page, subscriber("medium", { status: "canceled" }));
   await page.goto("/app/");
   await openOffers(page);
-  await expect(page.locator(".plan-card.is-current")).toContainText("Gratuit");
+  await expect(page.locator(".nm-plan.is-current")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Gérer mon abonnement" }),
   ).toHaveCount(0);
@@ -177,7 +171,7 @@ test("past_due invites to change card and keeps the access", async ({
   );
   await openOffers(page);
   const dialog = page.getByRole("dialog");
-  await expect(page.locator(".plan-card.is-current")).toContainText("Medium");
+  await expect(page.locator(".nm-plan.is-current")).toContainText("Medium");
   await dialog.getByRole("button", { name: "Changer de carte" }).click();
   await expect(page).toHaveURL(/\/stripe-portail\/$/);
   expect(billing.portals).toBe(1);
@@ -328,8 +322,7 @@ test("A spend during the payment window is not a confirmed payment", async ({
   await page.getByLabel("Région du club").selectOption("Bretagne");
   await page.getByRole("button", { name: "Voir le club" }).click();
   await page
-    .locator(".connection-card")
-    .first()
+    .locator(".connection-card", { hasText: "Entraîneur" })
     .getByRole("button", { name: "Débloquer", exact: true })
     .click();
   await page
@@ -391,7 +384,13 @@ test("A credit that lands before the return still counts as a success", async ({
   await page.goto("/app/");
   await expect(wallet(page)).toHaveAccessibleName("Portefeuille : 7 Moves");
   billing.checkoutReply = { json: { url: "/?paiement=ok" } };
+  const reads = billing.accountReads;
   await wallet(page).click();
+  // The wallet reads the account again when it opens: let that read finish on the old
+  // balance, or it becomes the reference the payment is compared to.
+  await expect.poll(() => billing.accountReads).toBeGreaterThan(reads);
+  await expect(page.getByRole("button", { name: /^Acheter 10 Moves/ })).toBeVisible();
+  await page.waitForTimeout(300);
   // The webhook wins the race: the balance has already moved on return.
   billing.account = { ...freeAccount, balance: 17 };
   await page.getByRole("button", { name: /^Acheter 10 Moves/ }).click();
@@ -420,14 +419,8 @@ test("The local wallet stays hidden while the session is unknown", async ({
     dialog.getByRole("button", { name: /^Acheter 10 Moves/ }),
   ).toBeDisabled();
   await page.keyboard.press("Escape");
-  await page
-    .getByRole("button", { name: "Ouvrir mon espace personnel" })
-    .click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Les offres" })
-    .click();
-  await expect(page.locator(".plan-card")).toHaveCount(4);
+  await openOffersWindow(page);
+  await expect(page.locator(".nm-plan")).toHaveCount(3);
   await expect(
     page.getByRole("dialog").getByRole("button", { name: /^Acheter 10 Moves/ }),
   ).toBeDisabled();
@@ -435,8 +428,9 @@ test("The local wallet stays hidden while the session is unknown", async ({
     page.getByRole("dialog").getByRole("link", { name: "Créer mon compte" }),
   ).toHaveCount(0);
   release();
-  await expect(page.locator(".plan-card.is-current")).toContainText("Gratuit");
-  await expect(page).toHaveURL(/127\.0\.0\.1:3100\/app\/$/);
+  await expect(page.locator(".nm-plan.is-current")).toHaveCount(0);
+  // Still in the app, not sent to the login page. On a phone the offers open from the profile.
+  await expect(page).toHaveURL(/127\.0\.0\.1:3100\/app\/(#profile)?$/);
 });
 
 realClockTest(
@@ -557,6 +551,15 @@ test("A double click on Débloquer sends one request and reveals the contact", a
   await expect(page.getByRole("dialog")).toContainText("Contact débloqué");
   expect(billing.spends).toHaveLength(1);
   expect(billing.spends[0]).toMatchObject({ type: "contact" });
+  // A first message comes with the contact: SMS and e-mail wording, and the way to the Vestiaire.
+  const tip = page.locator(".message-tip");
+  await expect(tip.getByRole("heading", { name: "Ton premier message, prêt à envoyer" })).toBeVisible();
+  await expect(tip.locator("textarea")).toHaveValue(/Merci pour votre temps et bonne journée\./);
+  await expect(tip.getByRole("link", { name: "Ouvrir dans mes SMS" })).toHaveAttribute("href", /^sms:0100000000\?&body=/);
+  await tip.getByRole("button", { name: "E-mail", exact: true }).click();
+  await expect(tip.locator("textarea")).toHaveValue(/Sportivement,/);
+  await expect(tip.getByRole("link", { name: "Ouvrir dans mes e-mails" })).toHaveAttribute("href", /^mailto:secretariat@example\.com\?subject=/);
+  await expect(tip.getByRole("button", { name: /Envie de plus d’astuces/ })).toBeVisible();
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await expect(wallet(page)).toHaveAccessibleName(/Portefeuille : \d+ Moves/);
 });
@@ -770,7 +773,7 @@ test("insufficient opens the wallet with the new balance", async ({ page }) => {
   const dialog = page.getByRole("dialog");
   await expect(dialog.locator(".wallet-hero strong").first()).toHaveText("1");
   await expect(dialog).toContainText("Il te manque 3 Moves");
-  await expect(page.locator(".pack-tile")).toHaveCount(3);
+  await expect(page.locator(".nm-pack")).toHaveCount(3);
 });
 
 test("closed updates the opportunity without any debit", async ({ page }) => {
@@ -831,7 +834,7 @@ test("Vestiaire: Starter sees the invitation, Medium reads the guide", async ({
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Medium et Premium");
   await dialog.getByRole("button", { name: "Voir les offres" }).click();
-  await expect(page.locator(".plan-card")).toHaveCount(4);
+  await expect(page.locator(".nm-plan")).toHaveCount(3);
 });
 
 test("Vestiaire: Medium reads the guide", async ({ page }) => {

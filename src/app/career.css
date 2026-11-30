@@ -1,6 +1,6 @@
 /* Compatibility layer. The active visual system is foundation.css. */
 @layer legacy {
-/* Career experience: preparation XP and original NEXT MOVE player cards. */
+/* Career experience: preparation XP and original NextMoov player cards. */
 
 /* Original shield frame. No football rating is generated. */
 .career-player.player-card {
@@ -513,4 +513,36 @@
     display: block;
   }
 }
+}
+
+/* The card as a picture to share, earned with the first unlocked contact. */
+.player-card-export {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 14px;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 10px;
+  background: none;
+  color: #f5f5f5;
+  font-size: 13px;
+  font-weight: 700;
+}
+.player-card-export:hover:not(:disabled) {
+  border-color: var(--green);
+  color: var(--green);
+}
+.player-card-export:disabled {
+  color: #8d938f;
+  cursor: not-allowed;
+}
+.player-card-locked {
+  margin: 8px 0 0;
+  color: #a9aeaa;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
 }

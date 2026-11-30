@@ -21,6 +21,7 @@ export type Account = {
   cancelAtPeriodEnd: boolean;
   ledger: LedgerEntry[];
   purchases: { item_type: PurchaseType; item_id: string }[];
+  admin?: boolean;
 };
 export type SpendReply = {
   result: "ok" | "duplicate" | "insufficient" | "closed";
@@ -95,6 +96,42 @@ async function api(path: string, body?: unknown): Promise<Response> {
   });
   if (res.status === 401) return expireSession();
   return res;
+}
+
+export type ReportStatus = "pending" | "refunded" | "refused";
+
+/** The player's report on an unlocked contact that no longer answers. */
+export function useContactReport(id: string, enabled: boolean) {
+  const [status, setStatus] = useState<ReportStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!enabled) return;
+    let current = true;
+    setStatus(null);
+    api(`/api/contacts/${encodeURIComponent(id)}/report/`)
+      .then(async (res) => {
+        if (res.ok && current) setStatus(((await res.json()) as { status: ReportStatus | null }).status);
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [id, enabled]);
+  const send = async (note: string) => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const res = await api(`/api/contacts/${encodeURIComponent(id)}/report/`, { note });
+      if (!res.ok) throw new Error(String(res.status));
+      setStatus(((await res.json()) as { status: ReportStatus }).status);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { status, busy, failed, send };
 }
 
 /** The plan that gives rights today: a cancelled subscription is the free offer. */

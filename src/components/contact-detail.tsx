@@ -8,11 +8,13 @@ import {
   Mail,
   Phone,
 } from "lucide-react";
-import { useContactCoordinates } from "@/lib/account";
+import { useContactCoordinates, useContactReport } from "@/lib/account";
 import type { Contact } from "@/lib/catalogue";
 import { clubOf, contactChannel, contactTier } from "@/lib/network";
 import { Credit } from "./ui";
 import { RoleMark } from "./role-mark";
+import { MessageTemplate } from "./message-template";
+import type { Profile } from "@/lib/demo";
 
 export function ContactDetail({
   contact: c,
@@ -22,8 +24,10 @@ export function ContactDetail({
   balance,
   onUnlock,
   onJourney,
-  onGuide,
+  onLocker,
   onWallet,
+  profile,
+  playerEmail,
 }: {
   contact: Contact;
   unlocked: boolean;
@@ -33,11 +37,16 @@ export function ContactDetail({
   balance: number | null;
   onUnlock: () => void;
   onJourney: () => void;
-  onGuide: () => void;
+  onLocker: () => void;
   onWallet: () => void;
+  profile: Profile;
+  playerEmail?: string;
 }) {
   const [revealing, setRevealing] = useState(fresh);
   const { loaded, retry } = useContactCoordinates(c.id, unlocked && signedIn);
+  const report = useContactReport(c.id, unlocked && signedIn);
+  const [reporting, setReporting] = useState(false);
+  const [note, setNote] = useState("");
   // -1 while the balance is unknown: nothing can be bought, nothing is missing.
   const lacking = balance === null ? -1 : Math.max(0, c.cost - balance);
   return (
@@ -163,9 +172,52 @@ export function ContactDetail({
             <button className="button primary full" onClick={onJourney}>
               Retrouver dans mes démarches <ArrowRight size={16} />
             </button>
-            <button className="text-button" onClick={onGuide}>
-              Préparer mon premier message <ArrowUpRight size={15} />
-            </button>
+            <MessageTemplate
+              profile={profile}
+              playerEmail={playerEmail}
+              coach={loaded.state === "ready" ? loaded.coordinates.name : undefined}
+              phone={loaded.state === "ready" ? loaded.coordinates.phone : undefined}
+              email={loaded.state === "ready" ? loaded.coordinates.email : undefined}
+              fallback={c.channel === "phone" ? "sms" : "email"}
+              onLocker={onLocker}
+            />
+            {signedIn &&
+              (report.status ? (
+                <p className="contact-report" role="status">
+                  {report.status === "pending"
+                    ? "Signalement reçu. On vérifie ce contact : s’il n’est plus bon, ton Move t’est rendu."
+                    : report.status === "refunded"
+                      ? "Contact vérifié : ton Move t’a été rendu."
+                      : "On a vérifié : ce contact est toujours le bon."}
+                </p>
+              ) : reporting ? (
+                <form
+                  className="contact-report"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void report.send(note);
+                  }}
+                >
+                  <label>
+                    <span>Que s’est-il passé ? (facultatif)</span>
+                    <textarea
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      maxLength={400}
+                      rows={2}
+                      placeholder="Numéro non attribué, e-mail revenu, personne partie du club…"
+                    />
+                  </label>
+                  {report.failed && <p role="alert">Envoi impossible. Réessaie dans un instant.</p>}
+                  <button className="button secondary full" disabled={report.busy}>
+                    {report.busy ? "Envoi…" : "Envoyer le signalement"}
+                  </button>
+                </form>
+              ) : (
+                <button className="text-button" onClick={() => setReporting(true)}>
+                  Ce contact ne répond plus ?
+                </button>
+              ))}
           </div>
         ) : (
           <>
