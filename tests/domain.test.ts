@@ -459,3 +459,19 @@ test("a function two readings agree on is sure, one reading alone is to check", 
   assert.equal(findingBucket({ kind: "email", value: "x@club.test", score: 0.5, methods: ["tel_mailto", "ia"], role_raw: "" }, club).bucket, "check");
   assert.equal(findingBucket({ ...base, methods: ["regex", "ia", "accord"], role_raw: "hors sujet : Trésorier" }, club).bucket, "off");
 });
+
+test("only U14 to U19 and seniors are looked for; a function without a team always is", async () => {
+  const { inTarget, classifyRole } = await import("../src/lib/contact-rules");
+  for (const role of ["Entraîneur U14", "Entraîneur U19", "Entraîneur Seniors", "Entraîneur adjoint Seniors féminines", "Coordinateur U13-U15", "Responsable U14-15", "Trainer B-Jugend", "Entraîneur Cadets", "Hoofdtrainer JO17", "Président", "Directeur sportif", "Secrétariat du club", "Contact du club", "Responsable des jeunes", "Vice-président", ""])
+    assert.equal(inTarget(role), true, role);
+  for (const role of ["Entraîneur U13", "Entraîneur U6-7 (U6-7)", "Responsable catégorie U6 à U9", "Entraîneur Bambinis U7", "Contacts Pupilles", "Responsable école de foot", "Trainer F-Jugend", "Trainer JO11", "Coach Under 9s", "Éducateur Poussins", "Responsable école de foot U7 / Co-responsable catégorie U11"])
+    assert.equal(inTarget(role), false, role);
+  assert.equal(classifyRole("Vize-Präsident")?.role, "Vice-président");
+  // The head of the youth commission is not shown as the president of the club.
+  assert.equal(classifyRole("Président de la commission des jeunes")?.role, "Responsable des jeunes");
+  assert.equal(classifyRole("Team manager Seniors")?.role, "Team manager");
+  const { findingBucket } = await import("../src/lib/finding-sort");
+  const f = { kind: "phone" as const, value: "06 39 98 00 11", score: 0.9, methods: ["tel_mailto", "ia", "accord"] };
+  assert.equal(findingBucket({ ...f, role_raw: "Entraîneur U11" }, { site: "https://club.test/" }).bucket, "off");
+  assert.equal(findingBucket({ ...f, role_raw: "Entraîneur U17" }, { site: "https://club.test/" }).bucket, "sure");
+});

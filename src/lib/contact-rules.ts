@@ -22,6 +22,25 @@ export type Kind = {
 const OFF_TOPIC =
   // « hors sujet » is what the engine's second reading writes for a sponsor, a shop, a web agency.
   /hors sujet|tresor|partenar|communication|marketing|arbitre|emploi|billetterie|boutique|presse|benevol/;
+/**
+ * The teams the founders look for (2026-11-30): U14 to U19 and the seniors, men and women. A
+ * function that names only younger teams (U6 to U13, football school, Bambinis, F-Jugend…) is
+ * outside. A function that names no team at all (president, sporting director, secretariat)
+ * is always inside: it is not tied to an age.
+ */
+export const TARGET_FROM = 14;
+const YOUNG_NAMES =
+  /\b(baby ?foot|bambin[ios]?|debutants?|pupilles?|poussin(?:e?s)?|benjamin(?:e?s)?|ecole de foot(?:ball)?|foot a [3578]|[defg][- ]?jugend(?:en)?|[defg][- ]?junior(?:en|innen)?|mini ?kickers?|kleuters?|preformation)\b/;
+const OLD_NAMES = /\b(seniors?|veterans?|reserve|equipe (?:premiere|fanion|1|a|b)|[abc][- ]?jugend(?:en)?|[abc][- ]?junior(?:en|innen)?|cadet(?:te)?s?|juniors?|scolaires?|u ?1[4-9]|u ?2[0-3])\b/;
+export function inTarget(raw: string): boolean {
+  const r = plain(raw);
+  // « U13 », « U 9 », « JO11 », « MO13 », « O12 », « under 10s », « moins de 11 ans », « -13 ans ».
+  const ages = [...r.matchAll(/\b(?:u|jo|mo|o|under|moins de|- ?)\s?(\d{1,2})(?:\s?(?:f|s|ans))?\b/g)].map((m) => Number(m[1])).filter((n) => n >= 5 && n <= 23);
+  if (ages.length) return Math.max(...ages) >= TARGET_FROM;
+  if (OLD_NAMES.test(r)) return true;
+  return !YOUNG_NAMES.test(r);
+}
+
 /** Published roles may hold a name: only these fixed labels reach the browser. */
 export function classifyRole(raw: string): Kind | null {
   const r = plain(raw);
@@ -42,6 +61,7 @@ export function classifyRole(raw: string): Kind | null {
       role: category ? `Entraîneur adjoint ${category}` : "Entraîneur adjoint",
       character: "coach",
     };
+  if (/team ?manager|intendant|manager general/.test(r)) return { role: "Team manager", character: "staff" };
   if (/coach|entraineur/.test(r))
     return {
       role: category ? `Entraîneur ${category}` : "Entraîneur",
@@ -65,6 +85,7 @@ export function classifyRole(raw: string): Kind | null {
     return { role: "Responsable des jeunes", character: "coach" };
   if (/coordinat|sportif|sportive|football/.test(r) && !/club/.test(r))
     return { role: "Coordination sportive", character: "staff" };
+  if (/vice[- ]?president|vize[- ]?prasident/.test(r)) return { role: "Vice-président", character: "director" };
   if (/president/.test(r)) return { role: "Président", character: "director" };
   if (/directeur|direction/.test(r))
     return { role: "Direction du club", character: "director" };

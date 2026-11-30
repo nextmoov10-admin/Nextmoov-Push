@@ -1,6 +1,6 @@
 // Sorts what the search engine found before a human looks at it. Nothing here publishes:
 // it only says which findings can be validated together and which deserve a second look.
-import { classifyRole } from "./contact-rules";
+import { classifyRole, inTarget } from "./contact-rules";
 
 export type FindingBucket = "sure" | "check" | "off";
 type Sortable = { kind: "phone" | "email"; value: string; methods: string[]; score: number; role_raw: string };
@@ -28,6 +28,8 @@ export function findingBucket(
 ): { bucket: FindingBucket; why: string } {
   if (!club.agency && !classifyRole(f.role_raw || "club"))
     return { bucket: "off", why: "Fonction sans lien avec le recrutement" };
+  if (!club.agency && !inTarget(f.role_raw))
+    return { bucket: "off", why: "Catégorie plus jeune que U14 : hors de la recherche" };
   // The same coordinate on several sites belongs to none of them: a league, a host, a web agency.
   if (alsoAt.length >= 2)
     return { bucket: "off", why: `Doublon : trouvé sur ${alsoAt.length + 1} sites différents, sans doute un prestataire ou une instance` };
