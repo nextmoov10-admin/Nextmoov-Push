@@ -333,7 +333,8 @@ export default function NextMove() {
   }, []);
   const gated = process.env.NEXT_PUBLIC_CATALOGUE !== "demo" || forcedGate;
   // A failed read says nothing about rights: the door only closes on what is known.
-  const closed = gated && ready && (signedIn ? Boolean(account) && !plan && account?.admin !== true : !loading);
+  // The door does not wait for the catalogue: it only needs to know who is there.
+  const closed = gated && (signedIn ? Boolean(account) && !plan && account?.admin !== true : !loading);
   const p = state.profile;
   const exportPdf = async () => {
     setPdfLoading(true);
@@ -442,8 +443,12 @@ export default function NextMove() {
   );
 
   if (closed) return <MemberGate user={user} account={account} loading={loading} refresh={refresh} payment={payment} />;
+  // The page is drawn ahead with an example profile. Until the browser has said who is there,
+  // it stays behind a plain screen: a visitor must not see the member area before the door,
+  // nor a subscriber someone else's name before their own.
+  const waiting = gated && !ready;
   return (
-    <div className="app-shell">
+    <div className={waiting ? "app-shell is-waiting" : "app-shell"} aria-busy={waiting || undefined}>
       <title>{`${titles[view]} — NextMoov`}</title>
       <PitchBackdrop />
       <a href="#main-content" className="skip-link">

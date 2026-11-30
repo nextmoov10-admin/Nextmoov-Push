@@ -4252,3 +4252,15 @@ a.nav-item {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Before the browser knows who is there: the mark alone, nothing of the member area. */
+.app-shell.is-waiting > * {
+  visibility: hidden;
+}
+.app-shell.is-waiting::before {
+  content: "";
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  background: url("/images/brand-nextmoov.webp") center / 148px auto no-repeat;
+}
