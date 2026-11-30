@@ -19,6 +19,8 @@ const EVENTS: Stripe.WebhookEndpointCreateParams.EnabledEvent[] = [
   "checkout.session.async_payment_succeeded",
   "checkout.session.async_payment_failed",
   "invoice.paid",
+  // A failed renewal: after the first retry the member area closes (src/lib/server/billing.ts).
+  "invoice.payment_failed",
   "customer.subscription.created",
   "customer.subscription.updated",
   "customer.subscription.deleted",

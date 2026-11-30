@@ -198,10 +198,11 @@ export async function syncSubscription(subscriptionId: string): Promise<void> {
     return refused("subscription with an unknown item", subscriptionId);
 
   const endsAt = subscription.cancel_at ?? item?.current_period_end;
+  const status = await standing(subscription);
   const state = {
     stripe_customer_id: customerId,
     stripe_subscription_id: subscription.id,
-    status: subscription.status,
+    status,
     current_period_end: endsAt ? new Date(endsAt * 1000).toISOString() : null,
     // The customer portal sets cancel_at and leaves cancel_at_period_end false.
     cancel_at_period_end:
@@ -209,7 +210,7 @@ export async function syncSubscription(subscriptionId: string): Promise<void> {
   };
   const table = getAdmin().from("subscriptions");
 
-  if (plan && isActiveStatus(subscription.status)) {
+  if (plan && isActiveStatus(status)) {
     const { error } = await table.upsert(
       { user_id: userId, plan, ...state },
       { onConflict: "user_id" },
@@ -235,6 +236,25 @@ export async function syncSubscription(subscriptionId: string): Promise<void> {
     { onConflict: "user_id", ignoreDuplicates: true },
   );
   written(inserted.error, "subscriptions write", subscriptionId);
+}
+
+/**
+ * What the subscription is worth to the app. A renewal that failed leaves the member area
+ * open while Stripe tries the card again once; when that second try fails too, the area
+ * closes (« unpaid » here, whatever Stripe still calls it). Stripe goes on trying: a payment
+ * that finally passes reopens everything by itself.
+ */
+async function standing(subscription: Stripe.Subscription): Promise<string> {
+  if (subscription.status !== "past_due") return subscription.status;
+  const invoiceId = idOf(subscription.latest_invoice);
+  if (!invoiceId) return subscription.status;
+  try {
+    const invoice = await getStripe().invoices.retrieve(invoiceId);
+    return (invoice.attempt_count ?? 0) >= 2 ? "unpaid" : subscription.status;
+  } catch {
+    // Stripe did not answer: the benefit of the doubt, until the next event.
+    return subscription.status;
+  }
 }
 
 /** False when Stripe failed or was too slow: the read goes on with what it has. */
@@ -294,6 +314,11 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
       return; // Nothing was credited; nothing to undo.
     case "invoice.paid":
       return creditPlan(event.data.object);
+    case "invoice.payment_failed": {
+      // Each failed try may be the one that closes the member area (see `standing`).
+      const subscriptionId = idOf(event.data.object.parent?.subscription_details?.subscription);
+      return subscriptionId ? syncSubscription(subscriptionId) : undefined;
+    }
     case "customer.subscription.created":
     case "customer.subscription.updated":
     case "customer.subscription.deleted":
