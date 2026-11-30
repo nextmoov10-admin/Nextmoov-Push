@@ -21,6 +21,9 @@ const EVENTS: Stripe.WebhookEndpointCreateParams.EnabledEvent[] = [
   "invoice.paid",
   // A failed renewal: after the first retry the member area closes (src/lib/server/billing.ts).
   "invoice.payment_failed",
+  // Money given back, by the team or by the bank: the Moves go back too.
+  "charge.refunded",
+  "charge.dispute.created",
   "customer.subscription.created",
   "customer.subscription.updated",
   "customer.subscription.deleted",

@@ -303,6 +303,21 @@ export async function readSubscription(userId: string) {
   return fresh.error ? stored : fresh;
 }
 
+/**
+ * A payment given back, by the team or by the bank: every Move of the account goes with it.
+ * What was unlocked stays readable (it was seen), and the subscription is not touched here.
+ * Once per refund or dispute. Before the database knows how (migration `clawback`), the
+ * event is refused so that Stripe sends it again later.
+ */
+async function takeBack(customerId: string | null, reference: string, label: string): Promise<void> {
+  if (!customerId) return refused("refund without customer", reference);
+  const userId = await resolveUser(null, customerId);
+  if (!userId) return refused("refund without a player", reference);
+  const { data, error } = await getAdmin().rpc("clawback_moves", { p_user: userId, p_reference: reference, p_label: label });
+  if (error) throw new Error(`clawback_moves: ${error.code}`);
+  if (data) console.log(`stripe webhook: ${data} Move(s) repris (${reference})`);
+}
+
 export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
   switch (event.type) {
     case "checkout.session.completed":
@@ -314,6 +329,16 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
       return; // Nothing was credited; nothing to undo.
     case "invoice.paid":
       return creditPlan(event.data.object);
+    case "charge.refunded":
+      // Given back in full: a partial gesture of the team leaves the Moves alone.
+      return event.data.object.refunded ? takeBack(idOf(event.data.object.customer), `refund:${event.data.object.id}`, "Remboursement") : undefined;
+    case "charge.dispute.created": {
+      // The bank took the money back: the charge names the customer, the dispute does not.
+      const chargeId = idOf(event.data.object.charge);
+      if (!chargeId) return;
+      const charge = await getStripe().charges.retrieve(chargeId);
+      return takeBack(idOf(charge.customer), `dispute:${event.data.object.id}`, "Paiement contesté");
+    }
     case "invoice.payment_failed": {
       // Each failed try may be the one that closes the member area (see `standing`).
       const subscriptionId = idOf(event.data.object.parent?.subscription_details?.subscription);
