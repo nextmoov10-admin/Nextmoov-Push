@@ -844,3 +844,31 @@ test("a technical error returns 500 so Stripe retries, and credits nothing", asy
     assert.equal(await balance(user), 0);
   });
 });
+
+test("a payment given back in full empties the balance once; a partial refund leaves it", async () => {
+  await withPlayer(async ({ user, customer }) => {
+    const session = await packSession(
+      customer,
+      { price: await priceIdFor(packs.pack_25.lookupKey), quantity: 1 },
+      { user_id: user },
+    );
+    await delivered("checkout.session.completed", paid(session));
+    assert.equal(await balance(user), packs.pack_25.moves);
+    const charge = { id: `ch_test_${randomUUID().slice(0, 12)}`, object: "charge", customer };
+    // A gesture of the team: part of the amount, the Moves stay.
+    await delivered("charge.refunded", { ...charge, refunded: false, amount_refunded: 500 });
+    assert.equal(await balance(user), packs.pack_25.moves);
+    await delivered("charge.refunded", { ...charge, refunded: true });
+    assert.equal(await balance(user), 0);
+    // Stripe sends the same event again: nothing more is taken, and nothing goes negative.
+    await delivered("charge.refunded", { ...charge, refunded: true });
+    assert.equal(await balance(user), 0);
+    const { data } = await admin().from("moves_ledger").select("kind, amount, label").eq("user_id", user).eq("kind", "clawback");
+    assert.deepEqual(data, [{ kind: "clawback", amount: -packs.pack_25.moves, label: "Remboursement" }]);
+    await stripe().checkout.sessions.expire(session.id);
+  });
+});
+
+test("a refund for a customer nobody knows is acknowledged and changes nothing", async () => {
+  await delivered("charge.refunded", { id: "ch_test_unknown", object: "charge", customer: "cus_unknown_nextmoov", refunded: true });
+});
