@@ -6,8 +6,6 @@ import "./base.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: "NextMoov",
-  // A page that names no title still shows one in the tab.
-  title: { default: "NextMoov", template: "%s" },
   manifest: "/manifest.webmanifest",
   openGraph: { siteName: "NextMoov", locale: "fr_FR", type: "website" },
   description:

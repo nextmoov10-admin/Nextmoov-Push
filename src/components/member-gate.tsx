@@ -27,6 +27,8 @@ export function MemberGate({
 }) {
   return (
     <div className="member-gate">
+      {/* The screens of the member area name their own tab; the door has none of them behind it. */}
+      <title>Espace membre — NextMoov</title>
       <header className="member-gate-top">
         <a href="/" aria-label="NextMoov, retour à l’accueil">
           <img src="/images/brand-nextmoov.webp" alt="" width={140} height={45} />

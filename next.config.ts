@@ -45,8 +45,9 @@ const config: NextConfig = {
         headers: [
           { key: "Strict-Transport-Security", value: "max-age=31536000" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-          // Observed first: a violation is written in the browser's console and blocks nothing.
-          { key: process.env.CSP_ENFORCE === "1" ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only", value: policy },
+          // Enforced: the whole browser suite passes under it. CSP_ENFORCE=0 at build time goes
+          // back to observing (a violation is then only written in the browser's console).
+          { key: process.env.CSP_ENFORCE === "0" ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy", value: policy },
         ],
       },
     ];
