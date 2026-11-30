@@ -1617,6 +1617,11 @@
   border-color: #ff7a6b;
   color: #ff9d91;
 }
+/* Kept aside: neither good news nor bad, a contact waiting for the search to widen. */
+.adm-bucket.is-hold {
+  border-color: rgb(140 170 255 / 0.5);
+  color: #b6c6ff;
+}
 .adm-bucket-why {
   display: block;
   color: #a9b1ac;

@@ -2,7 +2,9 @@
 // it only says which findings can be validated together and which deserve a second look.
 import { classifyRole, inTarget } from "./contact-rules";
 
-export type FindingBucket = "sure" | "check" | "off";
+// « hold »: a good contact outside today's search (a team under U14, a club below regional
+// level). Kept for the day the search widens: neither validated nor rejected in batches.
+export type FindingBucket = "sure" | "check" | "off" | "hold";
 type Sortable = { kind: "phone" | "email"; value: string; methods: string[]; score: number; role_raw: string };
 
 const hostOf = (site: string) => {
@@ -29,7 +31,11 @@ export function findingBucket(
   if (!club.agency && !classifyRole(f.role_raw || "club"))
     return { bucket: "off", why: "Fonction sans lien avec le recrutement" };
   if (!club.agency && !inTarget(f.role_raw))
-    return { bucket: "off", why: "Catégorie plus jeune que U14 : hors de la recherche" };
+    return { bucket: "hold", why: "Catégorie plus jeune que U14 : gardée en réserve" };
+  // The engine wrote the levels it read on the club's pages: a club that only plays below
+  // regional level (district, Kreisliga…) is kept aside as well.
+  if (!club.agency && /niveau du club : local\b/.test(club.note ?? ""))
+    return { bucket: "hold", why: "Club sous le niveau régional : gardé en réserve" };
   // The same coordinate on several sites belongs to none of them: a league, a host, a web agency.
   if (alsoAt.length >= 2)
     return { bucket: "off", why: `Doublon : trouvé sur ${alsoAt.length + 1} sites différents, sans doute un prestataire ou une instance` };

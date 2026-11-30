@@ -472,6 +472,9 @@ test("only U14 to U19 and seniors are looked for; a function without a team alwa
   assert.equal(classifyRole("Team manager Seniors")?.role, "Team manager");
   const { findingBucket } = await import("../src/lib/finding-sort");
   const f = { kind: "phone" as const, value: "06 39 98 00 11", score: 0.9, methods: ["tel_mailto", "ia", "accord"] };
-  assert.equal(findingBucket({ ...f, role_raw: "Entraîneur U11" }, { site: "https://club.test/" }).bucket, "off");
+  // A good contact outside today's search is kept aside, not thrown away.
+  assert.equal(findingBucket({ ...f, role_raw: "Entraîneur U11" }, { site: "https://club.test/" }).bucket, "hold");
+  assert.equal(findingBucket({ ...f, role_raw: "Entraîneur Seniors" }, { site: "https://club.test/", note: "niveau du club : local (Seniors : District 2)" }).bucket, "hold");
+  assert.equal(findingBucket({ ...f, role_raw: "Entraîneur Seniors" }, { site: "https://club.test/", note: "niveau du club : regional (Seniors : Régional 2)" }).bucket, "sure");
   assert.equal(findingBucket({ ...f, role_raw: "Entraîneur U17" }, { site: "https://club.test/" }).bucket, "sure");
 });

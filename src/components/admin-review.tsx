@@ -48,12 +48,13 @@ const usualRoles = [
 ];
 
 /** What the catalogue will show for a role typed by the reviewer. */
-const bucketWords: Record<FindingBucket, string> = { sure: "Sûr", check: "À regarder", off: "Hors sujet" };
+const bucketWords: Record<FindingBucket, string> = { sure: "Sûr", check: "À regarder", off: "Hors sujet", hold: "En réserve" };
 const bucketFilters = [
   { id: "all", label: "Tous" },
   { id: "sure", label: "Sûrs" },
   { id: "check", label: "À regarder" },
   { id: "off", label: "Hors sujet" },
+  { id: "hold", label: "En réserve" },
   { id: "ia", label: "Relus par IA" },
 ] as const;
 /** A batch holds what one request can publish while the admin waits. */
@@ -160,7 +161,7 @@ export function AdminReview({
   }, [queue]);
   const counts = useMemo(() => {
     if (queue?.counts) return queue.counts;
-    const n = { sure: 0, check: 0, off: 0, ia: 0 };
+    const n = { sure: 0, check: 0, off: 0, hold: 0, ia: 0 };
     for (const v of sorted.values()) n[v.bucket]++;
     for (const f of queue?.findings ?? []) if (f.methods.includes("ia")) n.ia++;
     return n;
@@ -450,17 +451,17 @@ export function AdminReview({
               {club.status === "listed" ? "Fiche source" : club.origin === "agence" ? "Site de l’agence" : "Site du club"}
               <ExternalLink size={15} aria-hidden="true" />
             </a>
-            {findings.filter((f) => sorted.get(f.id)?.bucket !== "off").length > 1 && (
+            {findings.filter((f) => !["off", "hold"].includes(sorted.get(f.id)?.bucket ?? "")).length > 1 && (
               <button
                 className="adm-btn is-quiet is-small"
                 disabled={Boolean(busy)}
                 onClick={() => {
-                  const ids = findings.filter((f) => sorted.get(f.id)?.bucket !== "off").map((f) => f.id).slice(0, BATCH);
-                  if (window.confirm(`Mettre en ligne les ${ids.length} contacts de ${club.name} ?\n\nIls sont publiés avec la fonction et le nom proposés, y compris ceux marqués « À regarder ». Les hors-sujet ne sont pas pris.`))
+                  const ids = findings.filter((f) => !["off", "hold"].includes(sorted.get(f.id)?.bucket ?? "")).map((f) => f.id).slice(0, BATCH);
+                  if (window.confirm(`Mettre en ligne les ${ids.length} contacts de ${club.name} ?\n\nIls sont publiés avec la fonction et le nom proposés, y compris ceux marqués « À regarder ». Les hors-sujet et les contacts en réserve ne sont pas pris.`))
                     void act(`all:${club.club_key}`, { action: "approve-many", ids }, batchDone("validé"));
                 }}
               >
-                {busy === `all:${club.club_key}` ? "Validation…" : `Tout valider (${Math.min(BATCH, findings.filter((f) => sorted.get(f.id)?.bucket !== "off").length)})`}
+                {busy === `all:${club.club_key}` ? "Validation…" : `Tout valider (${Math.min(BATCH, findings.filter((f) => !["off", "hold"].includes(sorted.get(f.id)?.bucket ?? "")).length)})`}
               </button>
             )}
             {idsOf(findings, "sure").length > 1 && (

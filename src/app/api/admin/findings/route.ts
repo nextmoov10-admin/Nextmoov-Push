@@ -39,7 +39,7 @@ type View = { bucket: "all" | "ia" | FindingBucket; q: string; limit: number };
 const firstView: View = { bucket: "all", q: "", limit: 12 };
 function viewOf(raw: unknown): View {
   const v = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
-  const bucket = ["sure", "check", "off", "ia"].find((b) => b === v.bucket) as FindingBucket | "ia" | undefined;
+  const bucket = ["sure", "check", "off", "hold", "ia"].find((b) => b === v.bucket) as FindingBucket | "ia" | undefined;
   const limit = Number(v.limit);
   return { bucket: bucket ?? "all", q: text(v.q, 80), limit: Number.isInteger(limit) && limit > 0 ? Math.min(limit, 200) : 12 };
 }
@@ -154,7 +154,7 @@ async function queue(view: View = firstView) {
   const byKey = new Map(clubList.map((c) => [c.club_key, c]));
   const twins = duplicatesOf(pool, (key) => byKey.get(key)?.name ?? key);
   const sorted: Record<string, { bucket: FindingBucket; why: string }> = {};
-  const counts = { sure: 0, check: 0, off: 0, ia: 0 };
+  const counts = { sure: 0, check: 0, off: 0, hold: 0, ia: 0 };
   for (const f of pool) {
     const club = byKey.get(f.club_key);
     const verdict = findingBucket(f, { site: club?.site ?? "", agency: club?.origin === "agence", note: club?.note }, twins.get(f.id));
