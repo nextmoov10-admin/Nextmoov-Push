@@ -9,7 +9,4 @@ playwright-report/
 *.tsbuildinfo
 .env*
 !.env.example
-.openai/.state/
-.openai/deploy.tar.gz
 supabase/.temp/
-.superpowers/
