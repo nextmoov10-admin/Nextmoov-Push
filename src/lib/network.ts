@@ -119,6 +119,28 @@ export const clubRegions = (country: string) =>
         .map((c) => c.region),
     ),
   ].sort((a, b) => a.localeCompare(b, "fr"));
+/** The same region under its other names: « Méditerranée », « PACA », « Rhône-Alpes »… count once. */
+const REGION_ALIASES: Record<string, string> = {
+  "paris ile-de-france": "ile-de-france",
+  mediterranee: "provence-alpes-cote d'azur",
+  "mediterranee (paca)": "provence-alpes-cote d'azur",
+  paca: "provence-alpes-cote d'azur",
+  "rhone-alpes": "auvergne-rhone-alpes",
+  aquitaine: "nouvelle-aquitaine",
+};
+/** How many distinct regions the clubs name. A country or « France » standing in for a region is no region. */
+export function regionCount(list: Club[]) {
+  const countries = new Set(list.map(clubCountry).map((c) => c.toLowerCase()));
+  const plainName = (v: string) =>
+    v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const names = new Set<string>();
+  for (const c of list) {
+    const r = plainName(c.region ?? "");
+    if (!r || r === "france" || countries.has(r)) continue;
+    names.add(REGION_ALIASES[r] ?? r);
+  }
+  return names.size;
+}
 export const clubPlace = (club: Club) =>
   [club.city, club.region].filter(Boolean).join(" · ");
 export function clubOf(c: Contact) {

@@ -11,6 +11,7 @@ import { MoveCoin } from "./move-coin";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import type { Club } from "@/lib/catalogue";
+import { regionCount } from "@/lib/network";
 import { clubTier, clubTierIds, clubTierLabels } from "@/lib/club-tiers";
 import { CONTACT_MOVES, formatPrice, planCopy, planIncluded, plans, type PlanId } from "@/lib/plans";
 import { SITE_URL } from "@/lib/site";
@@ -235,7 +236,7 @@ export async function Landing({ classic = false }: { classic?: boolean }) {
     label: clubTierLabels[id],
     clubs: clubs.filter((c) => clubTier(c) === id).length,
   }));
-  const regions = new Set(clubs.map((c) => c.region)).size;
+  const regions = regionCount(clubs);
   const crests = clubs.filter((c) => c.logo);
   // The moving rows show a part of them: hundreds of pictures in motion weigh on a phone, and
   // the eye does not count them. The figures beside the rows give the real number.

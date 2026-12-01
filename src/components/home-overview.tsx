@@ -10,20 +10,26 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { clubs, contacts, opportunities } from "@/lib/catalogue";
-import { clubCountry } from "@/lib/network";
+import { clubCountry, regionCount } from "@/lib/network";
 
 const count = (n: number) => new Intl.NumberFormat("fr-FR").format(n);
-// What the Réseau really holds today: no invented figures.
-const countries = new Set([
-  ...clubs.map(clubCountry),
-  ...opportunities.map((o) => o.country ?? "France"),
-]).size;
-const figures: { id: string; value: number; label: string; icon: LucideIcon }[] = [
-  { id: "contacts", value: contacts.length, label: "Contacts", icon: UsersRound },
-  { id: "clubs", value: clubs.length, label: "Clubs", icon: Shield },
-  { id: "regions", value: new Set(clubs.map((c) => c.region)).size, label: "Régions", icon: MapPinned },
-  { id: "pays", value: countries, label: "Pays", icon: Globe2 },
-];
+type Figure = { id: string; value: number; label: string; icon: LucideIcon };
+/**
+ * What the Réseau really holds right now: no invented figures. Read at each render, because the lists
+ * are filled in place once what the team published has loaded, after this module was read.
+ */
+function figuresNow(): Figure[] {
+  const countries = new Set([
+    ...clubs.map(clubCountry),
+    ...opportunities.map((o) => o.country ?? "France"),
+  ]).size;
+  return [
+    { id: "contacts", value: contacts.length, label: "Contacts", icon: UsersRound },
+    { id: "clubs", value: clubs.length, label: "Clubs", icon: Shield },
+    { id: "regions", value: regionCount(clubs), label: "Régions", icon: MapPinned },
+    { id: "pays", value: countries, label: "Pays", icon: Globe2 },
+  ];
+}
 
 export type HomeTarget = "network" | "agents" | "opportunities" | "journey" | "profile";
 const shortcuts: { to: HomeTarget; label: string; icon: LucideIcon }[] = [
@@ -45,6 +51,7 @@ export function HomeOverview({
   progress: number;
   onGo: (to: HomeTarget) => void;
 }) {
+  const figures = figuresNow();
   return (
     <>
       <section className="home-hero" aria-labelledby="hero-title">

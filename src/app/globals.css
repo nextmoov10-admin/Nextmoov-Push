@@ -1293,26 +1293,6 @@ h1 > span {
   font-size: 10px;
   color: #aaa;
 }
-.coach-call {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 28px;
-  margin-top: 35px;
-}
-.coach-call > div {
-  flex: 1;
-}
-.coach-call h2 {
-  font: 700 23px/1.2 var(--display);
-  letter-spacing: -0.5px;
-  margin-bottom: 10px;
-}
-.coach-call p {
-  font-size: 12px;
-  color: #aaa;
-  line-height: 1.8;
-}
 .content-footer {
   display: flex;
   align-items: center;
@@ -2484,20 +2464,6 @@ h1 > span {
   }
   .guide-card > div:last-child {
     grid-column: 2;
-  }
-  .coach-call {
-    padding: 22px;
-    gap: 15px;
-    flex-wrap: wrap;
-  }
-  .coach-call > .icon-badge {
-    display: none;
-  }
-  .coach-call > div {
-    flex: 1 1 100%;
-  }
-  .coach-call h2 {
-    font-size: 25px;
   }
   .content-footer {
     margin-top: 30px;

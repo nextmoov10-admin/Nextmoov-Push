@@ -63,7 +63,7 @@ export function classifyRole(raw: string): Kind | null {
     };
   if (/team ?manager|intendant|manager general/.test(r)) return { role: "Team manager", character: "staff" };
   // « Responsable d'équipe U18 » is the coach of that team for the founders (2026-12-01).
-  if (/coach|entraineur|(responsable|chef|dirigeant)( d.{1,2}| de la| du)? ?equipe\b|team ?(leader|verantwoordelijke)/.test(r))
+  if (/coach|entraineur|(responsable|chef|dirigeant|educateur)( d.{1,2}| de la| du)? ?equipe\b|team ?(leader|verantwoordelijke)/.test(r))
     return {
       role: category ? `Entraîneur ${category}` : "Entraîneur",
       character: "coach",

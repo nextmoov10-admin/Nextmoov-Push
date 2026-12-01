@@ -1189,15 +1189,6 @@ export default function NextMove() {
                 locked={rightsKnown && !lockerOpen}
                 onOpen={(id) => setModal({ type: "guide", id })}
               />
-              <div className="coach-call panel">
-                <IconBadge>
-                  <MessageCircle size={25} />
-                </IconBadge>
-                <div>
-                  <h2>Un échange avec un conseiller.</h2>
-                </div>
-                <Badge>En préparation</Badge>
-              </div>
             </>
           )}
 
