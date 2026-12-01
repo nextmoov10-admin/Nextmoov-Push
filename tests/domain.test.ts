@@ -478,3 +478,12 @@ test("only U14 to U19 and seniors are looked for; a function without a team alwa
   assert.equal(findingBucket({ ...f, role_raw: "Entraîneur Seniors" }, { site: "https://club.test/", note: "niveau du club : regional (Seniors : Régional 2)" }).bucket, "sure");
   assert.equal(findingBucket({ ...f, role_raw: "Entraîneur U17" }, { site: "https://club.test/" }).bucket, "sure");
 });
+
+test("a team manager of an age group is that team's coach, not a club contact", async () => {
+  const { classifyRole } = await import("../src/lib/contact-rules");
+  assert.equal(classifyRole("Responsable d'équipe U18")?.role, "Entraîneur U18");
+  assert.equal(classifyRole("Responsable d’équipe u18 · National")?.role, "Entraîneur U18");
+  assert.equal(classifyRole("Chef d'équipe Seniors")?.role, "Entraîneur Seniors");
+  assert.equal(classifyRole("Teamverantwoordelijke U15")?.role, "Entraîneur U15");
+  assert.equal(classifyRole("Responsable équipement")?.role, "Contact du club");
+});

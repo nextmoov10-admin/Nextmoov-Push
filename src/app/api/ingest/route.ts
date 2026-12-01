@@ -20,7 +20,7 @@ const text = (v: unknown, max: number) =>
   typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
 const STATUSES = ["ok", "empty", "blocked", "error"];
 // « ia »: a model read the function. « accord »: two readings out of three gave the same one.
-const METHODS = ["tel_mailto", "jsonld", "regex", "osm", "pdf", "search", "ia", "accord"];
+const METHODS = ["tel_mailto", "jsonld", "regex", "osm", "pdf", "search", "ia", "accord", "base"];
 
 
 /**
@@ -50,6 +50,13 @@ async function storeFindings(key: string, raws: unknown, readable = false) {
       skipped++;
       continue;
     }
+    // The founders only sell mobile numbers (decision of 2026-12-01): a landline or a fax is never kept.
+    // France by its prefix; abroad the engine reads the country's numbering plan.
+    const mobile = kind === "phone" && (/^0[67]/.test(value) || raw.mobile === true);
+    if (kind === "phone" && !mobile) {
+      skipped++;
+      continue;
+    }
     const id = findingId(key, value);
     const seen = status.get(id);
     if (seen) present.add(id);
@@ -66,8 +73,7 @@ async function storeFindings(key: string, raws: unknown, readable = false) {
       ),
       score: typeof raw.score === "number" ? Math.max(0, Math.min(1, raw.score)) : 0,
       last_seen: now,
-      // France by its prefix; abroad the engine reads the country's numbering plan.
-      mobile: kind === "phone" && (/^0[67]/.test(value) || raw.mobile === true),
+      mobile,
     };
     if (!seen) {
       const { error } = await admin.from("contact_findings").insert({
@@ -162,12 +168,16 @@ export async function GET(request: Request) {
   // What decides how soon a site is visited again: a recent announcement, a published contact.
   const recent = new Date(Date.now() - 45 * 86_400_000).toISOString();
   const keysOf = (rows: { club_key: string }[]) => ({ data: rows, error: null as unknown });
-  const [announcing, publishing] = await Promise.all([
+  const [announcing, publishing, fromBase] = await Promise.all([
     everyRow<{ club_key: string }>((from, to) =>
       getAdmin().from("opportunity_findings").select("club_key").gte("last_seen", recent).order("id").range(from, to),
     ).then(keysOf, (e) => ({ data: [], error: e as unknown })),
     everyRow<{ club_key: string }>((from, to) =>
       getAdmin().from("contact_findings").select("club_key").eq("status", "approved").order("id").range(from, to),
+    ).then(keysOf, (e) => ({ data: [], error: e as unknown })),
+    // Clubs whose contacts came from the founders' own databases: the engine reads them last.
+    everyRow<{ club_key: string }>((from, to) =>
+      getAdmin().from("contact_findings").select("club_key").contains("methods", ["base"]).order("id").range(from, to),
     ).then(keysOf, (e) => ({ data: [], error: e as unknown })),
   ]);
   const settings = await getAdmin()
@@ -175,15 +185,17 @@ export async function GET(request: Request) {
     .select("value")
     .eq("key", "countries")
     .maybeSingle();
-  if (error || settings.error || announcing.error || publishing.error)
+  if (error || settings.error || announcing.error || publishing.error || fromBase.error)
     return reply({ error: "service_unavailable" }, 503);
   const offers = new Set(announcing.data.map((r) => r.club_key as string));
   const published = new Set(publishing.data.map((r) => r.club_key as string));
+  const base = new Set(fromBase.data.map((r) => r.club_key as string));
   return reply({
     clubs: data.map((c) => ({
       ...c,
       offers: offers.has(c.club_key),
       published: published.has(c.club_key),
+      base: base.has(c.club_key),
     })),
     countries: settings.data?.value ?? ["France"],
     control: await engineControl().catch(() => null),

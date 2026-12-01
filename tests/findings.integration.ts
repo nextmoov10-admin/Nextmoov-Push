@@ -181,10 +181,14 @@ test("the scraper proposes, an admin decides, players only see what was approved
           found({ name: `Club Test ${tag}`, site: "https://www.club-test.example.org/accueil" }),
           found({ name: "Pays inconnu", site: `https://x-${tag}.example.org/`, country: "Atlantide" }),
           found({ name: `Club Test ${tag} Ter`, site: "https://www.openstreetmap.org/node/1", listed: true, origin: "osm", country: "Espagne",
-            findings: [{ kind: "phone", value: "+34 912 34 56 " + tag.replace(/\D/g, "7").slice(0, 2).padEnd(2, "7"), role_raw: "club", source_url: "https://www.openstreetmap.org/node/1", methods: ["osm"], score: 0.5 }] }),
+            findings: [
+              { kind: "phone", value: "+34 612 34 56 " + tag.replace(/\D/g, "7").slice(0, 2).padEnd(2, "7"), mobile: true, role_raw: "club", source_url: "https://www.openstreetmap.org/node/1", methods: ["osm"], score: 0.5 },
+              { kind: "phone", value: "+34 912 34 56 " + tag.replace(/\D/g, "7").slice(0, 2).padEnd(2, "7"), role_raw: "club", source_url: "https://www.openstreetmap.org/node/1", methods: ["osm"], score: 0.5 },
+            ] }),
         ],
       }),
     );
+    // Only the mobile number counts: the landline given with it is dropped (2026-12-01).
     assert.deepEqual(await batch.json(), { added: 2, contacts: 1 });
     const listing = await (await list(bot("GET"))).json();
     assert.deepEqual(listing.countries, (await service.from("scraper_settings").select("value").eq("key", "countries").single()).data!.value);
@@ -196,8 +200,8 @@ test("the scraper proposes, an admin decides, players only see what was approved
     const unread = new Request(`http://x/api/admin/findings/?q=${tag}&limit=50&fresh=1&bucket=unread`, { headers: { authorization: `Bearer ${token}` } });
     assert.ok(!(await (await readQueue(admin())).json()).findings.some((f: { club_key: string }) => f.club_key === `${key}-ter`));
     const abroad = (await (await readQueue(unread)).json()).findings.find((f: { club_key: string }) => f.club_key === `${key}-ter`);
-    assert.match(abroad.value, /^\+349123456\d\d$/);
-    assert.equal(abroad.mobile, false);
+    assert.match(abroad.value, /^\+346123456\d\d$/);
+    assert.equal(abroad.mobile, true);
     assert.equal((await review(admin({ action: "set-countries", countries: ["Atlantide"] }))).status, 400);
 
     // A site typed by the team is queued for the next visit.
