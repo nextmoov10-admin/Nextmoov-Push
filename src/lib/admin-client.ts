@@ -300,6 +300,7 @@ export const writeEngine = (
   body:
     | { action: "pause" | "resume" | "discover" }
     | { action: "pace"; seconds: number }
+    | { action: "budget"; dollars: number }
     | { action: "visit" | "unvisit"; club: string },
 ) => post<{ control: EngineControl }>("/api/admin/engine/", body);
 

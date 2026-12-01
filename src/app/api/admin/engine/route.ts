@@ -1,6 +1,6 @@
 import { getAdmin } from "@/lib/server/admin";
 import { requireAdmin } from "@/lib/server/content";
-import { engineBeat, engineControl, engineJournal, setEngineControl } from "@/lib/server/engine";
+import { AI_DAILY_MAX, engineBeat, engineControl, engineJournal, setEngineControl } from "@/lib/server/engine";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +62,12 @@ export async function POST(request: Request) {
       if (typeof seconds !== "number" || !Number.isInteger(seconds) || seconds < 5 || seconds > 300)
         return refuse("Rythme : entre 5 et 300 secondes entre deux sites.");
       return reply({ control: await setEngineControl({ pauseSeconds: seconds }) });
+    }
+    if (action === "budget") {
+      const dollars = body.dollars;
+      if (typeof dollars !== "number" || !Number.isFinite(dollars) || dollars < 0 || dollars > AI_DAILY_MAX)
+        return refuse(`Budget : entre 0 et ${AI_DAILY_MAX} $ par jour.`);
+      return reply({ control: await setEngineControl({ aiDailyUsd: Math.round(dollars * 100) / 100 }) });
     }
     if (action === "discover") return reply({ control: await setEngineControl({ discoverNow: true }) });
     if (action === "visit" || action === "unvisit") {

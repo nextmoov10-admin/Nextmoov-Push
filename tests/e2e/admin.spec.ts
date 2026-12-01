@@ -82,7 +82,7 @@ async function mockAdmin(page: Page, { admin = true } = {}) {
     gifts: [] as Record<string, unknown>[],
     promos: [] as Record<string, unknown>[],
     engine: [] as Record<string, unknown>[],
-    control: { paused: false, pauseSeconds: 15, priority: [] as string[], discoverNow: false },
+    control: { paused: false, pauseSeconds: 15, priority: [] as string[], discoverNow: false, aiDailyUsd: 10 },
   };
   await page.route("**/api/admin/players/**", (route) => {
     if (route.request().method() === "POST") {
@@ -120,6 +120,7 @@ async function mockAdmin(page: Page, { admin = true } = {}) {
       pilot.engine.push(body);
       if (body.action === "pause" || body.action === "resume") pilot.control.paused = body.action === "pause";
       if (body.action === "pace") pilot.control.pauseSeconds = body.seconds as number;
+      if (body.action === "budget") pilot.control.aiDailyUsd = body.dollars as number;
       if (body.action === "discover") pilot.control.discoverNow = true;
       if (body.action === "visit") pilot.control.priority = [...pilot.control.priority, body.club as string];
       return route.fulfill({ json: { control: pilot.control } });
@@ -127,7 +128,7 @@ async function mockAdmin(page: Page, { admin = true } = {}) {
     return route.fulfill({
       json: {
         control: pilot.control,
-        beat: { at: new Date().toISOString(), state: "visiting", club: "stade-d-armor", due: 40 },
+        beat: { at: new Date().toISOString(), state: "visiting", club: "stade-d-armor", due: 40, ai: { usd: 3.2, limit: 10 }, progress: { France: { read: 343, total: 682 }, Belgique: { read: 144, total: 144 } } },
         journal: [{ at: new Date().toISOString(), club: "stade-d-armor", status: "ok", pages: 8, found: 4, added: 2, offers: 1, note: "" }],
         sites: { queued: 12, ok: 310, empty: 420, blocked: 30, error: 9, listed: 100 },
         found: { day: 18, week: 96 },
@@ -561,6 +562,10 @@ test("An admin pilots the search engine without the server", async ({ page }) =>
   await page.getByRole("button", { name: "Relancer le moteur" }).click();
   await expect(page.getByRole("heading", { name: "En marche" })).toBeVisible();
   await page.getByRole("group", { name: "Rythme du moteur" }).getByRole("button", { name: "Lent", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Clubs relus par pays" })).toContainText("343 / 682");
+  await expect(page.getByText("Dépensé aujourd’hui : 3.20 $ sur")).toBeVisible();
+  await page.getByLabel("Budget de l’IA par jour, en dollars").fill("25");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
   await page.getByRole("button", { name: "Chercher de nouveaux clubs maintenant" }).click();
   await expect(page.getByRole("button", { name: "Recherche demandée…" })).toBeDisabled();
   await page.getByLabel("Chercher un site à visiter").fill("armor");
@@ -570,6 +575,7 @@ test("An admin pilots the search engine without the server", async ({ page }) =>
     { action: "pause" },
     { action: "resume" },
     { action: "pace", seconds: 45 },
+    { action: "budget", dollars: 25 },
     { action: "discover" },
     { action: "visit", club: "stade-d-armor" },
   ]);

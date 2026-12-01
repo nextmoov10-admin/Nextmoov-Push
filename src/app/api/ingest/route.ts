@@ -109,6 +109,29 @@ async function storeFindings(key: string, raws: unknown, readable = false) {
   return { added, skipped };
 }
 
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 1e7 ? v : null);
+/** What the engine says of its readings today: dollars, ceiling, and why it stopped. */
+function aiOf(raw: unknown) {
+  const r = (raw ?? {}) as Record<string, unknown>;
+  const usd = num(r.usd);
+  const limit = num(r.limit);
+  if (usd === null || limit === null) return {};
+  const blocked = (["key", "credit", "budget"] as const).find((b) => b === r.blocked);
+  return { ai: { usd, limit, ...(blocked ? { blocked } : {}) } };
+}
+/** How far each country is read. Only countries the engine targets, capped. */
+function progressOf(raw: unknown) {
+  if (!raw || typeof raw !== "object") return {};
+  const out: Record<string, { read: number; total: number }> = {};
+  for (const country of scraperCountries) {
+    const p = (raw as Record<string, unknown>)[country] as Record<string, unknown> | undefined;
+    const read = num(p?.read);
+    const total = num(p?.total);
+    if (read !== null && total !== null) out[country] = { read, total };
+  }
+  return Object.keys(out).length ? { progress: out } : {};
+}
+
 /** The sites the scraper has to visit. */
 export async function GET(request: Request) {
   const refused = scraperRefusal(request);
@@ -190,6 +213,8 @@ export async function POST(request: Request) {
         state: state as "visiting" | "idle" | "paused" | "discovering",
         ...(text(beat.club, 64) ? { club: text(beat.club, 64) } : {}),
         ...(Number.isInteger(beat.due) ? { due: beat.due as number } : {}),
+        ...aiOf(beat.ai),
+        ...progressOf(beat.progress),
       });
       if (beat.discovered === true) await setEngineControl({ discoverNow: false });
       if (beat.event && typeof beat.event === "object") {

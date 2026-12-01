@@ -2086,3 +2086,12 @@
   padding: 12px 16px;
   border-top: 1px solid var(--line);
 }
+
+.adm-engine-ai { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--adm-line, rgba(255,255,255,.12)); border-radius: 14px; }
+.adm-engine-budget { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.adm-engine-budget label { display: grid; gap: 4px; font-size: .85rem; }
+.adm-engine-budget input { width: 7rem; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--adm-line, rgba(255,255,255,.2)); background: transparent; color: inherit; font: inherit; }
+.adm-engine-progress { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.adm-engine-progress li { display: grid; grid-template-columns: 7rem 1fr auto; align-items: center; gap: 12px; font-size: .9rem; }
+.adm-engine-progress progress { width: 100%; height: 8px; accent-color: #28f041; }
+@media (max-width: 520px) { .adm-engine-progress li { grid-template-columns: 1fr auto; } .adm-engine-progress progress { grid-column: 1 / -1; } }

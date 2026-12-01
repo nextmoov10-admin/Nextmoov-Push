@@ -1031,10 +1031,13 @@ export function AdminEngine({ onToast }: { onToast: (message: string) => void })
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [search, setSearch] = useState("");
+  const [budget, setBudget] = useState("");
 
   const load = useCallback(async () => {
     try {
-      setEngine(await readEngine());
+      const state = await readEngine();
+      setBudget((current) => (current === "" ? String(state.control.aiDailyUsd) : current));
+      setEngine(state);
       setError("");
     } catch (e) {
       setError(message(e));
@@ -1066,9 +1069,21 @@ export function AdminEngine({ onToast }: { onToast: (message: string) => void })
   };
   // The engine speaks at every site and every minute when idle: ten minutes of silence is a problem.
   const silent = !beat || Date.now() - new Date(beat.at).getTime() > 10 * 60_000;
+  const blocked = beat?.ai?.blocked;
   const state = control.paused
     ? { tone: "is-paused", title: "En pause", text: "Le moteur ne visite plus aucun site tant que tu ne le relances pas." }
-    : silent
+    : blocked && !silent
+      ? {
+          tone: "is-paused",
+          title: "En attente de l’IA",
+          text:
+            blocked === "credit"
+              ? "OpenAI refuse les lectures (plus de crédit ou carte refusée). Recharge le compte : le moteur réessaie toutes les dix minutes et reprend seul."
+              : blocked === "budget"
+                ? `Le budget du jour (${whole.format(beat?.ai?.limit ?? 0)} $) est dépensé. Le moteur reprend demain, ou dès que tu relèves le budget ci-dessous.`
+                : "Aucune clé d’IA n’est configurée sur le serveur : le moteur ne visite rien sans la relecture.",
+        }
+      : silent
       ? {
           tone: "is-silent",
           title: "Silencieux",
@@ -1123,6 +1138,59 @@ export function AdminEngine({ onToast }: { onToast: (message: string) => void })
           hint={`${whole.format(engine.sites.empty)} sans rien · ${whole.format(engine.sites.blocked)} refusent les robots · ${whole.format(engine.sites.error)} en erreur`}
         />
       </dl>
+
+
+      <section className="adm-engine-ai" aria-labelledby="engine-ai">
+        <h3 id="engine-ai">Lecture par l’IA</h3>
+        <p className="adm-note">
+          Chaque site visité est relu par l’IA : un club n’est compté comme fait qu’une fois lu. Le budget est une limite par jour, le moteur
+          s’arrête tout seul quand il est atteint. Coût mesuré : environ 0,10 $ par club.
+        </p>
+        <div className="adm-engine-budget">
+          <label>
+            Budget par jour ($)
+            <input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={200}
+              step={1}
+              value={budget}
+              onChange={(e) => setBudget(e.target.value)}
+              aria-label="Budget de l’IA par jour, en dollars"
+            />
+          </label>
+          <button
+            className="adm-btn is-quiet"
+            disabled={busy === "budget" || !Number.isFinite(Number(budget)) || budget === "" || Number(budget) === control.aiDailyUsd}
+            onClick={() => void act("budget", { action: "budget", dollars: Number(budget) }, `Budget : ${budget} $ par jour.`)}
+          >
+            Enregistrer
+          </button>
+          <span className="adm-note">
+            Dépensé aujourd’hui : {beat?.ai ? `${beat.ai.usd.toFixed(2)} $` : "—"} sur {control.aiDailyUsd} $
+          </span>
+        </div>
+        {beat?.progress ? (
+          <ul className="adm-engine-progress" aria-label="Clubs relus par pays">
+            {Object.entries(beat.progress).map(([country, p]) => (
+              <li key={country}>
+                <span>{country}</span>
+                <progress max={Math.max(1, p.total)} value={p.read} aria-label={`${country} : ${p.read} clubs relus sur ${p.total}`} />
+                <b>
+                  {whole.format(p.read)} / {whole.format(p.total)}
+                </b>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="adm-note">L’avancement par pays s’affiche dès que le moteur a visité un club.</p>
+        )}
+        <p className="adm-note">
+          Quand tous les clubs d’un pays sont relus, le moteur passe au suivant, dans l’ordre des pays cochés dans « À vérifier ». Une fois
+          tous les pays relus, il cherche de nouveaux clubs et de nouveaux contacts chaque jour, sans jamais reprendre ce qu’il connaît déjà.
+        </p>
+      </section>
 
       <div className="adm-engine-grid">
         <section aria-labelledby="engine-pace">
