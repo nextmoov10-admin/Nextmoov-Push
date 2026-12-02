@@ -2095,3 +2095,281 @@
 .adm-engine-progress li { display: grid; grid-template-columns: 7rem 1fr auto; align-items: center; gap: 12px; font-size: .9rem; }
 .adm-engine-progress progress { width: 100%; height: 8px; accent-color: #28f041; }
 @media (max-width: 520px) { .adm-engine-progress li { grid-template-columns: 1fr auto; } .adm-engine-progress progress { grid-column: 1 / -1; } }
+
+/* ---- The table: contacts as the lines of a spreadsheet, for a desk ---- */
+.adm-tb {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.adm-tb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.adm-tb-grow {
+  flex: 1;
+}
+.adm-tb-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.adm-tb-pick select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #0f1211;
+  color: #f4f5f3;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.adm-tb-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.adm-tb-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.adm-tb-table {
+  width: 100%;
+  min-width: 1080px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+}
+.adm-tb-table th {
+  position: sticky;
+  top: 0;
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--line);
+  background: #111514;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.adm-tb-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid #1f2423;
+  vertical-align: top;
+}
+.adm-tb-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.adm-tb-table tbody tr:hover {
+  background: rgb(255 255 255 / 0.025);
+}
+.adm-tb-table tr.is-yes {
+  background: rgb(40 240 65 / 0.06);
+}
+.adm-tb-table tr.is-no {
+  background: rgb(255 122 107 / 0.05);
+}
+.adm-tb-table tr.is-refused {
+  box-shadow: inset 3px 0 0 #ff7a6b;
+}
+.adm-tb-table th.is-club { width: 15%; }
+.adm-tb-table th.is-country { width: 8%; }
+.adm-tb-table th.is-role { width: 16%; }
+.adm-tb-table th.is-name { width: 11%; }
+.adm-tb-table th.is-value { width: 14%; }
+.adm-tb-table th.is-level { width: 8%; }
+.adm-tb-table th.is-source { width: 16%; }
+.adm-tb-table th.is-avis { width: 92px; }
+.adm-tb-table th.is-answer { width: 112px; }
+.adm-tb-table td input,
+.adm-tb-table td:not(.is-avis, .is-source) > span {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adm-tb-table td input:hover {
+  border-color: #3a4040;
+}
+.adm-tb-table td input:focus {
+  border-color: var(--green);
+  background: #0a0b0b;
+  outline: none;
+}
+.adm-tb-table td.is-edited input {
+  border-color: rgb(240 200 105 / 0.6);
+  background: rgb(240 200 105 / 0.08);
+}
+.adm-tb-table td small {
+  display: block;
+  padding: 0 6px 5px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.adm-tb-table td small.is-warn {
+  color: #ff9d91;
+}
+.adm-tb-table td.is-source a,
+.adm-tb-table td.is-source > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 0;
+  padding: 8px 6px 2px;
+  color: #cfd4d0;
+  font-size: 13px;
+}
+.adm-tb-table td.is-source a {
+  overflow: hidden;
+  color: #9fdcff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adm-tb-table td.is-source a:hover {
+  text-decoration: underline;
+}
+.adm-tb-table td.is-source a svg {
+  flex: none;
+}
+.adm-tb-table td.is-source .is-none {
+  color: #7d8480;
+}
+.adm-tb-avis {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 2px 8px;
+  border: 1px solid #3a4040;
+  border-radius: 999px;
+  color: #cfd4d0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.adm-tb-avis.is-sure {
+  border-color: rgb(40 240 65 / 0.45);
+  color: #7dfa8f;
+}
+.adm-tb-avis.is-off {
+  border-color: #ff7a6b;
+  color: #ff9d91;
+}
+.adm-tb-avis.is-hold {
+  border-color: rgb(140 170 255 / 0.5);
+  color: #b6c6ff;
+}
+.adm-tb-yn {
+  display: flex;
+  margin-top: 2px;
+  border: 1px solid #3a4040;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.adm-tb-yn button {
+  flex: 1;
+  min-height: 34px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.adm-tb-yn button + button {
+  border-left: 1px solid #3a4040;
+}
+.adm-tb-yn button:hover:not(:disabled, .is-on) {
+  color: #f4f5f3;
+}
+.adm-tb-yn button.is-yes {
+  background: var(--green);
+  color: #06140a;
+}
+.adm-tb-yn button.is-no {
+  background: #ff7a6b;
+  color: #1c0906;
+}
+.adm-tb-more,
+.adm-tb-all {
+  align-self: center;
+}
+.adm-tb-save {
+  position: sticky;
+  bottom: 16px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px 12px 18px;
+  border: 1px solid var(--green);
+  border-radius: 14px;
+  background: #0f1512;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.55);
+}
+.adm-tb-save p {
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
+  font-weight: 600;
+}
+.adm-tb-import {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.adm-tb-import h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.adm-tb-import p {
+  margin: 0;
+  color: #cfd4d0;
+}
+.adm-tb-import ul {
+  max-height: 280px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  list-style: none;
+  font-size: 14px;
+}
+.adm-tb-import li {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 220px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #1f2423;
+}
+.adm-tb-import li:last-child {
+  border-bottom: 0;
+}
+.adm-tb-import li span:first-child {
+  color: var(--muted);
+}
+.adm-tb-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

@@ -489,3 +489,31 @@ test("a team manager of an age group is that team's coach, not a club contact", 
   assert.equal(classifyRole("Teamverantwoordelijke U15")?.role, "Entraîneur U15");
   assert.equal(classifyRole("Responsable équipement")?.role, "Contact du club");
 });
+
+import { answerOf, parseCsv, phoneCell, readSheet, samePhone, toCsv } from "../src/lib/sheet-csv";
+
+test("The table goes out as a file a spreadsheet opens and comes back the same", () => {
+  const header = ["Référence", "Club", "Fonction", "Contact"];
+  const file = toCsv(header, [["a1", 'FC "Les Bleus"; Nord', "=cmd|x", "+32470123456"], ["a2", "AS Deux\nLignes", "Entraîneur U17", "06 12 34 56 78"]], 3);
+  assert.ok(file.startsWith("\ufeff"), "Excel reads the accents");
+  const cells = parseCsv(file);
+  assert.deepEqual(cells[0], header);
+  // A formula is defused, a foreign number keeps its plus as text, a French one its zero.
+  assert.deepEqual(cells[1], ["a1", 'FC "Les Bleus"; Nord', "'=cmd|x", "+32 470123456"]);
+  assert.deepEqual(cells[2], ["a2", "AS Deux\nLignes", "Entraîneur U17", "06 12 34 56 78"]);
+  assert.equal(phoneCell("06 12 34 56 78"), "06 12 34 56 78");
+  const back = readSheet(file);
+  assert.deepEqual(back.lines[0], { line: 2, id: "a1", club: 'FC "Les Bleus"; Nord', role: "=cmd|x", value: "+32 470123456" });
+});
+
+test("An edited file is read whatever the spreadsheet did to it", () => {
+  // Commas, no quotes, a column moved, another one added, an empty line.
+  const read = readSheet("Nom,REFERENCE,Remarque,Valider\nCamille,a1,vu,Oui\n\nLéo,a2,,\n");
+  assert.deepEqual(read.lines, [{ line: 2, name: "Camille", id: "a1", answer: "Oui" }, { line: 3, name: "Léo", id: "a2", answer: "" }]);
+  assert.equal(readSheet("a\tb\n1\t2").lines.length, 0);
+  assert.match(readSheet("Club;Nom\nx;y").error ?? "", /Référence/);
+  assert.match(readSheet("Référence").error ?? "", /vide/);
+  assert.deepEqual(["oui", "OUI ", "x", "1", "non", "N", "0", "", "peut-être"].map(answerOf), [true, true, true, true, false, false, false, null, null]);
+  assert.ok(samePhone("06 12 34 56 78", "612345678") && samePhone("+33612345678", "06 12 34 56 78") && samePhone("32470123456", "+32 470123456"));
+  assert.ok(!samePhone("06 12 34 56 78", "06 12 34 56 79") && !samePhone("", ""));
+});

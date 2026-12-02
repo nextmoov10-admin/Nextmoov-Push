@@ -602,3 +602,77 @@ test("The traffic tab says how many came, from where, and how far they went", as
   expect(await violations(page)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test("The table: yes or no on what waits, a correction on what is published, a file read before it is saved", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "mobile", "the table is a desk screen");
+  await mockAdmin(page);
+  const row = (id: string, more: Record<string, unknown>) => ({
+    id, clubId: "stade-d-armor", club: "Stade d’Armor", country: "France", role: "Entraîneur U17", name: "Paul Durand", kind: "phone", value: "06 39 98 00 11",
+    level: "Régional 1", sources: ["https://stade-armor.example.org/staff"], site: "https://stade-armor.example.org/", avis: "sure", why: "Deux lectures d’accord", online: false, ...more,
+  });
+  const pending = [
+    row("p1", {}),
+    row("p2", { role: "Trésorier", name: "", kind: "email", value: "tresorier@stade-armor.example.org", avis: "off", sources: ["https://stade-armor.example.org/bureau", "https://district.example.org/annuaire"] }),
+    row("p3", { clubId: "fc-rive", club: "FC Rive", country: "Belgique", role: "Directeur sportif", name: "Lina Maes", value: "+32470123456", level: "", site: "" }),
+  ];
+  const published = [row("c1", { avis: "", why: "", online: true, sources: ["base de données"] }), row("c2", { avis: "", why: "", online: false, role: "Contact du club", name: "" })];
+  const posts: Record<string, unknown>[] = [];
+  await page.route(/\/api\/admin\/table\//, (route) => {
+    const url = new URL(route.request().url());
+    if (route.request().method() === "POST") {
+      const body = route.request().postDataJSON() as { action: string; rows?: { id: string }[] };
+      posts.push(body);
+      if (body.action === "import")
+        return route.fulfill({ json: { changes: [{ id: "c1", name: "Paul Durant" }], preview: [{ line: 2, club: "Stade d’Armor", what: ["Nom : Paul Durand → Paul Durant"] }], unknown: 1, untouched: 0, lines: 2 } });
+      if (body.action === "decide") return route.fulfill({ json: { approved: 1, rejected: 1, refused: [{ id: "p3", message: "Contact : ce numéro est déjà publié sur une autre ligne." }] } });
+      return route.fulfill({ json: { saved: body.rows?.length ?? 0, refused: [] } });
+    }
+    const view = url.searchParams.get("view") === "published" ? "published" : "pending";
+    const avis = url.searchParams.get("avis");
+    const all = view === "pending" ? pending : published;
+    const rows = view === "pending" && avis && avis !== "all" ? all.filter((r) => r.avis === avis) : all;
+    return route.fulfill({ json: { rows, total: rows.length, counts: { pending: 3, sure: 2, check: 0, off: 1, hold: 0, unread: 40, published: 2, online: 1 }, countries: ["Belgique", "France"] } });
+  });
+  await page.goto("/admin/");
+  await page.getByRole("tab", { name: "Tableur" }).click();
+  const table = page.getByRole("table");
+  await expect(table.getByRole("row")).toHaveCount(3);
+  await expect(table.getByRole("columnheader")).toHaveText(["Club", "Pays", "Fonction", "Nom", "Contact", "Niveau", "Source", "Avis", "Valider"]);
+
+  // Everything read, then: a corrected function with a yes, a no, and a yes the server refuses.
+  await page.getByLabel("Avis du tri").selectOption("all");
+  await expect(table.getByRole("row")).toHaveCount(4);
+  await expect(table.getByRole("link", { name: "district.example.org" })).toHaveAttribute("href", "https://district.example.org/annuaire");
+  await expect(table.getByText("Hors sujet : ne sera pas publié")).toBeVisible();
+  await page.getByLabel("Fonction, Stade d’Armor").first().fill("Entraîneur U18");
+  await expect(page.locator(".adm-tb-save")).toContainText("1 ligne corrigée attend un Oui ou un Non");
+  await page.getByRole("group", { name: /Valider, Stade d’Armor, Entraîneur U17/ }).getByRole("button", { name: "Oui" }).click();
+  await page.getByRole("group", { name: /Valider, Stade d’Armor, Trésorier/ }).getByRole("button", { name: "Non" }).click();
+  await page.getByRole("group", { name: /Valider, FC Rive/ }).getByRole("button", { name: "Oui" }).click();
+  await expect(page.locator(".adm-tb-save")).toContainText("3 réponses : 2 oui, 1 non.");
+  expect(await violations(page)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: testInfo.outputPath("tableau.png"), fullPage: true });
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.getByText("ce numéro est déjà publié")).toBeVisible();
+  expect(posts[0]).toEqual({ action: "decide", rows: [{ id: "p1", yes: true, role: "Entraîneur U18" }, { id: "p2", yes: false }, { id: "p3", yes: true }] });
+
+  // Published: a name corrected in place, a hidden line put back online.
+  page.once("dialog", (d) => void d.accept());
+  await page.getByRole("button", { name: /Publiés/ }).click();
+  await expect(table.getByRole("columnheader").last()).toHaveText("En ligne");
+  await page.getByLabel("Nom, Stade d’Armor").first().fill("Paul Durant");
+  await page.getByRole("group", { name: /En ligne, Stade d’Armor, Contact du club/ }).getByRole("button", { name: "Oui" }).click();
+  await expect(page.locator(".adm-tb-save")).toContainText("2 lignes modifiées.");
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect.poll(() => posts.at(-1)).toEqual({ action: "save", rows: [{ id: "c1", name: "Paul Durant" }, { id: "c2", online: true }] });
+
+  // A file: what it changes is shown first, and saved only on demand.
+  await page.locator('input[type="file"]').setInputFiles({ name: "retour.csv", mimeType: "text/csv", buffer: Buffer.from("Référence;Nom\r\nc1;Paul Durant\r\nzz;x\r\n", "latin1") });
+  const incoming = page.getByRole("region", { name: "Fichier à importer" });
+  await expect(incoming).toContainText("Nom : Paul Durand → Paul Durant");
+  await expect(incoming).toContainText("1 ignorée");
+  expect((posts.at(-1) as { csv: string }).csv).toContain("Référence;Nom");
+  await incoming.getByRole("button", { name: "Enregistrer 1 ligne" }).click();
+  await expect.poll(() => posts.at(-1)).toEqual({ action: "save", rows: [{ id: "c1", name: "Paul Durant" }] });
+});

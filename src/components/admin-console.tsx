@@ -16,6 +16,7 @@ import {
   RotateCcw,
   Search,
   Shield,
+  Table2,
   Target,
   TicketPercent,
   Users,
@@ -47,10 +48,11 @@ import { contactTiers } from "@/lib/network";
 import { championships } from "@/lib/championships";
 import { AdminDashboard, AdminEngine, AdminPlayers, AdminPromos } from "./admin-pilot";
 import { AdminReview } from "./admin-review";
+import { AdminTable } from "./admin-table";
 import { AdminTraffic } from "./admin-traffic";
 
 type ContentTab = "opportunity" | "club" | "guide";
-type Tab = "dashboard" | "traffic" | "players" | "promos" | ContentTab | "review" | "engine";
+type Tab = "dashboard" | "traffic" | "players" | "promos" | ContentTab | "review" | "table" | "engine";
 type Editing =
   | {
       kind: "opportunity" | "club" | "guide";
@@ -71,6 +73,7 @@ const tabs: { id: Tab; label: string; add: string; group: string; icon: typeof S
   { id: "opportunity", label: "Opportunités", add: "Ajouter une opportunité", group: "Contenu", icon: Target },
   { id: "guide", label: "Vestiaire", add: "Ajouter un guide", group: "Contenu", icon: BookOpen },
   { id: "review", label: "À vérifier", add: "", group: "Recherche de contacts", icon: ListChecks },
+  { id: "table", label: "Tableur", add: "", group: "Recherche de contacts", icon: Table2 },
   { id: "engine", label: "Moteur", add: "", group: "Recherche de contacts", icon: Radar },
 ];
 const groups = [...new Set(tabs.map((t) => t.group))];
@@ -84,9 +87,10 @@ const tabIntro: Record<Tab, string> = {
   club: "Ce que tu enregistres ici apparaît tout de suite dans l’app. Masquer retire un élément sans le perdre.",
   guide: "Ce que tu enregistres ici apparaît tout de suite dans l’app. Masquer retire un élément sans le perdre.",
   review: "Ce que le moteur a trouvé et qui attend ta décision. Rien n’est publié sans validation.",
+  table: "Les contacts en lignes, comme dans un tableur : réponds Oui ou Non à ce qui attend, corrige ce qui est publié. À utiliser sur ordinateur.",
   engine: "Le moteur qui cherche les contacts des clubs : son état, son rythme, ce qu’il vient de faire.",
 };
-const searchable: Tab[] = ["players", "opportunity", "club", "guide", "review"];
+const searchable: Tab[] = ["players", "opportunity", "club", "guide", "review", "table"];
 const colorNames: Record<string, string> = {
   mint: "Vert",
   amber: "Orange",
@@ -369,6 +373,17 @@ export function AdminConsole() {
         />
       )}
 
+      {tab === "table" && (
+        <AdminTable
+          query={query}
+          onToast={setToast}
+          onChanged={() => {
+            readRows()
+              .then((next) => setRows(next.rows))
+              .catch(() => {});
+          }}
+        />
+      )}
       {tab === "review" && (
         <AdminReview
           query={query}

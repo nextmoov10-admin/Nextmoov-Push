@@ -308,3 +308,37 @@ export const writeEngine = (
 import type { TrafficDay } from "./server/traffic";
 export type { TrafficDay };
 export const readTraffic = () => send<{ days: TrafficDay[] }>("/api/admin/traffic/");
+
+// ---- The table: contacts as lines, to validate or to correct ----
+import type { SheetView, TableRow } from "./sheet-csv";
+export type { TableRow };
+export type TableFilter = { view: SheetView; q: string; avis: string; country: string; online: string };
+export type TablePage = {
+  rows: TableRow[];
+  total: number;
+  counts: { pending: number; sure: number; check: number; off: number; hold: number; unread: number; published: number; online: number };
+  countries: string[];
+};
+const tableQuery = (f: TableFilter) =>
+  `view=${f.view}&avis=${f.avis}&online=${f.online}&country=${encodeURIComponent(f.country)}&q=${encodeURIComponent(f.q)}`;
+export const readTable = (f: TableFilter, offset: number, fresh = false) =>
+  send<TablePage>(`/api/admin/table/?${tableQuery(f)}&offset=${offset}&limit=100${fresh ? "&fresh=1" : ""}`, {}, 60_000);
+export type TableRefusal = { id: string; message: string };
+export const writeTable = <T,>(body: Record<string, unknown>) =>
+  send<T>("/api/admin/table/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }, 120_000);
+export type TableImport = {
+  changes: Record<string, unknown>[];
+  preview: { line: number; club: string; what: string[] }[];
+  unknown: number;
+  untouched: number;
+  lines: number;
+};
+/** The selection as a file for a spreadsheet. */
+export async function downloadTable(f: TableFilter): Promise<Blob> {
+  const res = await fetch(`/api/admin/table/?${tableQuery(f)}&format=csv`, {
+    headers: { authorization: `Bearer ${await token()}` },
+    signal: AbortSignal.timeout(60_000),
+  }).catch(() => null);
+  if (!res?.ok) throw new AdminError(res?.status ?? 0, "Le fichier n’a pas pu être préparé. Réessaie.");
+  return res.blob();
+}
