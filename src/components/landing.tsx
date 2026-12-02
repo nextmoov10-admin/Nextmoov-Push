@@ -223,8 +223,7 @@ function structuredData() {
   };
 }
 
-/** `classic` shows the all-dark page of before 2026-11-22, served at /avant/ to compare. */
-export async function Landing({ classic = false }: { classic?: boolean }) {
+export async function Landing() {
   // What the team published in /admin joins the built-in catalogue: the figures of the page
   // follow the Réseau without a new build (the page is refreshed every few minutes).
   const catalogue = await serverCatalogue();
@@ -269,7 +268,7 @@ export async function Landing({ classic = false }: { classic?: boolean }) {
     },
   ];
   return (
-    <div className={`lp sp ${classic ? "" : "is-airy"}`}>
+    <div className="lp sp is-airy">
       <a className="lp-skip" href="#main-content">
         Aller au contenu
       </a>
@@ -306,12 +305,10 @@ export async function Landing({ classic = false }: { classic?: boolean }) {
         </div>
       </header>
 
-      {!classic && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()).replace(/</g, "\\u003c") }}
-        />
-      )}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()).replace(/</g, "\\u003c") }}
+      />
       <main id="main-content">
         <section className="sp-hero">
           {heroFilm ? (

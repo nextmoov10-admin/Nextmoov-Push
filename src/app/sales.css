@@ -3266,9 +3266,8 @@
   }
 }
 
-/* ================= Trial of 2026-11-22, `.is-airy`: two light slabs in the dark page, more
-   room between sections, and green kept for buttons and one strong moment per section.
-   Without the class (see /avant/) the page is the all-dark one. ================= */
+/* ================= `.is-airy`: two light slabs in the dark page, more room between sections,
+   and green kept for buttons and one strong moment per section. ================= */
 .sp.is-airy .sp-flow,
 .sp.is-airy .sp-moves,
 .sp.is-airy .sp-feature,
