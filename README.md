@@ -25,7 +25,8 @@ npm run test:e2e       # parcours navigateur (Playwright, Chromium)
 - `src/components/` : composants de l'espace membre, de la page de vente et de l'admin.
 - `src/lib/` : règles métier partagées ; `src/lib/server/` : code réservé au serveur (accès base, Stripe, limiteur de débit, moteur).
 - `supabase/migrations/` : schéma de la base, à appliquer dans l'ordre. `supabase/emails/` : modèles des e-mails d'authentification.
-- `scripts/` : outils d'exploitation (import de bases de contacts, logos, nettoyage, purge, configuration Stripe).
+- `scripts/` : outils d'exploitation, détaillés plus bas.
+- `deploy/` : fichiers systemd et Caddy du serveur, avec leur notice (`deploy/LISEZMOI.md`).
 - `tests/` : tests unitaires, d'intégration et navigateur.
 - `public/` : images, polices, `llms.txt`, manifeste.
 
@@ -58,19 +59,44 @@ Stripe fonctionne en mode test tant que `STRIPE_SECRET_KEY` commence par `sk_tes
 
 ## Moteur de recherche de contacts
 
-Dossier `../scraper` (Node, dépôt séparé sur la branche `moteur`). Il visite les sites de clubs, lit les coordonnées et les propose dans `/admin` ; tout se pilote depuis l'admin (pause, pays, budget quotidien). Son détail est dans `../scraper/README.md` quand il existe, sinon dans `src/run.mjs`.
+Dossier `../scraper` (Node, dépôt séparé sur la branche `moteur`). Il visite les sites de clubs, lit les coordonnées et les propose dans `/admin` ; tout se pilote depuis l'admin (pause, pays, budget quotidien). Son détail est dans `../scraper/README.md`.
 
-Importer une base de contacts déjà validée :
+## Valider et corriger les contacts
+
+Dans `/admin`, deux écrans travaillent sur les mêmes données :
+
+- « À vérifier » : les contacts trouvés par le moteur, club par club.
+- « Tableur » : les mêmes contacts en lignes (club, pays, fonction, nom, contact, niveau, source). On répond Oui ou Non à ce qui attend, on corrige sur place ce qui est publié. « Exporter en CSV » sort la sélection ; « Importer un CSV » relit le fichier modifié, montre les changements, puis les enregistre sur demande. La colonne « Référence » relie chaque ligne du fichier à sa ligne du tableur : elle ne doit pas être modifiée. L'import ne crée pas de ligne.
+
+Règles appliquées partout : seuls les mobiles et les e-mails sont publiés, une coordonnée n'est jamais publiée deux fois, une fonction sans lien avec le recrutement (trésorier, presse, partenariats) est refusée.
+
+## Scripts
+
+Tous se lancent depuis `web/`. Ceux qui écrivent font une simulation par défaut et n'écrivent qu'avec `--apply`.
 
 ```sh
-node --conditions=react-server --env-file=.env.local --import tsx scripts/import-base.mts fichier.csv          # simulation
-node --conditions=react-server --env-file=.env.local --import tsx scripts/import-base.mts fichier.csv --apply  # écriture
+node --conditions=react-server --env-file=.env.local --import tsx scripts/<script> [options]
 ```
 
-Seuls les mobiles (06/07) et les e-mails sont gardés ; les valeurs déjà publiées ne sont jamais reprises.
+| Script | Rôle |
+|---|---|
+| `import-base.mts <fichier.csv>` | importe une base de contacts déjà validée (format des ligues : club, équipes, fonction, téléphone, e-mail) |
+| `import-mercato.mts <fichier.json>` | importe un classeur de prospection par pays (contact en texte libre) |
+| `approve-sure.mts` | valide d'un coup les contacts que le tri classe « sûrs » |
+| `quality-report.mts [fichier.csv]` | liste ce qu'il faut relire : clubs en double, noms coupés, régions, contacts en attente (lecture seule) |
+| `tidy-data.mts` | unifie l'écriture des régions et masque les contacts des catégories de moins de 14 ans |
+| `clean-findings.mts` | applique à la file d'attente les règles de lecture actuelles du moteur |
+| `find-sites.mts` | cherche le site officiel des clubs qui n'en ont pas (Wikidata) |
+| `logo-pass.mts` | récupère les logos sur les sites des clubs |
+| `prune-countries.mts` | limite le moteur aux pays choisis |
+| `export-contacts.mts <dossier> <pays…>` | un CSV par pays de ce que le moteur a trouvé |
+| `purge.mts` | purge quotidienne promise par la politique de confidentialité (lancée par `nextmove-purge.timer`) |
+| `engine-watch.mts` | alerte quand le moteur ne répond plus (lancé par `nextmove-watch.timer`) |
+| `stripe-setup.ts` | crée ou met à jour produits, prix, portail et webhook Stripe |
+| `import-clubs.ts`, `seed-scraper.ts`, `build-map.ts` | construction initiale du catalogue, de la liste du moteur et de la carte |
 
 ## Tests
 
 - `npm test` : règles métier, sans base.
-- `npm run test:integration` : exécute les routes et les règles contre la base Supabase configurée dans `.env.local`.
+- `npm run test:integration` : exécute les routes et les règles contre la base Supabase configurée dans `.env.local`. Chaque test supprime ce qu'il crée. Une clé Stripe réelle est écartée d'office : les tests de paiement demandent une clé de test dans `.env.test.local`.
 - `npm run test:e2e` : environ 300 parcours navigateur sur un catalogue de démonstration (`NEXT_PUBLIC_CATALOGUE=demo`), à 320, 390, 768, 1024 et 1440 pixels. Les tests mobiles sont des émulations Chromium, pas des essais sur appareil réel.
