@@ -12,8 +12,9 @@ import { GET as reveal } from "../src/app/api/contacts/[id]/route";
 import { GET as guide } from "../src/app/api/guides/[id]/route";
 import { POST as spend } from "../src/app/api/spend/route";
 import { clubs, opportunities } from "../src/lib/catalogue";
+import { loadTestEnv } from "./env";
 
-process.loadEnvFile(".env.local");
+loadTestEnv();
 
 const opts = { auth: { persistSession: false, autoRefreshToken: false } };
 const service = createClient(

@@ -1,6 +1,7 @@
 import { kilometres, placePoint } from "./geo";
 import {
   agencies,
+  catalogueState,
   clubs,
   contacts,
   flatPrice,
@@ -143,11 +144,35 @@ export function regionCount(list: Club[]) {
 }
 export const clubPlace = (club: Club) =>
   [club.city, club.region].filter(Boolean).join(" · ");
-export function clubOf(c: Contact) {
-  return (clubs.find((club) => club.id === c.clubId) ?? agencies.find((a) => a.id === c.clubId))!;
+/**
+ * Clubs by id and contacts by club. The screens ask for them inside loops over every club and every
+ * contact: read from the lists each time, a Réseau of thousands of contacts froze a phone for seconds.
+ * Rebuilt when the lists are refilled (catalogueState) or when their size changes.
+ */
+let lookups: { version: number; size: number; club: Map<string, Club>; staff: Map<string, Contact[]> } | null = null;
+function lookup() {
+  const size = clubs.length + agencies.length + contacts.length;
+  if (lookups && lookups.version === catalogueState.version && lookups.size === size) return lookups;
+  const club = new Map<string, Club>();
+  // A club comes before an agency of the same id, as before.
+  for (const a of agencies) club.set(a.id, a);
+  for (const c of clubs) club.set(c.id, c);
+  const staff = new Map<string, Contact[]>();
+  for (const c of contacts) {
+    const list = staff.get(c.clubId);
+    if (list) list.push(c);
+    else staff.set(c.clubId, [c]);
+  }
+  lookups = { version: catalogueState.version, size, club, staff };
+  return lookups;
 }
-export function clubContacts(clubId: string) {
-  return contacts.filter((c) => c.clubId === clubId);
+const NO_CONTACT: Contact[] = [];
+export function clubOf(c: Contact) {
+  return lookup().club.get(c.clubId)!;
+}
+/** The contacts of one club, in the catalogue's order. The list is shared: do not sort it in place. */
+export function clubContacts(clubId: string): readonly Contact[] {
+  return lookup().staff.get(clubId) ?? NO_CONTACT;
 }
 export function clubLevels(clubId: string) {
   return [...new Set(clubContacts(clubId).map((c) => c.level).filter(Boolean))];

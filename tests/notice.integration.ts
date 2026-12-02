@@ -7,8 +7,9 @@ import { createClient } from "@supabase/supabase-js";
 import { clubs } from "../src/lib/catalogue";
 import { forgetContent } from "../src/lib/server/content";
 import { removeByToken, sendNotice } from "../src/lib/server/notices";
+import { loadTestEnv } from "./env";
 
-process.loadEnvFile(".env.local");
+loadTestEnv();
 const service = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });

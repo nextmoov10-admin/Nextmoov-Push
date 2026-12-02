@@ -9,8 +9,9 @@ import { GET as status, POST as report } from "../src/app/api/contacts/[id]/repo
 import { GET as reveal } from "../src/app/api/contacts/[id]/route";
 import { POST as spend } from "../src/app/api/spend/route";
 import { contacts } from "../src/lib/catalogue";
+import { loadTestEnv } from "./env";
 
-process.loadEnvFile(".env.local");
+loadTestEnv();
 const opts = { auth: { persistSession: false, autoRefreshToken: false } };
 const service = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, opts);
 const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, opts);

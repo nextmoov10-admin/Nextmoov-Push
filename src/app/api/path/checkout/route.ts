@@ -27,7 +27,8 @@ export async function POST(request: Request) {
     return reply({ error: "bad_request" }, 400);
   }
   const email = text(body?.email, 160).toLowerCase();
-  const firstName = text(body?.firstName, 40);
+  // Letters only: the name is shown on the payment page, where Stripe would turn « [x](https://…) » into a link.
+  const firstName = text(body?.firstName, 40).replace(/[^\p{L}\s'’-]/gu, "").replace(/\s+/g, " ").trim();
   const plan = Object.hasOwn(plans, String(body?.plan)) ? (body.plan as PlanId) : null;
   const payer = body?.payer === "parent" ? "parent" : "self";
   if (!/^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/.test(email)) return reply({ error: "bad_email" }, 400);

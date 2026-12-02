@@ -86,11 +86,14 @@ export function PathFinder() {
     setView(readView());
     // The map of the sales page opens the search on a region.
     setQuery(new URLSearchParams(window.location.search).get("q")?.slice(0, 80) ?? "");
-    setReady(true);
     const back = () => setView(readView());
     window.addEventListener("popstate", back);
-    // What the team added in the admin joins the built-in catalogue.
-    void loadContent().then((changed) => changed && setLoaded((n) => n + 1));
+    // The contacts all come from what the team published: the list is shown once it has arrived
+    // (loadContent always answers, at worst after its own time limit).
+    void loadContent().then((changed) => {
+      if (changed) setLoaded((n) => n + 1);
+      setReady(true);
+    });
     return () => window.removeEventListener("popstate", back);
   }, []);
 
@@ -113,11 +116,16 @@ export function PathFinder() {
       .filter((c) => !view.category || clubCategories(c).includes(view.category))
       .filter((c) => !view.tier || clubTier(c) === view.tier)
       .filter((c) => words.every((w) => plain(`${c.name} ${c.city} ${c.region}`).includes(w)))
-      .map((c) => ({ club: c, count: clubContacts(c.id).length }))
+      .map((c) => {
+        const staff = clubContacts(c.id);
+        // People with a stated function are what a player looks for: a switchboard number counts less.
+        return { club: c, count: staff.length, named: staff.filter((s) => !/^(Contact|Secrétariat) du club$/.test(s.role)).length };
+      })
       .filter((c) => c.count > 0)
       .sort(
         (a, b) =>
           Number(Boolean(b.club.logo)) - Number(Boolean(a.club.logo)) ||
+          b.named - a.named ||
           b.count - a.count ||
           a.club.name.localeCompare(b.club.name, "fr"),
       );
@@ -178,7 +186,14 @@ export function PathFinder() {
           </button>
         )}
 
-        {!ready ? null : step === 0 ? (
+        {!ready ? (
+          // What the server sends before the browser has read the address: the page says what it is
+          // (to a visitor on a slow phone and to a search engine) instead of staying empty.
+          <section aria-labelledby="pw-title">
+            <h1 id="pw-title">Trouve ton club de football</h1>
+            <p className="pw-lead">Choisis un club pour voir qui y travaille. Chercher ne demande aucun compte.</p>
+          </section>
+        ) : step === 0 ? (
           <section aria-labelledby="pw-title">
             <h1 id="pw-title">
               {found.length} club{found.length > 1 ? "s" : ""}

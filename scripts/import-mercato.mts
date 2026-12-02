@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { parsePhoneNumberFromString } from "../../scraper/node_modules/libphonenumber-js/max/index.js";
 import { builtInCatalogue } from "../src/lib/content";
 import { checkContent } from "../src/lib/content-validate";
+import { contactIdFor } from "../src/lib/contact-id";
 import { classifyRole, contactOffer, plain, roleCategory, slug } from "../src/lib/contact-rules";
 import { everyRow, getAdmin } from "../src/lib/server/admin";
 import { cleanValue, forgetPublished, publishedValues } from "../src/lib/server/findings";
@@ -224,7 +225,7 @@ for (const part of chunk(clubRows)) {
 const contactRows: Record<string, unknown>[] = [];
 const findingRows: Record<string, unknown>[] = [];
 for (const p of planned) {
-  const contactId = `${p.clubKey}--${createHash("sha256").update(`${p.role}|${p.email}|${p.phone}`).digest("hex").slice(0, 6)}`.slice(0, 64);
+  const contactId = contactIdFor(p.clubKey, p.role, p.email, p.phone);
   const checked = checkContent("contact", contactId, { clubId: p.clubKey, role: p.role, character: p.character, tier: p.tier, cost: p.cost, channel: p.channel, category: p.category, level: "", region: p.country }, { name: p.name, email: p.email, phone: p.phone, source: SOURCE });
   if (!checked.ok) { console.error(`${contactId} : ${checked.error}`); continue; }
   contactRows.push({ kind: "contact", id: contactId, data: checked.data, private: checked.private, updated_at: now });

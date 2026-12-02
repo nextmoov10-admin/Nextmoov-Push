@@ -1,0 +1,8 @@
+[Unit]
+Description=NextMoov : suppression des commandes non payées (30 jours) et des comptes inactifs (3 ans)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/NextMove/web
+ExecStart=/usr/bin/node --import tsx scripts/purge.mts --apply

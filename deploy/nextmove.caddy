@@ -1,0 +1,29 @@
+# NextMoov — public depuis le 2026-11-23 pour la validation Stripe ; non indexé jusqu'au lancement.
+nextmoov.fr {
+	encode gzip zstd
+	# Nothing the site receives is heavier than a picture: the rest is refused before it is read.
+	request_body {
+		max_size 4MB
+	}
+	header {
+		X-Robots-Tag "noindex, nofollow, noarchive"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+	reverse_proxy 127.0.0.1:3310
+}
+
+www.nextmoov.fr {
+	redir https://nextmoov.fr{uri} permanent
+}
+
+# Ancienne adresse de préversion.
+nextmove.82-29-170-102.sslip.io {
+	redir https://nextmoov.fr{uri} permanent
+}
+
+# Plain HTTP: straight to the secure address (automatic redirects are off on this server).
+http://nextmoov.fr:80, http://www.nextmoov.fr:80 {
+	redir https://nextmoov.fr{uri} permanent
+}

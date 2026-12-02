@@ -6,8 +6,9 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { optedOut, readCoordinate, removeCoordinate } from "../src/lib/server/removals";
+import { loadTestEnv } from "./env";
 
-process.loadEnvFile(".env.local");
+loadTestEnv();
 const service = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });

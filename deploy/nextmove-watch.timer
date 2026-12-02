@@ -1,0 +1,9 @@
+[Unit]
+Description=NextMoov : surveillance du moteur de recherche, tous les quarts d'heure
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=true
+
+[Install]
+WantedBy=timers.target

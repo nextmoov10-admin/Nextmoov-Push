@@ -1,0 +1,13 @@
+[Unit]
+Description=Site NEXT MOVE (Next.js)
+After=network.target
+
+[Service]
+WorkingDirectory=/root/NextMove/web
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /root/NextMove/web/node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3310
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

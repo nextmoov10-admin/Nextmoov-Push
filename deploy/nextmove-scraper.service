@@ -1,0 +1,18 @@
+[Unit]
+Description=NEXT MOVE - moteur de recherche de contacts de clubs
+After=network-online.target nextmove.service
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/root/NextMove/scraper
+ExecStart=/usr/bin/node /root/NextMove/scraper/src/run.mjs
+Restart=always
+RestartSec=60
+# Background work on a shared server: it gives way to everything else.
+Nice=15
+CPUWeight=20
+# The browser that reads script-drawn sites needs room; it is closed after each site.
+MemoryMax=2000M
+
+[Install]
+WantedBy=multi-user.target

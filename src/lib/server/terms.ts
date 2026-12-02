@@ -8,6 +8,8 @@
 export const CONSENT_VERSION = "2026-11-24";
 
 export function checkoutTerms(site: string, payer: "self" | "parent" = "self", firstName = "") {
+  // Nothing but a name reaches the text Stripe renders as Markdown.
+  firstName = firstName.replace(/[^\p{L}\s'’-]/gu, "").trim();
   const who =
     payer === "parent"
       ? `En validant, vous confirmez être le représentant légal de ${firstName || "ce joueur"} et l’autorisez à utiliser NextMoov.`

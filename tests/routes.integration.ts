@@ -12,8 +12,9 @@ import { POST as spend } from "../src/app/api/spend/route";
 import { GET as guide } from "../src/app/api/guides/[id]/route";
 import { getStripe, priceIdFor } from "../src/lib/server/stripe";
 import { packs, plans } from "../src/lib/plans";
+import { loadTestEnv } from "./env";
 
-process.loadEnvFile(".env.local");
+loadTestEnv();
 
 const opts = { auth: { persistSession: false, autoRefreshToken: false } };
 const service = createClient(

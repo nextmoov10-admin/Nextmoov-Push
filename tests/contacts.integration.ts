@@ -7,9 +7,10 @@ import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { GET as reveal } from "../src/app/api/contacts/[id]/route";
 import { POST as spend } from "../src/app/api/spend/route";
-import { contacts } from "../src/lib/catalogue";
+import { serverCatalogue } from "../src/lib/server/content";
+import { loadTestEnv } from "./env";
 
-process.loadEnvFile(".env.local");
+loadTestEnv();
 
 const opts = { auth: { persistSession: false, autoRefreshToken: false } };
 const service = createClient(
@@ -35,16 +36,14 @@ test("coordinates are absent from the catalogue sent to the browser", () => {
   const text = readFileSync("src/lib/catalogue.generated.json", "utf8");
   assert.doesNotMatch(text, /@[a-z0-9-]+\.[a-z]{2,}/i);
   assert.doesNotMatch(text, /\b0[1-9](?:[ .-]?\d{2}){4}\b/);
-  const secrets = JSON.parse(readFileSync("data/contact-secrets.json", "utf8"));
-  for (const c of contacts) {
-    const { name, phone, email } = secrets[c.id];
-    assert.ok(phone || email, c.id);
-    if (name) assert.ok(!text.includes(name), `name of ${c.id} leaked`);
-  }
+  // Since 2026-12-01 no contact is built into the app: their public ids said too much about them.
+  assert.equal(JSON.parse(text).contacts.length, 0);
 });
 
 test("coordinates are given only after the unlock, to that player only", async () => {
   // Every contact costs one Move in the real catalogue: any second contact stands for « another one ».
+  // Two published contacts of the Réseau, read as the server serves them.
+  const { contacts } = await serverCatalogue();
   const free = contacts.find((c) => c.cost === 0) ?? contacts[1];
   const paying = contacts.find((c) => c.cost > 0)!;
   const ids: string[] = [];

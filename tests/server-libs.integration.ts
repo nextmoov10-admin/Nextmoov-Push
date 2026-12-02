@@ -6,8 +6,9 @@ import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { requireUser } from "../src/lib/server/auth";
 import { getStripe } from "../src/lib/server/stripe";
+import { loadTestEnv } from "./env";
 
-process.loadEnvFile(".env.local");
+loadTestEnv();
 
 const service = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,

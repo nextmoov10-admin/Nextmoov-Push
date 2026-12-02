@@ -1,11 +1,14 @@
 // Run: npm run import:clubs
 // Turns the research file into the public catalogue, the private coordinates and
 // the logos. Re-runnable: downloaded logos are kept, contact ids stay stable.
-import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import type { Club, Contact } from "../src/lib/catalogue";
+import { contactIdFor } from "../src/lib/contact-id";
+
+// The ids of the contacts are keyed with a secret of the server: it is read from .env.local.
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 import {
   classifyRole,
   contactColors as colors,
@@ -167,12 +170,8 @@ async function main() {
       seen.add(key);
       const channel = phone ? "phone" : "email";
       const offer = contactOffer(kind, channel, reliability === "basse");
-      // Six hex digits: enough to stay stable, too short to find a number back.
-      const hash = createHash("sha256")
-        .update(key)
-        .digest("hex")
-        .slice(0, 6);
-      const contactId = `${id}--${hash}`;
+      // Keyed with a server secret: the public id says nothing about the coordinates (src/lib/contact-id.ts).
+      const contactId = contactIdFor(id, kind.role, email, phone);
       own.push({
         id: contactId,
         clubId: id,

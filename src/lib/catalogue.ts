@@ -175,6 +175,8 @@ const demo = process.env.NEXT_PUBLIC_CATALOGUE === "demo";
 export const opportunities: Opportunity[] = demo
   ? baseOpportunities
   : [...baseOpportunities, ...exampleOpportunities];
+/** Bumped each time the lists below are refilled in place (see applyOverlay): what is derived from them is rebuilt. */
+export const catalogueState = { version: 0 };
 export const isAgency = (club: Club) => club.kind === "agency";
 const everyClub: Club[] = demo ? demoClubs : (generated.clubs as Club[]);
 export const clubs: Club[] = everyClub.filter((c) => !isAgency(c));

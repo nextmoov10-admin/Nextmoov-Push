@@ -1,4 +1,4 @@
-// Run: node --conditions=react-server --env-file=.env.local --import tsx scripts/logo-pass.mts [--apply] [--limit N]
+// Run: node --conditions=react-server --env-file=.env.local --import tsx scripts/logo-pass.mts [--apply] [--limit N] [--new]
 // Logos of the clubs of the Réseau (2026-12-01). Two steps, no AI, no cost:
 //  1. a club whose site already gave a logo address (scraped_clubs.logo_url): the logo is stored;
 //  2. a club with a site and no logo yet: its home page is read once (robots.txt respected), then the same.
@@ -13,10 +13,12 @@ const limit = Number(process.argv[process.argv.indexOf("--limit") + 1]) || Infin
 const admin = getAdmin();
 
 type Row = { club_key: string; name: string; site: string; host: string | null; logo_url: string | null; status: string; country: string };
-const clubs = await everyRow<Row>((from, to) => admin.from("scraped_clubs").select("club_key,name,site,host,logo_url,status,country").eq("country", "France").order("club_key").range(from, to));
+const clubs = await everyRow<Row>((from, to) => admin.from("scraped_clubs").select("club_key,name,site,host,logo_url,status,country").order("club_key").range(from, to));
 const content = await everyRow<{ id: string; data: Record<string, unknown> }>((from, to) => admin.from("content_items").select("id,data").eq("kind", "club").order("id").range(from, to));
 const club = new Map(content.map((r) => [r.id, r.data]));
-const todo = clubs.filter((c) => club.has(c.club_key) && !club.get(c.club_key)?.logo && (c.logo_url || c.host)).slice(0, limit);
+// --new: only the sites never read for a logo (status « queued ») and the logos already found, to skip the sites that gave none.
+const onlyNew = process.argv.includes("--new");
+const todo = clubs.filter((c) => club.has(c.club_key) && !club.get(c.club_key)?.logo && (c.logo_url || c.host) && (!onlyNew || c.logo_url || c.status === "queued")).slice(0, limit);
 const known = todo.filter((c) => c.logo_url);
 console.log(`sans logo, dans le Réseau : ${todo.length} (logo déjà trouvé : ${known.length}, à chercher sur l’accueil : ${todo.length - known.length})`);
 if (!apply) process.exit(0);

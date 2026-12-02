@@ -12,8 +12,9 @@ import { syncSubscription } from "../src/lib/server/billing";
 import { getAdmin } from "../src/lib/server/admin";
 import { getStripe, priceIdFor } from "../src/lib/server/stripe";
 import { packs, plans } from "../src/lib/plans";
+import { loadTestEnv } from "./env";
 
-process.loadEnvFile(".env.local");
+loadTestEnv();
 
 const stripe = () => getStripe();
 const admin = () => getAdmin();

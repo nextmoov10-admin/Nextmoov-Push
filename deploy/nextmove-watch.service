@@ -1,0 +1,8 @@
+[Unit]
+Description=NextMoov : alerte quand le moteur de recherche ne donne plus signe de vie
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/NextMove/web
+ExecStart=/usr/bin/node --import tsx scripts/engine-watch.mts --apply

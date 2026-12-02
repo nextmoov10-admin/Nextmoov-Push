@@ -9,8 +9,9 @@ import { POST as checkout } from "../src/app/api/path/checkout/route";
 import { GET as order, POST as access } from "../src/app/api/path/order/route";
 import { clubs, contacts } from "../src/lib/catalogue";
 import { grantChosenContact } from "../src/lib/server/path-orders";
+import { loadTestEnv } from "./env";
 
-process.loadEnvFile(".env.local");
+loadTestEnv();
 const service = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });

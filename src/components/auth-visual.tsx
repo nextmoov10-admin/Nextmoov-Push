@@ -1,17 +1,21 @@
 import { Check, Phone } from "lucide-react";
 import { MoveCoin } from "./move-coin";
-import { clubs, contacts } from "@/lib/catalogue";
-import { clubContacts, clubPlace } from "@/lib/network";
+import { clubPlace, regionCount } from "@/lib/network";
+import { serverCatalogue } from "@/lib/server/content";
 import { ClubCrest } from "./club-crest";
 
-/** The product's promise in one picture: a club, a move, a contact. Real clubs and prices. */
-export function AuthVisual() {
-  const club =
-    clubs.find((c) => c.logo && clubContacts(c.id).some((x) => x.cost > 0)) ??
-    clubs.find((c) => clubContacts(c.id).some((x) => x.cost > 0)) ??
-    clubs[0];
-  const contact = clubContacts(club.id).find((c) => c.cost > 0) ?? clubContacts(club.id)[0];
-  const regions = new Set(clubs.map((c) => c.region)).size;
+/**
+ * The product's promise in one picture: a club, a move, a contact. Real clubs, prices and figures,
+ * read from what the team published (the page is rebuilt at most every five minutes).
+ */
+export async function AuthVisual() {
+  const { clubs, contacts } = await serverCatalogue();
+  const staff = (id: string) => contacts.filter((c) => c.clubId === id);
+  const paying = contacts.find((c) => c.cost > 0 && clubs.some((k) => k.id === c.clubId && k.logo)) ?? contacts.find((c) => c.cost > 0) ?? contacts[0];
+  const club = clubs.find((c) => c.id === paying?.clubId) ?? clubs[0];
+  if (!club) return null;
+  const contact = paying ?? staff(club.id)[0] ?? { cost: 1, role: "Entraîneur" };
+  const regions = regionCount(clubs);
   return (
     <>
       <div className="auth-visual" aria-hidden="true">
@@ -36,7 +40,7 @@ export function AuthVisual() {
         </div>
         <div className="av-card av-moves">
           <MoveCoin size={18} />
-          <strong>{contact.cost} Moves</strong>
+          <strong>{contact.cost} Move{contact.cost > 1 ? "s" : ""}</strong>
         </div>
         <div className="av-card av-contact">
           <span className="av-ok">

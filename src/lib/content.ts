@@ -1,6 +1,7 @@
 // Content managed from /admin, laid over the catalogue built into the app.
 import {
   agencies,
+  catalogueState,
   clubs,
   isAgency,
   contacts,
@@ -99,6 +100,7 @@ export function applyOverlay(overlay: Overlay) {
   replace(agencies, merged.clubs.filter(isAgency));
   replace(contacts, merged.contacts);
   replace(guides, merged.guides);
+  catalogueState.version++;
 }
 
 const isList = (value: unknown): value is { id: string }[] =>

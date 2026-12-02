@@ -40,6 +40,8 @@ const config: NextConfig = {
     return [
       { source: "/images/:path*", headers: assets },
       { source: "/clubs/:path*", headers: assets },
+      // Answers about an account or a payment are never kept by a browser or a proxy.
+      { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
       {
         source: "/:path*",
         headers: [

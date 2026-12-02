@@ -8,8 +8,9 @@ import { GET as list, POST as ingest } from "../src/app/api/ingest/route";
 import { GET as readQueue, POST as review } from "../src/app/api/admin/findings/route";
 import { GET as publicContent } from "../src/app/api/content/route";
 import { GET as reveal } from "../src/app/api/contacts/[id]/route";
+import { loadTestEnv } from "./env";
 
-process.loadEnvFile(".env.local");
+loadTestEnv();
 const opts = { auth: { persistSession: false, autoRefreshToken: false } };
 const service = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, opts);
 const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, opts);
