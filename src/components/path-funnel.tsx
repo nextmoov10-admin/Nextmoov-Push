@@ -7,7 +7,8 @@ import { clubs, type Club } from "@/lib/catalogue";
 import { clubTier, clubTierLabels, type ClubTier } from "@/lib/club-tiers";
 import { clubCategories, clubContacts, clubCountry, clubPlace } from "@/lib/network";
 import { savePathIntent } from "@/lib/path-intent";
-import { cachedPrefill, isParentVisit, loadPrefill, readAttrib } from "@/lib/attribution";
+import { cachedPrefill, loadPrefill, readAttrib } from "@/lib/attribution";
+import { readVoice, say, type Voice } from "@/lib/voice";
 import { authError, getSupabase } from "@/lib/supabase";
 import { Crest } from "./path-finder";
 
@@ -96,15 +97,9 @@ function placesFor(target: FunnelAnswers["target"]) {
   return [...count.entries()].sort((a, b) => b[1] - a[1]).map(([p]) => p);
 }
 
-/**
- * Who reads the path: the player (tu), or a parent sent by the PERFMASTER parents page (vous, about their son).
- * Same questions, same answers, same clubs: only the words change.
- */
-type Voice = "player" | "parent";
 /** « 1 club national », « 60 clubs nationaux », « 12 clubs étrangers ». */
 const tierWord = (tier: "regional" | "national" | "etranger", plural: boolean) =>
   plural ? { regional: "régionaux", national: "nationaux", etranger: "étrangers" }[tier] : clubTierLabels[tier].toLowerCase();
-const say = (voice: Voice, player: string, parent: string) => (voice === "parent" ? parent : player);
 
 function questionsBefore(voice: Voice): Question[] {
   return [
@@ -165,7 +160,7 @@ export function PathFunnel({ onPick, onBrowse }: { onPick: (club: string) => voi
     if (level && !saved.level) saved.level = level.slice(0, 40);
     setAnswers(saved);
     saveFunnel(saved);
-    if (isParentVisit()) setVoice("parent");
+    setVoice(readVoice());
     const client = getSupabase();
     if (!client) return setChecked(true);
     const { data } = client.auth.onAuthStateChange((_e, session) => {

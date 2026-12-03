@@ -9,10 +9,17 @@ import { clubTier, clubTierIds, clubTierLabels, type ClubTier } from "@/lib/club
 import { pathQuestions, savePathIntent } from "@/lib/path-intent";
 import { PathAccess } from "./path-access";
 import { PathFunnel, readFunnel } from "./path-funnel";
+import { readVoice, say, type Voice } from "@/lib/voice";
 
 /** `all`: the whole list of clubs, searched by hand, instead of the questions and the selection they lead to. */
 type View = { category: string; tier: "" | ClubTier; club: string; contact: string; stage: "" | "profil" | "acces"; all: boolean };
-const steps = ["Les clubs", "Le club", "Le contact", "Ton profil", "Ton accès"];
+const stepsFor = (voice: Voice) => ["Les clubs", "Le club", "Le contact", say(voice, "Ton profil", "Son profil"), say(voice, "Ton accès", "Votre accès")];
+/** The profile questions, about the son when a parent answers. */
+const parentTitles: Record<string, string> = {
+  position: "À quel poste joue-t-il ?",
+  level: "Son niveau aujourd’hui ?",
+  goal: "Qu’est-ce qu’il vise cette saison ?",
+};
 
 const plain = (value: string) =>
   value
@@ -85,9 +92,12 @@ export function PathFinder() {
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(24);
   const [answers, setAnswers] = useState<Answers>({ position: "", level: "", goal: "" });
+  const [voice, setVoice] = useState<Voice>("player");
+  const steps = stepsFor(voice);
 
   useEffect(() => {
     setView(readView());
+    setVoice(readVoice());
     // The answers given on the way in: a contact opened from the selection goes straight to the offer.
     const told = readFunnel();
     setAnswers({ position: told.position, level: told.level, goal: told.goal });
@@ -218,7 +228,13 @@ export function PathFinder() {
               {view.tier ? ` · ${clubTierLabels[view.tier]}` : ""}
               {view.category ? ` en ${view.category}` : ""}
             </h1>
-            <p className="pw-lead">Choisis un club pour voir qui y travaille. Chercher ne demande aucun compte.</p>
+            <p className="pw-lead">
+              {say(
+                voice,
+                "Choisis un club pour voir qui y travaille. Chercher ne demande aucun compte.",
+                "Choisissez un club pour voir qui y travaille. Chercher ne demande aucun compte.",
+              )}
+            </p>
             <button
               className="pf-exit is-inline"
               onClick={() => {
@@ -226,7 +242,11 @@ export function PathFinder() {
                 go({ ...view, tier: "", category: "", all: false });
               }}
             >
-              Pas d’idée ? Réponds à quelques questions, on te propose des clubs
+              {say(
+                voice,
+                "Pas d’idée ? Réponds à quelques questions, on te propose des clubs",
+                "Pas d’idée ? Répondez à quelques questions, on vous propose des clubs",
+              )}
               <ChevronRight size={15} aria-hidden="true" />
             </button>
             <div className="pw-tools">
@@ -275,8 +295,11 @@ export function PathFinder() {
             </div>
             {found.length === 0 ? (
               <p className="pw-empty">
-                Aucun club ne correspond pour l’instant. Essaie un autre niveau, une autre catégorie ou une autre
-                ville : le Réseau s’agrandit chaque semaine.
+                {say(
+                  voice,
+                  "Aucun club ne correspond pour l’instant. Essaie un autre niveau, une autre catégorie ou une autre ville : le Réseau s’agrandit chaque semaine.",
+                  "Aucun club ne correspond pour l’instant. Essayez un autre niveau, une autre catégorie ou une autre ville : le Réseau s’agrandit chaque semaine.",
+                )}
               </p>
             ) : (
               <ul className="pw-grid">
@@ -346,6 +369,7 @@ export function PathFinder() {
           <ContactStep
             club={club}
             contact={contact}
+            voice={voice}
             onNext={() => {
               // Answered on the way in, maybe since this page opened: no need to ask again.
               const told = readFunnel();
@@ -363,8 +387,14 @@ export function PathFinder() {
                 <p className="pw-count">
                   Question {questions.indexOf(asked) + 1} sur {questions.length}
                 </p>
-                <h1 id="pw-title">{asked.title}</h1>
-                <p className="pw-lead">Tes réponses servent à te proposer les bons clubs et à remplir ta carte joueur.</p>
+                <h1 id="pw-title">{voice === "parent" ? (parentTitles[asked.id] ?? asked.title) : asked.title}</h1>
+                <p className="pw-lead">
+                  {say(
+                    voice,
+                    "Tes réponses servent à te proposer les bons clubs et à remplir ta carte joueur.",
+                    "Vos réponses servent à lui proposer les bons clubs et à remplir sa carte joueur.",
+                  )}
+                </p>
                 <div className="pw-options" key={asked.id}>
                   {asked.options.map((option) => (
                     <button key={option} onClick={() => answer(asked.id, option)}>
@@ -392,7 +422,7 @@ export function PathFinder() {
             )}
           </section>
         ) : step === 4 && club && contact ? (
-          <PathAccess club={club} contact={contact} />
+          <PathAccess club={club} contact={contact} voice={voice} />
         ) : (
           <section className="pw-narrow">
             <h1>Ce club n’est plus dans le Réseau.</h1>
@@ -406,7 +436,7 @@ export function PathFinder() {
   );
 }
 
-function ContactStep({ club, contact, onNext }: { club: Club; contact: Contact; onNext: () => void }) {
+function ContactStep({ club, contact, onNext, voice }: { club: Club; contact: Contact; onNext: () => void; voice: Voice }) {
   const others = clubContacts(club.id).length - 1;
   return (
     <section aria-labelledby="pw-title" className="pw-narrow">
@@ -432,7 +462,7 @@ function ContactStep({ club, contact, onNext }: { club: Club; contact: Contact; 
           {contact.cost ? `Débloquer · ${price(contact.cost)}` : "Débloquer ce contact"}
         </button>
         <p className="pw-card-note">
-          Une fois débloqué, le contact reste dans ton espace.
+          {say(voice, "Une fois débloqué, le contact reste dans ton espace.", "Une fois débloqué, le contact reste dans votre espace.")}
           {others > 0 ? ` ${others} autre${others > 1 ? "s" : ""} contact${others > 1 ? "s" : ""} dans ce club.` : ""}
         </p>
       </div>

@@ -9,17 +9,31 @@ import { clubPlace } from "@/lib/network";
 import { reachText } from "@/lib/plan-reach";
 import { CONTACT_MOVES, formatPrice, plans, type PlanId } from "@/lib/plans";
 import { Crest } from "./path-finder";
+import { say, type Voice } from "@/lib/voice";
 
 const planIds = Object.keys(plans) as PlanId[];
-const errors: Record<string, string> = {
-  bad_email: "Vérifie ton adresse e-mail.",
-  bad_name: "Indique ton prénom : il apparaît dans le message à tes parents.",
-  too_many: "Trop d’essais. Patiente un peu avant de réessayer.",
-  payment_unavailable: "Le paiement ne répond pas. Réessaie dans un instant.",
-};
+const errorsFor = (voice: Voice): Record<string, string> =>
+  voice === "parent"
+    ? {
+        bad_email: "Vérifiez votre adresse e-mail.",
+        bad_name: "Indiquez votre prénom.",
+        too_many: "Trop d’essais. Patientez un peu avant de réessayer.",
+        payment_unavailable: "Le paiement ne répond pas. Réessayez dans un instant.",
+        network: "Connexion impossible. Vérifiez votre réseau et réessayez.",
+      }
+    : {
+        bad_email: "Vérifie ton adresse e-mail.",
+        bad_name: "Indique ton prénom : il apparaît dans le message à tes parents.",
+        too_many: "Trop d’essais. Patiente un peu avant de réessayer.",
+        payment_unavailable: "Le paiement ne répond pas. Réessaie dans un instant.",
+        network: "Connexion impossible. Vérifie ton réseau et réessaie.",
+      };
 
 /** Last step: the subscription, paid by the player or sent to a parent. No account is asked. */
-export function PathAccess({ club, contact }: { club: Club; contact: Contact }) {
+export function PathAccess({ club, contact, voice = "player" }: { club: Club; contact: Contact; voice?: Voice }) {
+  const errors = errorsFor(voice);
+  // A parent pays for their son here: « ask my parents » has no sense for them.
+  const parent = voice === "parent";
   const [plan, setPlan] = useState<PlanId>("medium");
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
@@ -67,7 +81,7 @@ export function PathAccess({ club, contact }: { club: Club; contact: Contact }) 
       if (payer === "self") window.location.assign(body.url);
       else setLink(body.parent);
     } catch {
-      setError("Connexion impossible. Vérifie ton réseau et réessaie.");
+      setError(errors.network);
     } finally {
       setBusy("");
     }
@@ -126,18 +140,22 @@ export function PathAccess({ club, contact }: { club: Club; contact: Contact }) 
       <div className="pw-target">
         <Crest club={club} />
         <p>
-          <small>Inclus dans ton abonnement</small>
+          <small>{say(voice, "Inclus dans ton abonnement", "Inclus dans votre abonnement")}</small>
           <strong>{contact.role}</strong>
           <span>{[club.name, clubPlace(club)].filter(Boolean).join(" · ")}</span>
         </p>
       </div>
       <h1 id="pw-title">Plus qu’une étape.</h1>
       <p className="pw-lead">
-        Ce contact est compris dans le prix. Ton abonnement te sert ensuite à en débloquer d’autres, chaque mois.
+        {say(
+          voice,
+          "Ce contact est compris dans le prix. Ton abonnement te sert ensuite à en débloquer d’autres, chaque mois.",
+          "Ce contact est compris dans le prix. Votre abonnement sert ensuite à en débloquer d’autres pour votre fils, chaque mois.",
+        )}
       </p>
 
       <fieldset className="pw-plans">
-        <legend className="pw-sr">Ton abonnement</legend>
+        <legend className="pw-sr">{say(voice, "Ton abonnement", "Votre abonnement")}</legend>
         {planIds.map((id) => {
           const p = plans[id];
           return (
@@ -166,22 +184,23 @@ export function PathAccess({ club, contact }: { club: Club; contact: Contact }) 
       </fieldset>
 
       <p className="pw-explain">
-        <strong>1 Moov = 1 contact débloqué.</strong> Les Moovs que tu n’utilises pas restent sur ton compte.
+        <strong>1 Moov = 1 contact débloqué.</strong>{" "}
+        {say(voice, "Les Moovs que tu n’utilises pas restent sur ton compte.", "Les Moovs que vous n’utilisez pas restent sur votre compte.")}
       </p>
 
       <div className="pw-fields">
         <label>
-          <span>Ton prénom</span>
+          <span>{say(voice, "Ton prénom", "Votre prénom")}</span>
           <input value={firstName} onChange={(e) => setFirstName(e.target.value)} maxLength={40} autoComplete="given-name" />
         </label>
         {known ? (
           <p className="pf-known">
-            <span>Ton compte</span>
+            <span>{say(voice, "Ton compte", "Votre compte")}</span>
             <strong>{known}</strong>
           </p>
         ) : (
         <label>
-          <span>Ton e-mail</span>
+          <span>{say(voice, "Ton e-mail", "Votre e-mail")}</span>
           <input
             type="email"
             inputMode="email"
@@ -189,7 +208,7 @@ export function PathAccess({ club, contact }: { club: Club; contact: Contact }) 
             onChange={(e) => setEmail(e.target.value)}
             maxLength={160}
             autoComplete="email"
-            placeholder="pour recevoir ton accès"
+            placeholder={say(voice, "pour recevoir ton accès", "pour recevoir votre accès")}
           />
         </label>
         )}
@@ -204,12 +223,15 @@ export function PathAccess({ club, contact }: { club: Club; contact: Contact }) 
         <p className="pw-error" role="alert">
           {known ? (
             <>
-              Tu as déjà un abonnement. <a href="/app/">Ouvre ton espace.</a>
+              {say(voice, "Tu as déjà un abonnement.", "Vous avez déjà un abonnement.")}{" "}
+              <a href="/app/">{say(voice, "Ouvre ton espace.", "Ouvrez votre espace.")}</a>
             </>
           ) : (
             <>
               Un compte existe déjà avec cette adresse.{" "}
-              <a href={`/connexion/?mode=connexion&offre=${plan}`}>Connecte-toi pour prendre l’abonnement.</a>
+              <a href={`/connexion/?mode=connexion&offre=${plan}`}>
+                {say(voice, "Connecte-toi pour prendre l’abonnement.", "Connectez-vous pour prendre l’abonnement.")}
+              </a>
             </>
           )}
         </p>
@@ -220,20 +242,26 @@ export function PathAccess({ club, contact }: { club: Club; contact: Contact }) 
         <ArrowRight size={20} aria-hidden="true" />
       </button>
       <p className="pw-fine">
-        Sans engagement, résiliable à tout moment. Payer soi-même est réservé aux 18 ans et plus :{" "}
+        {parent
+          ? "Sans engagement, résiliable à tout moment : "
+          : "Sans engagement, résiliable à tout moment. Payer soi-même est réservé aux 18 ans et plus : "}
         <a href="/conditions/">conditions</a>.
       </p>
 
-      <div className="pw-or">
-        <span>ou</span>
-      </div>
-      <button className="pw-ghost is-full" disabled={Boolean(busy)} onClick={() => void order("parent")}>
-        <Users size={18} aria-hidden="true" />
-        {busy === "parent" ? "Préparation du lien…" : "Demander à mes parents"}
-      </button>
-      <p className="pw-fine">
-        Moins de 18 ans ? C’est par ici : tu leur envoies un lien de paiement, ils n’ont aucun compte à créer.
-      </p>
+      {!parent && (
+        <>
+          <div className="pw-or">
+            <span>ou</span>
+          </div>
+          <button className="pw-ghost is-full" disabled={Boolean(busy)} onClick={() => void order("parent")}>
+            <Users size={18} aria-hidden="true" />
+            {busy === "parent" ? "Préparation du lien…" : "Demander à mes parents"}
+          </button>
+          <p className="pw-fine">
+            Moins de 18 ans ? C’est par ici : tu leur envoies un lien de paiement, ils n’ont aucun compte à créer.
+          </p>
+        </>
+      )}
 
     </section>
   );
