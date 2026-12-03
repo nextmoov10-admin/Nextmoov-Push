@@ -125,7 +125,7 @@ const founders = [
     story: [
       "Passé par les meilleures catégories jeunes, dont les U17 et U19 Nationaux. Dès 16 ans, il prend sa carrière en main : il cherche lui-même les numéros et appelle tous les coachs possibles. Résultat : des essais à la chaîne, jusqu’en Serie D italienne, puis une signature en National 2, en Corse, où il joue aujourd’hui.",
     ],
-    take: "NextMoov est né de sa méthode : contacter directement les coachs, sans attendre qu’ils viennent te chercher. La seule méthode où tu es sûr d’avoir des réponses.",
+    take: "NextMoov est né de sa méthode : contacter directement les coachs, sans attendre qu’ils viennent te chercher.",
   },
   {
     name: "Hugo",
