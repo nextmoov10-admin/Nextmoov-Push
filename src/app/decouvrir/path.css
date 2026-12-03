@@ -1174,3 +1174,144 @@
   font-size: 13px;
   font-weight: 600;
 }
+
+/* The way in: questions, free account, selection */
+.pf-progress {
+  height: 4px;
+  margin: 0 0 18px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.08);
+  overflow: hidden;
+}
+.pf-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--green);
+  transition: width 0.3s ease;
+}
+.pf-note {
+  display: inline-flex;
+  margin: 0 0 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(38 240 70 / 0.1);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+.pw-options.pf-many {
+  grid-template-columns: 1fr 1fr;
+}
+.pw-options.pf-many button {
+  min-height: 52px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+.pw-options.pf-many button:first-child {
+  grid-column: 1 / -1;
+}
+.pw-options button[aria-pressed="true"] {
+  border-color: var(--green);
+}
+.pf-providers {
+  display: grid;
+  gap: 10px;
+  margin-top: 26px;
+}
+.pf-provider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f1f1f;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pf-provider.is-apple {
+  background: #000;
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.3);
+}
+.pf-provider:disabled {
+  opacity: 0.6;
+}
+.pf-email {
+  display: grid;
+  margin-top: 18px;
+}
+.pf-email input {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 12px;
+  background: #111313;
+  color: #f4f5f3;
+  font-size: 16px;
+}
+.pf-email .pw-cta {
+  margin-top: 10px;
+}
+.pf-mail {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: rgb(38 240 70 / 0.12);
+  color: var(--green);
+}
+.pf-preparing {
+  display: grid;
+  justify-items: center;
+  padding-top: 60px;
+  text-align: center;
+}
+.pf-spinner {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 22px;
+  border: 3px solid rgb(255 255 255 / 0.12);
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: pf-spin 0.8s linear infinite;
+}
+@keyframes pf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-spinner {
+    animation: none;
+  }
+}
+.pf-after {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  margin-top: 12px;
+}
+.pf-known {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  grid-column: 1 / -1;
+}
+.pf-known span {
+  color: #8d938f;
+  font-size: 14px;
+}
+.pf-known strong {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+}

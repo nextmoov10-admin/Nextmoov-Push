@@ -1,6 +1,7 @@
 import { checkoutTerms, consentRecord } from "@/lib/server/terms";
 import { isActiveStatus, plans, type PlanId } from "@/lib/plans";
 import { getAdmin } from "@/lib/server/admin";
+import { requireUser } from "@/lib/server/auth";
 import { ensureCustomer } from "@/lib/server/customers";
 import { reply } from "@/lib/server/path-orders";
 import { tooMany } from "@/lib/server/rate-limit";
@@ -26,7 +27,14 @@ export async function POST(request: Request) {
   } catch {
     return reply({ error: "bad_request" }, 400);
   }
-  const email = text(body?.email, 160).toLowerCase();
+  // Signed in on the path (Google, Apple, e-mail link): the account already exists and is theirs.
+  let signedIn: { id: string; email: string } | null = null;
+  if (request.headers.get("authorization")) {
+    const user = await requireUser(request);
+    if (user instanceof Response) return user;
+    if (user.email) signedIn = { id: user.id, email: user.email.toLowerCase() };
+  }
+  const email = signedIn?.email ?? text(body?.email, 160).toLowerCase();
   // Letters only: the name is shown on the payment page, where Stripe would turn « [x](https://…) » into a link.
   const firstName = text(body?.firstName, 40).replace(/[^\p{L}\s'’-]/gu, "").replace(/\s+/g, " ").trim();
   const plan = Object.hasOwn(plans, String(body?.plan)) ? (body.plan as PlanId) : null;
@@ -44,7 +52,7 @@ export async function POST(request: Request) {
       .eq("email", email)
       .maybeSingle();
     if (orderError) throw new Error(`path_orders read: ${orderError.code}`);
-    let userId = order?.user_id as string | undefined;
+    let userId = signedIn?.id ?? (order?.user_id as string | undefined);
     if (userId) {
       const { data: sub, error } = await admin
         .from("subscriptions")

@@ -1,0 +1,452 @@
+"use client";
+
+import { ArrowLeft, ChevronRight, Mail } from "lucide-react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import type { User } from "@supabase/supabase-js";
+import { clubs, type Club } from "@/lib/catalogue";
+import { clubTier, clubTierLabels, type ClubTier } from "@/lib/club-tiers";
+import { clubCategories, clubContacts, clubCountry, clubPlace } from "@/lib/network";
+import { savePathIntent } from "@/lib/path-intent";
+import { authError, getSupabase } from "@/lib/supabase";
+import { Crest } from "./path-finder";
+
+/**
+ * The way in from the sales page: two quick questions, a free account in one tap,
+ * the rest of the questions, then the clubs that match. The paywall comes after,
+ * when the player opens a contact in one of those clubs.
+ */
+
+export type FunnelAnswers = {
+  target: "" | ClubTier;
+  level: string;
+  position: string;
+  category: string;
+  region: string;
+  goal: string;
+};
+const empty: FunnelAnswers = { target: "", level: "", position: "", category: "", region: "", goal: "" };
+const key = "nextmove.path.funnel";
+const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const ANYWHERE = "Peu importe";
+
+export function readFunnel(): FunnelAnswers {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? "null") as (FunnelAnswers & { at?: number }) | null;
+    if (!saved || Date.now() - (saved.at ?? 0) > MAX_AGE_MS) return { ...empty };
+    const out = { ...empty };
+    for (const k of Object.keys(empty) as (keyof FunnelAnswers)[]) {
+      const v = saved[k];
+      if (typeof v === "string") (out as Record<string, string>)[k] = v.slice(0, 60);
+    }
+    if (!["", "regional", "national", "etranger"].includes(out.target)) out.target = "";
+    return out;
+  } catch {
+    return { ...empty };
+  }
+}
+function saveFunnel(a: FunnelAnswers) {
+  try {
+    localStorage.setItem(key, JSON.stringify({ ...a, at: Date.now() }));
+  } catch {}
+}
+
+type Question = { id: keyof FunnelAnswers; title: string; lead?: string; options: { value: string; label: string }[] };
+
+const plainOptions = (list: readonly string[]) => list.map((v) => ({ value: v, label: v }));
+const categories = ["U14", "U15", "U16", "U17", "U18", "U19", "Seniors"];
+
+/** The clubs that match the answers given so far; a filter that would leave nothing is let go. */
+export function matchClubs(a: FunnelAnswers): Club[] & { byCategory?: boolean; byRegion?: boolean } {
+  const withStaff = clubs.filter((c) => c.kind !== "agency" && clubContacts(c.id).length > 0);
+  let byCategory = false;
+  let byRegion = false;
+  let list = a.target ? withStaff.filter((c) => clubTier(c) === a.target) : withStaff;
+  if (a.category) {
+    const narrowed = list.filter((c) => clubCategories(c).includes(a.category));
+    if (narrowed.length >= 6) {
+      list = narrowed;
+      byCategory = true;
+    }
+  }
+  if (a.region && a.region !== ANYWHERE) {
+    const narrowed = list.filter((c) => (a.target === "etranger" ? clubCountry(c) : c.region) === a.region);
+    if (narrowed.length > 0) {
+      list = narrowed;
+      byRegion = true;
+    }
+  }
+  return Object.assign(list.sort(
+    (x, y) =>
+      Number(Boolean(y.logo)) - Number(Boolean(x.logo)) ||
+      clubContacts(y.id).length - clubContacts(x.id).length ||
+      x.name.localeCompare(y.name, "fr"),
+  ), { byCategory, byRegion });
+}
+
+/** Where the clubs of the level aimed at are: French regions, or countries abroad, the biggest first. */
+function placesFor(target: FunnelAnswers["target"]) {
+  const count = new Map<string, number>();
+  for (const c of clubs) {
+    if (c.kind === "agency" || (target && clubTier(c) !== target)) continue;
+    const place = target === "etranger" ? clubCountry(c) : c.region;
+    if (!place || place === "France") continue;
+    count.set(place, (count.get(place) ?? 0) + 1);
+  }
+  return [...count.entries()].sort((a, b) => b[1] - a[1]).map(([p]) => p);
+}
+
+function questionsBefore(): Question[] {
+  return [
+    {
+      id: "target",
+      title: "Tu vises quel niveau ?",
+      lead: "On te prépare une sélection de clubs à ce niveau-là.",
+      options: (["regional", "national", "etranger"] as const).map((t) => ({ value: t, label: clubTierLabels[t] })),
+    },
+    {
+      id: "level",
+      title: "Tu joues à quel niveau aujourd’hui ?",
+      options: plainOptions(["District", "Départemental", "Régional", "National"]),
+    },
+  ];
+}
+function questionsAfter(a: FunnelAnswers): Question[] {
+  return [
+    { id: "position", title: "Tu joues à quel poste ?", options: plainOptions(["Gardien", "Défenseur", "Milieu", "Attaquant"]) },
+    { id: "category", title: "Ta catégorie la saison prochaine ?", options: plainOptions(categories) },
+    {
+      id: "region",
+      title: a.target === "etranger" ? "Dans quel pays ?" : "Dans quelle région ?",
+      lead: "Prêt à bouger ? Choisis « Peu importe ».",
+      options: plainOptions([ANYWHERE, ...placesFor(a.target)]),
+    },
+    {
+      id: "goal",
+      title: "Tu veux signer quand ?",
+      options: plainOptions(["La saison prochaine", "Dès cette saison", "Je me renseigne"]),
+    },
+  ];
+}
+
+export function PathFunnel({ onPick, onBrowse }: { onPick: (club: string) => void; onBrowse: () => void }) {
+  const [answers, setAnswers] = useState<FunnelAnswers>(empty);
+  const [user, setUser] = useState<User | null>(null);
+  const [checked, setChecked] = useState(false);
+  const [shown, setShown] = useState(24);
+  const [preparing, setPreparing] = useState(false);
+
+  useEffect(() => {
+    // Answers from this device, or carried in the link of the sign-in e-mail when it opens elsewhere.
+    const saved = readFunnel();
+    const p = new URLSearchParams(window.location.search);
+    const tier = p.get("niveau");
+    if (tier === "regional" || tier === "national" || tier === "etranger") saved.target = saved.target || tier;
+    const level = p.get("joue");
+    if (level && !saved.level) saved.level = level.slice(0, 40);
+    setAnswers(saved);
+    saveFunnel(saved);
+    const client = getSupabase();
+    if (!client) return setChecked(true);
+    const { data } = client.auth.onAuthStateChange((_e, session) => {
+      setUser(session?.user ?? null);
+      setChecked(true);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  const before = questionsBefore();
+  const after = questionsAfter(answers);
+  const askedBefore = before.find((q) => !answers[q.id]);
+  const askedAfter = after.find((q) => !answers[q.id]);
+  const matched = useMemo(() => matchClubs(answers), [answers]);
+  const total = before.length + after.length;
+  const done = [...before, ...after].filter((q) => answers[q.id]).length;
+
+  const set = (id: keyof FunnelAnswers, value: string) => {
+    const next = { ...answers, [id]: value };
+    setAnswers(next);
+    saveFunnel(next);
+    window.scrollTo(0, 0);
+    if (after.every((q) => next[q.id]) && before.every((q) => next[q.id])) {
+      // The answers follow the player into the app, as on the old path.
+      savePathIntent({ category: next.category, club: "", contact: "", position: next.position, level: next.level, goal: next.goal });
+      setPreparing(true);
+      setTimeout(() => setPreparing(false), 1400);
+    }
+  };
+  const previous = () => {
+    const answered = [...before, ...after].filter((q) => answers[q.id]);
+    const last = answered[answered.length - 1];
+    if (last) set(last.id, "");
+  };
+
+  if (!checked) return <section className="pw-narrow" aria-busy="true" />;
+
+  const progress = (
+    <div className="pf-progress" aria-hidden="true">
+      <span style={{ width: `${Math.round((done / total) * 100)}%` }} />
+    </div>
+  );
+  const backButton = done > 0 && (
+    <button className="pw-back" onClick={previous}>
+      <ArrowLeft size={16} aria-hidden="true" />
+      Question précédente
+    </button>
+  );
+
+  if (askedBefore) return <Ask q={askedBefore} answers={answers} onAnswer={set} top={progress} back={backButton} />;
+  if (!user) return <SignUp answers={answers} matched={matched.length} top={progress} back={backButton} />;
+  if (askedAfter)
+    return (
+      <Ask
+        q={askedAfter}
+        answers={answers}
+        onAnswer={set}
+        top={progress}
+        back={backButton}
+        note={`${matched.length} club${matched.length > 1 ? "s" : ""} pour toi`}
+      />
+    );
+  if (preparing)
+    return (
+      <section className="pw-narrow pf-preparing" aria-live="polite">
+        <span className="pf-spinner" aria-hidden="true" />
+        <h1>On prépare ta sélection…</h1>
+        <p className="pw-lead">Des clubs à ton niveau, dans ta catégorie et ta zone.</p>
+      </section>
+    );
+
+  const level = clubTierLabels[answers.target || "regional"].toLowerCase();
+  // Only what really narrowed the list is said: a filter let go to keep clubs on screen is not claimed.
+  const where = matched.byRegion ? ` · ${answers.region}` : "";
+  return (
+    <section aria-labelledby="pw-title">
+      <p className="pw-count">Ta sélection</p>
+      <h1 id="pw-title">
+        {matched.length} club{matched.length > 1 ? "s" : ""} pour toi
+      </h1>
+      <p className="pw-lead">
+        Niveau {level}
+        {matched.byCategory ? ` · ${answers.category}` : ""}
+        {where}. Choisis un club pour voir qui y recrute.
+      </p>
+      <ul className="pw-grid">
+        {matched.slice(0, shown).map((c) => {
+          const count = clubContacts(c.id).length;
+          return (
+            <li key={c.id}>
+              <button onClick={() => onPick(c.id)}>
+                <Crest club={c} size="is-big" />
+                <strong>{c.name}</strong>
+                <small>{clubPlace(c)}</small>
+                <em>
+                  {count} contact{count > 1 ? "s" : ""}
+                  <ChevronRight size={16} aria-hidden="true" />
+                </em>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {matched.length > shown && (
+        <button className="pw-more" onClick={() => setShown((n) => n + 24)}>
+          Afficher plus de clubs
+        </button>
+      )}
+      <div className="pf-after">
+        <button className="pw-more" onClick={onBrowse}>
+          Chercher dans tous les clubs
+        </button>
+        <button
+          className="pw-more"
+          onClick={() => {
+            const reset = { ...empty };
+            setAnswers(reset);
+            saveFunnel(reset);
+          }}
+        >
+          Refaire mes réponses
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function Ask({
+  q,
+  answers,
+  onAnswer,
+  top,
+  back,
+  note,
+}: {
+  q: Question;
+  answers: FunnelAnswers;
+  onAnswer: (id: keyof FunnelAnswers, value: string) => void;
+  top: React.ReactNode;
+  back: React.ReactNode;
+  note?: string;
+}) {
+  return (
+    <section aria-labelledby="pw-title" className="pw-narrow">
+      {top}
+      {back}
+      {note && <p className="pf-note">{note}</p>}
+      <h1 id="pw-title">{q.title}</h1>
+      {q.lead && <p className="pw-lead">{q.lead}</p>}
+      <div className={`pw-options ${q.options.length > 6 ? "pf-many" : ""}`} key={q.id}>
+        {q.options.map((o) => (
+          <button key={o.value} aria-pressed={answers[q.id] === o.value} onClick={() => onAnswer(q.id, o.value)}>
+            {o.label}
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** The free account, in one tap with Google (or Apple) when it is switched on, or with an e-mail link. */
+function SignUp({ answers, matched, top, back }: { answers: FunnelAnswers; matched: number; top: React.ReactNode; back: React.ReactNode }) {
+  const [providers, setProviders] = useState<{ google: boolean; apple: boolean }>({ google: false, apple: false });
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    // Only the buttons the sign-in service accepts are shown: one switched on there appears here by itself.
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const apikey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    if (!url || !apikey) return;
+    fetch(`${url}/auth/v1/settings`, { headers: { apikey } })
+      .then((r) => r.json())
+      .then((s: { external?: Record<string, boolean> }) => setProviders({ google: Boolean(s.external?.google), apple: Boolean(s.external?.apple) }))
+      .catch(() => {});
+  }, []);
+
+  // Back on the questions after signing in; the answers ride along in case the e-mail opens on another device.
+  const comeBack = () => {
+    const p = new URLSearchParams({ etape: "parcours" });
+    if (answers.target) p.set("niveau", answers.target);
+    if (answers.level) p.set("joue", answers.level);
+    return `${window.location.origin}/decouvrir/?${p}`;
+  };
+
+  const withProvider = async (provider: "google" | "apple") => {
+    const client = getSupabase();
+    if (!client) return;
+    setError("");
+    setBusy(true);
+    const { error: failed } = await client.auth.signInWithOAuth({ provider, options: { redirectTo: comeBack() } });
+    if (failed) {
+      setError(authError(failed));
+      setBusy(false);
+    }
+  };
+
+  const withEmail = async (event: FormEvent) => {
+    event.preventDefault();
+    const address = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(address)) return setError("Vérifie ton adresse e-mail.");
+    const client = getSupabase();
+    if (!client) return;
+    setError("");
+    setBusy(true);
+    const { error: failed } = await client.auth.signInWithOtp({
+      email: address,
+      options: { shouldCreateUser: true, emailRedirectTo: comeBack(), data: { via: "path" } },
+    });
+    setBusy(false);
+    if (failed) return setError(authError(failed));
+    setSent(address);
+  };
+
+  if (sent)
+    return (
+      <section className="pw-narrow" aria-labelledby="pw-title">
+        {top}
+        <span className="pf-mail" aria-hidden="true">
+          <Mail size={28} />
+        </span>
+        <h1 id="pw-title">Regarde tes e-mails.</h1>
+        <p className="pw-lead">
+          On t’a envoyé un lien à <strong>{sent}</strong>. Clique dessus pour continuer : tes réponses t’attendent.
+        </p>
+        <button className="pw-more" onClick={() => setSent("")}>
+          Changer d’adresse
+        </button>
+      </section>
+    );
+
+  return (
+    <section className="pw-narrow" aria-labelledby="pw-title">
+      {top}
+      {back}
+      <p className="pf-note">
+        {matched} club{matched > 1 ? "s" : ""} {clubTierLabels[answers.target || "regional"].toLowerCase()}
+        {matched > 1 ? "s" : ""} pour toi
+      </p>
+      <h1 id="pw-title">Crée ton compte gratuit.</h1>
+      <p className="pw-lead">
+        Encore quelques questions et on te propose les clubs qui correspondent pile à ta recherche. Gratuit, sans carte
+        bancaire.
+      </p>
+      <div className="pf-providers">
+        {providers.google && (
+          <button className="pf-provider" disabled={busy} onClick={() => void withProvider("google")}>
+            <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+              <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+              <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+              <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+            </svg>
+            Continuer avec Google
+          </button>
+        )}
+        {providers.apple && (
+          <button className="pf-provider is-apple" disabled={busy} onClick={() => void withProvider("apple")}>
+            <svg width="18" height="20" viewBox="0 0 384 512" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"
+              />
+            </svg>
+            Continuer avec Apple
+          </button>
+        )}
+      </div>
+      {(providers.google || providers.apple) && (
+        <div className="pw-or">
+          <span>ou</span>
+        </div>
+      )}
+      <form className="pf-email" onSubmit={(e) => void withEmail(e)}>
+        <label>
+          <span className="pw-sr">Ton e-mail</span>
+          <input
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="Ton e-mail"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            maxLength={160}
+          />
+        </label>
+        <button className="pw-cta" disabled={busy}>
+          {busy ? "Envoi…" : "Continuer avec mon e-mail"}
+        </button>
+      </form>
+      {error && (
+        <p className="pw-error" role="alert">
+          {error}
+        </p>
+      )}
+      <p className="pw-fine">
+        Pas de mot de passe : tu reçois un lien pour te connecter. En continuant, tu acceptes les{" "}
+        <a href="/conditions/">conditions</a> et la <a href="/confidentialite/">politique de confidentialité</a>.
+      </p>
+    </section>
+  );
+}

@@ -8,8 +8,10 @@ import { clubBands, clubCategories, clubContacts, clubPlace } from "@/lib/networ
 import { clubTier, clubTierIds, clubTierLabels, type ClubTier } from "@/lib/club-tiers";
 import { pathQuestions, savePathIntent } from "@/lib/path-intent";
 import { PathAccess } from "./path-access";
+import { PathFunnel, readFunnel } from "./path-funnel";
 
-type View = { category: string; tier: "" | ClubTier; club: string; contact: string; stage: "" | "profil" | "acces" };
+/** `all`: the whole list of clubs, searched by hand, instead of the questions and the selection they lead to. */
+type View = { category: string; tier: "" | ClubTier; club: string; contact: string; stage: "" | "profil" | "acces"; all: boolean };
 const steps = ["Les clubs", "Le club", "Le contact", "Ton profil", "Ton accès"];
 
 const plain = (value: string) =>
@@ -29,6 +31,7 @@ function readView(): View {
     club: p.get("club") ?? "",
     contact: p.get("contact") ?? "",
     stage: p.get("etape") === "profil" ? "profil" : p.get("etape") === "acces" ? "acces" : "",
+    all: p.get("tous") === "1" || p.has("q") || Boolean(p.get("categorie")),
   };
 }
 function address(view: View) {
@@ -38,6 +41,7 @@ function address(view: View) {
   if (view.club) p.set("club", view.club);
   if (view.contact) p.set("contact", view.contact);
   if (view.stage) p.set("etape", view.stage);
+  if (view.all) p.set("tous", "1");
   const query = p.toString();
   return `/decouvrir/${query ? `?${query}` : ""}`;
 }
@@ -75,7 +79,7 @@ export function Ambient({ club }: { club: { logo?: string | null } }) {
  * Each step has its own address, so the browser's back button steps back.
  */
 export function PathFinder() {
-  const [view, setView] = useState<View>({ category: "", tier: "", club: "", contact: "", stage: "" });
+  const [view, setView] = useState<View>({ category: "", tier: "", club: "", contact: "", stage: "", all: false });
   const [ready, setReady] = useState(false);
   const [, setLoaded] = useState(0);
   const [query, setQuery] = useState("");
@@ -84,6 +88,9 @@ export function PathFinder() {
 
   useEffect(() => {
     setView(readView());
+    // The answers given on the way in: a contact opened from the selection goes straight to the offer.
+    const told = readFunnel();
+    setAnswers({ position: told.position, level: told.level, goal: told.goal });
     // The map of the sales page opens the search on a region.
     setQuery(new URLSearchParams(window.location.search).get("q")?.slice(0, 80) ?? "");
     const back = () => setView(readView());
@@ -134,7 +141,7 @@ export function PathFinder() {
 
   const back =
     step === 4
-      ? { label: "Retour à mes réponses", to: { ...view, stage: "profil" as const } }
+      ? { label: "Retour au contact", to: { ...view, stage: "" as const } }
       : step === 3
         ? { label: "Retour au contact", to: { ...view, stage: "" as const } }
         : step === 2
@@ -166,6 +173,7 @@ export function PathFinder() {
       </header>
 
       <main className="pw-main" id="main-content">
+        {(step > 0 || view.all) && (
         <nav className="pw-steps" aria-label="Progression">
           <ol>
             {steps.map((label, i) => (
@@ -178,6 +186,7 @@ export function PathFinder() {
             Étape {step + 1} sur {steps.length} · {steps[step]}
           </p>
         </nav>
+        )}
 
         {back && (
           <button className="pw-back" onClick={() => go(back.to)}>
@@ -193,6 +202,11 @@ export function PathFinder() {
             <h1 id="pw-title">Trouve ton club de football</h1>
             <p className="pw-lead">Choisis un club pour voir qui y travaille. Chercher ne demande aucun compte.</p>
           </section>
+        ) : step === 0 && !view.all ? (
+          <PathFunnel
+            onPick={(id) => go({ ...view, club: id, contact: "", stage: "" })}
+            onBrowse={() => go({ ...view, all: true })}
+          />
         ) : step === 0 ? (
           <section aria-labelledby="pw-title">
             <h1 id="pw-title">
@@ -315,7 +329,19 @@ export function PathFinder() {
               ))}
           </section>
         ) : step === 2 && club && contact ? (
-          <ContactStep club={club} contact={contact} onNext={() => go({ ...view, stage: asked ? "profil" : "acces" })} />
+          <ContactStep
+            club={club}
+            contact={contact}
+            onNext={() => {
+              // Answered on the way in, maybe since this page opened: no need to ask again.
+              const told = readFunnel();
+              const merged = { position: answers.position || told.position, level: answers.level || told.level, goal: answers.goal || told.goal };
+              setAnswers(merged);
+              const missing = questions.some((q) => !merged[q.id]);
+              if (!missing) savePathIntent({ category: view.category, club: club.id, contact: contact.id, ...merged });
+              go({ ...view, stage: missing ? "profil" : "acces" });
+            }}
+          />
         ) : step === 3 && club && contact ? (
           <section aria-labelledby="pw-title" className="pw-narrow">
             {asked ? (
@@ -356,7 +382,7 @@ export function PathFinder() {
         ) : (
           <section className="pw-narrow">
             <h1>Ce club n’est plus dans le Réseau.</h1>
-            <button className="pw-cta" onClick={() => go({ category: "", tier: "", club: "", contact: "", stage: "" })}>
+            <button className="pw-cta" onClick={() => go({ category: "", tier: "", club: "", contact: "", stage: "", all: true })}>
               Voir tous les clubs
             </button>
           </section>

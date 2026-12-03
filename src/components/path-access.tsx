@@ -1,7 +1,8 @@
 "use client";
 
 import { ArrowRight, Check, Copy, MessageCircle, Share2, Users } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getSupabase } from "@/lib/supabase";
 import type { Club, Contact } from "@/lib/catalogue";
 import { clubPlace } from "@/lib/network";
 import { reachText } from "@/lib/plan-reach";
@@ -26,6 +27,22 @@ export function PathAccess({ club, contact }: { club: Club; contact: Contact }) 
   const [exists, setExists] = useState(false);
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
+  // Signed in on the way here (Google, Apple or an e-mail link): the address is known, nothing to type.
+  const [token, setToken] = useState("");
+  const [known, setKnown] = useState("");
+  useEffect(() => {
+    void getSupabase()
+      ?.auth.getSession()
+      .then(({ data }) => {
+        const session = data.session;
+        if (!session?.user.email) return;
+        setToken(session.access_token);
+        setKnown(session.user.email);
+        setEmail(session.user.email);
+        const name = (session.user.user_metadata?.given_name ?? session.user.user_metadata?.full_name ?? "") as string;
+        if (name) setFirstName((current) => current || name.split(" ")[0].slice(0, 40));
+      });
+  }, []);
 
   const order = async (payer: "self" | "parent") => {
     setError("");
@@ -36,7 +53,7 @@ export function PathAccess({ club, contact }: { club: Club; contact: Contact }) 
     try {
       const res = await fetch("/api/path/checkout/", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({ email, firstName, plan, payer, club: club.id, contact: contact.id }),
         signal: AbortSignal.timeout(30_000),
       });
@@ -153,6 +170,12 @@ export function PathAccess({ club, contact }: { club: Club; contact: Contact }) 
           <span>Ton prénom</span>
           <input value={firstName} onChange={(e) => setFirstName(e.target.value)} maxLength={40} autoComplete="given-name" />
         </label>
+        {known ? (
+          <p className="pf-known">
+            <span>Ton compte</span>
+            <strong>{known}</strong>
+          </p>
+        ) : (
         <label>
           <span>Ton e-mail</span>
           <input
@@ -165,6 +188,7 @@ export function PathAccess({ club, contact }: { club: Club; contact: Contact }) 
             placeholder="pour recevoir ton accès"
           />
         </label>
+        )}
       </div>
 
       {error && (
@@ -174,8 +198,16 @@ export function PathAccess({ club, contact }: { club: Club; contact: Contact }) 
       )}
       {exists && (
         <p className="pw-error" role="alert">
-          Un compte existe déjà avec cette adresse.{" "}
-          <a href={`/connexion/?mode=connexion&offre=${plan}`}>Connecte-toi pour prendre l’abonnement.</a>
+          {known ? (
+            <>
+              Tu as déjà un abonnement. <a href="/app/">Ouvre ton espace.</a>
+            </>
+          ) : (
+            <>
+              Un compte existe déjà avec cette adresse.{" "}
+              <a href={`/connexion/?mode=connexion&offre=${plan}`}>Connecte-toi pour prendre l’abonnement.</a>
+            </>
+          )}
         </p>
       )}
 
