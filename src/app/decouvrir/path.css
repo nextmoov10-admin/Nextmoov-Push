@@ -1315,3 +1315,44 @@
   font-size: 15px;
   text-overflow: ellipsis;
 }
+.pf-exit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 22px;
+  padding: 10px;
+  border: 0;
+  background: none;
+  color: #b9beba;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pf-exit:hover {
+  color: #f4f5f3;
+}
+.pf-self {
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+.pf-self > p {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+.pf-self .pf-exit {
+  margin-top: 8px;
+}
+.pf-exit.is-inline {
+  width: auto;
+  margin: 4px 0 0;
+  padding: 6px 0;
+  color: var(--green);
+  text-align: left;
+}

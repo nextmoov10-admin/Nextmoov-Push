@@ -205,7 +205,11 @@ export function PathFinder() {
         ) : step === 0 && !view.all ? (
           <PathFunnel
             onPick={(id) => go({ ...view, club: id, contact: "", stage: "" })}
-            onBrowse={() => go({ ...view, all: true })}
+            onBrowse={(q) => {
+              setQuery(q ?? "");
+              setShown(24);
+              go({ ...view, all: true });
+            }}
           />
         ) : step === 0 ? (
           <section aria-labelledby="pw-title">
@@ -215,6 +219,16 @@ export function PathFinder() {
               {view.category ? ` en ${view.category}` : ""}
             </h1>
             <p className="pw-lead">Choisis un club pour voir qui y travaille. Chercher ne demande aucun compte.</p>
+            <button
+              className="pf-exit is-inline"
+              onClick={() => {
+                setQuery("");
+                go({ ...view, tier: "", category: "", all: false });
+              }}
+            >
+              Pas d’idée ? Réponds à quelques questions, on te propose des clubs
+              <ChevronRight size={15} aria-hidden="true" />
+            </button>
             <div className="pw-tools">
               <label className="pw-search">
                 <Search size={18} aria-hidden="true" />

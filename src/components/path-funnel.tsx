@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ChevronRight, Mail } from "lucide-react";
+import { ArrowLeft, ChevronRight, Mail, Search } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { clubs, type Club } from "@/lib/catalogue";
@@ -128,7 +128,7 @@ function questionsAfter(a: FunnelAnswers): Question[] {
   ];
 }
 
-export function PathFunnel({ onPick, onBrowse }: { onPick: (club: string) => void; onBrowse: () => void }) {
+export function PathFunnel({ onPick, onBrowse }: { onPick: (club: string) => void; onBrowse: (query?: string) => void }) {
   const [answers, setAnswers] = useState<FunnelAnswers>(empty);
   const [user, setUser] = useState<User | null>(null);
   const [checked, setChecked] = useState(false);
@@ -194,8 +194,21 @@ export function PathFunnel({ onPick, onBrowse }: { onPick: (club: string) => voi
     </button>
   );
 
-  if (askedBefore) return <Ask q={askedBefore} answers={answers} onAnswer={set} top={progress} back={backButton} />;
-  if (!user) return <SignUp answers={answers} matched={matched.length} top={progress} back={backButton} />;
+  // Always a way out: a player who knows what they want searches the clubs themselves.
+  const exit = (
+    <button className="pf-exit" onClick={() => onBrowse()}>
+      <Search size={15} aria-hidden="true" />
+      Chercher un club moi-même
+    </button>
+  );
+  if (askedBefore === before[0])
+    return (
+      <Ask q={askedBefore} answers={answers} onAnswer={set} top={progress} back={backButton}>
+        <SearchYourself onSearch={onBrowse} />
+      </Ask>
+    );
+  if (askedBefore) return <Ask q={askedBefore} answers={answers} onAnswer={set} top={progress} back={backButton}>{exit}</Ask>;
+  if (!user) return <SignUp answers={answers} matched={matched.length} top={progress} back={backButton} exit={exit} />;
   if (askedAfter)
     return (
       <Ask
@@ -205,7 +218,9 @@ export function PathFunnel({ onPick, onBrowse }: { onPick: (club: string) => voi
         top={progress}
         back={backButton}
         note={`${matched.length} club${matched.length > 1 ? "s" : ""} pour toi`}
-      />
+      >
+        {exit}
+      </Ask>
     );
   if (preparing)
     return (
@@ -254,7 +269,7 @@ export function PathFunnel({ onPick, onBrowse }: { onPick: (club: string) => voi
         </button>
       )}
       <div className="pf-after">
-        <button className="pw-more" onClick={onBrowse}>
+        <button className="pw-more" onClick={() => onBrowse()}>
           Chercher dans tous les clubs
         </button>
         <button
@@ -279,6 +294,7 @@ function Ask({
   top,
   back,
   note,
+  children,
 }: {
   q: Question;
   answers: FunnelAnswers;
@@ -286,6 +302,7 @@ function Ask({
   top: React.ReactNode;
   back: React.ReactNode;
   note?: string;
+  children?: React.ReactNode;
 }) {
   return (
     <section aria-labelledby="pw-title" className="pw-narrow">
@@ -302,12 +319,52 @@ function Ask({
           </button>
         ))}
       </div>
+      {children}
     </section>
   );
 }
 
+/** For the player who already knows: a club, a city or a region, then the whole list with its filters. */
+function SearchYourself({ onSearch }: { onSearch: (query?: string) => void }) {
+  const [query, setQuery] = useState("");
+  return (
+    <div className="pf-self">
+      <p>Tu sais déjà quel club tu veux ?</p>
+      <form
+        className="pw-search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSearch(query.trim());
+        }}
+      >
+        <Search size={18} aria-hidden="true" />
+        <label className="pw-sr" htmlFor="pf-q">
+          Chercher un club, une ville, une région
+        </label>
+        <input id="pf-q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Un club, une ville, une région" autoComplete="off" />
+      </form>
+      <button className="pf-exit" onClick={() => onSearch()}>
+        Voir tous les clubs, par niveau et catégorie
+        <ChevronRight size={15} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 /** The free account, in one tap with Google (or Apple) when it is switched on, or with an e-mail link. */
-function SignUp({ answers, matched, top, back }: { answers: FunnelAnswers; matched: number; top: React.ReactNode; back: React.ReactNode }) {
+function SignUp({
+  answers,
+  matched,
+  top,
+  back,
+  exit,
+}: {
+  answers: FunnelAnswers;
+  matched: number;
+  top: React.ReactNode;
+  back: React.ReactNode;
+  exit: React.ReactNode;
+}) {
   const [providers, setProviders] = useState<{ google: boolean; apple: boolean }>({ google: false, apple: false });
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -447,6 +504,7 @@ function SignUp({ answers, matched, top, back }: { answers: FunnelAnswers; match
         Pas de mot de passe : tu reçois un lien pour te connecter. En continuant, tu acceptes les{" "}
         <a href="/conditions/">conditions</a> et la <a href="/confidentialite/">politique de confidentialité</a>.
       </p>
+      {exit}
     </section>
   );
 }
