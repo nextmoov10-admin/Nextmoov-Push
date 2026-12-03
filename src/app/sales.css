@@ -3915,7 +3915,7 @@
 .sp .sp-pain {
   position: relative;
   padding-block: clamp(72px, 9vw, 128px);
-  background: #000 url("/images/vente/hero.webp") right center / auto 100% no-repeat;
+  background: #000 url("/images/vente/pain-refuse.webp") right center / auto 100% no-repeat;
 }
 .sp-pain::before {
   content: "";
@@ -3979,6 +3979,7 @@
 @media (max-width: 899px) {
   .sp .sp-pain {
     padding-top: clamp(200px, 54vw, 320px);
+    background-image: url("/images/vente/pain-refuse-mobile.webp");
     background-position: 80% top;
     background-size: auto clamp(280px, 76vw, 440px);
   }
