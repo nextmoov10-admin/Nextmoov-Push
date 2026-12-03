@@ -406,16 +406,25 @@ function SignUp({
     event.preventDefault();
     const address = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(address)) return setError("Vérifie ton adresse e-mail.");
-    const client = getSupabase();
-    if (!client) return;
     setError("");
     setBusy(true);
-    const { error: failed } = await client.auth.signInWithOtp({
-      email: address,
-      options: { shouldCreateUser: true, emailRedirectTo: comeBack(), data: { via: "path" } },
-    });
+    // Sent by the site's own mailbox: the sign-in service's e-mails did not arrive.
+    const answer = await fetch("/api/path/email-link/", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: address, niveau: answers.target, joue: answers.level }),
+    })
+      .then((r) => r.json() as Promise<{ ok?: boolean; error?: string }>)
+      .catch((): { ok?: boolean; error?: string } => ({ error: "network" }));
     setBusy(false);
-    if (failed) return setError(authError(failed));
+    if (!answer.ok)
+      return setError(
+        answer.error === "too_many"
+          ? "Trop de demandes d’un coup. Réessaie dans un moment."
+          : answer.error === "bad_email"
+            ? "Vérifie ton adresse e-mail."
+            : "L’envoi n’a pas marché. Réessaie, ou continue avec Google.",
+      );
     setSent(address);
   };
 

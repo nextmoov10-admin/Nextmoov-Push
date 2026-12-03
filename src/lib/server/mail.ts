@@ -8,8 +8,8 @@ let transport: Transporter | null = null;
 export const mailReady = () =>
   Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASSWORD);
 
-/** Sends one plain message from the mailbox of the site. Throws when it does not leave. */
-export async function sendMail(message: { to: string; subject: string; text: string }) {
+/** Sends one message from the mailbox of the site (plain text, HTML alongside if given). Throws when it does not leave. */
+export async function sendMail(message: { to: string; subject: string; text: string; html?: string }) {
   if (!mailReady()) throw new Error("mail_not_configured");
   const port = Number(process.env.SMTP_PORT ?? 465);
   transport ??= nodemailer.createTransport({
