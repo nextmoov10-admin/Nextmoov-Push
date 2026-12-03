@@ -1,6 +1,6 @@
 "use client";
 
-import { readAttrib } from "@/lib/attribution";
+import { cachedPrefill, readAttrib } from "@/lib/attribution";
 import { ArrowRight, Check, Copy, MessageCircle, Share2, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
@@ -32,6 +32,9 @@ export function PathAccess({ club, contact }: { club: Club; contact: Contact }) 
   const [token, setToken] = useState("");
   const [known, setKnown] = useState("");
   useEffect(() => {
+    // A first name PERFMASTER already gave on the sign-up screen fills the field too.
+    const prenom = cachedPrefill()?.prenom;
+    if (prenom) setFirstName((current) => current || prenom);
     void getSupabase()
       ?.auth.getSession()
       .then(({ data }) => {

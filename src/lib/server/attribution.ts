@@ -67,6 +67,45 @@ export async function keptAttribution(userId: string): Promise<Record<string, st
   }
 }
 
+// ——— Prefill from PERFMASTER ———
+
+const PREFILL = "https://swredmmyskevpqridryl.supabase.co/rest/v1/rpc/nextmoov_prefill";
+const cleanName = (v: unknown) =>
+  typeof v === "string" ? v.replace(/[^\p{L}\s'’-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 40) : "";
+
+/**
+ * What PERFMASTER already knows about this path id (e-mail, first name), to spare the player
+ * typing it again. 2 s at most; {} on any failure. The answer is never logged.
+ */
+export async function prefillFromPerfmaster(pid: string): Promise<{ email?: string; prenom?: string }> {
+  const key = process.env.SUPABASE_PERFMASTER_ANON_KEY;
+  const token = process.env.PERFMASTER_CONVERSION_TOKEN;
+  if (!key || !token || !/^[A-Za-z0-9_-]{8,64}$/.test(pid)) return {};
+  try {
+    const res = await fetch(PREFILL, {
+      method: "POST",
+      headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({ p: { token, pid } }),
+      signal: AbortSignal.timeout(2000),
+    });
+    if (!res.ok) {
+      console.error(`perfmaster prefill: ${res.status}`);
+      return {};
+    }
+    const body = (await res.json().catch(() => null)) as { ok?: boolean; email?: unknown; prenom?: unknown } | null;
+    if (!body?.ok) return {};
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase().slice(0, 160) : "";
+    const prenom = cleanName(body.prenom);
+    return {
+      ...(/^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/.test(email) ? { email } : {}),
+      ...(prenom.length >= 2 ? { prenom } : {}),
+    };
+  } catch (error) {
+    console.error(`perfmaster prefill: ${messageOf(error)}`);
+    return {};
+  }
+}
+
 // ——— Reporting to PERFMASTER ———
 
 const ENDPOINT = "https://swredmmyskevpqridryl.supabase.co/rest/v1/rpc/nextmoov_conversion";
@@ -84,6 +123,8 @@ export async function reportToPerfmaster(event: {
   stripeEventId: string;
   sessionId?: string | null;
   customerId?: string | null;
+  /** First name, sent with the sign-up only. */
+  prenom?: string | null;
 }): Promise<void> {
   const key = process.env.SUPABASE_PERFMASTER_ANON_KEY;
   const token = process.env.PERFMASTER_CONVERSION_TOKEN;
@@ -96,6 +137,7 @@ export async function reportToPerfmaster(event: {
     pm_src: m.pm_src ?? null,
     // The player's e-mail stays at NextMoov: PERFMASTER gets the path id and the sale, never the address.
     email: null,
+    ...(event.prenom ? { prenom: event.prenom } : {}),
     plan: planName(event.plan) ?? null,
     amount_cents: event.amountCents ?? null,
     currency: "eur",

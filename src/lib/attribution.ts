@@ -116,3 +116,52 @@ export function captureAttrib() {
   // The cookie may have expired while localStorage still holds it, or the reverse: both are kept in step.
   else if (kept && !cleanAttrib(readCookie())) write(kept);
 }
+
+// ——— Prefill (what PERFMASTER already knows), browser side ———
+
+const PREFILL_STORE = "nm_prefill";
+export type Prefill = { email?: string; prenom?: string };
+
+/** The prefill already fetched in this session, if any. */
+export function cachedPrefill(): Prefill | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(PREFILL_STORE);
+    return raw ? (JSON.parse(raw) as Prefill) : null;
+  } catch {
+    return null;
+  }
+}
+
+let pending: Promise<Prefill> | null = null;
+
+/** One call per session at most, and only for a visitor who came with a PERFMASTER path id. */
+export function loadPrefill(): Promise<Prefill> {
+  pending ??= fetchPrefill().finally(() => {
+    pending = null;
+  });
+  return pending;
+}
+
+async function fetchPrefill(): Promise<Prefill> {
+  const cached = cachedPrefill();
+  if (cached) return cached;
+  if (!readAttrib()?.pm_pid) return {};
+  let found: Prefill = {};
+  try {
+    const res = await fetch("/api/path/prefill/", { credentials: "same-origin", signal: AbortSignal.timeout(4000) });
+    const body = (await res.json()) as Prefill;
+    found = {
+      ...(typeof body.email === "string" ? { email: body.email } : {}),
+      ...(typeof body.prenom === "string" ? { prenom: body.prenom } : {}),
+    };
+  } catch {
+    found = {};
+  }
+  try {
+    window.sessionStorage.setItem(PREFILL_STORE, JSON.stringify(found));
+  } catch {
+    // Private mode: it is asked again next time, still once per page.
+  }
+  return found;
+}

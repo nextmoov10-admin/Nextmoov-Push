@@ -7,7 +7,7 @@ import { clubs, type Club } from "@/lib/catalogue";
 import { clubTier, clubTierLabels, type ClubTier } from "@/lib/club-tiers";
 import { clubCategories, clubContacts, clubCountry, clubPlace } from "@/lib/network";
 import { savePathIntent } from "@/lib/path-intent";
-import { readAttrib } from "@/lib/attribution";
+import { cachedPrefill, loadPrefill, readAttrib } from "@/lib/attribution";
 import { authError, getSupabase } from "@/lib/supabase";
 import { Crest } from "./path-finder";
 
@@ -355,22 +355,21 @@ function SearchYourself({ onSearch }: { onSearch: (query?: string) => void }) {
 
 /** The free account, in one tap with Google (or Apple) when it is switched on, or with an e-mail link. */
 /**
- * Back from Google (or the e-mail link): the account keeps where the player came from,
- * once per account and device. The server ignores it when one is already kept.
+ * Signed in on the path (back from Google or from the e-mail link): the account is confirmed.
+ * The server keeps where the player came from and reports the sign-up, once per account and device.
  */
 function keepOrigin(token: string, userId: string) {
-  const attrib = readAttrib();
   const flag = `nm_attrib_kept:${userId}`;
   try {
-    if (!attrib || window.localStorage.getItem(flag)) return;
+    if (window.localStorage.getItem(flag)) return;
     window.localStorage.setItem(flag, "1");
   } catch {
-    if (!attrib) return;
+    // Private mode: the server and PERFMASTER still count the sign-up only once.
   }
   void fetch("/api/path/attribution/", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-    body: JSON.stringify({ attrib }),
+    body: JSON.stringify({ attrib: readAttrib(), prenom: cachedPrefill()?.prenom }),
     keepalive: true,
   }).catch(() => {});
 }
@@ -390,6 +389,22 @@ function SignUp({
 }) {
   const [providers, setProviders] = useState<{ google: boolean; apple: boolean }>({ google: false, apple: false });
   const [email, setEmail] = useState("");
+  // An address PERFMASTER already has: filled in, the player only confirms it.
+  const [prefilled, setPrefilled] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void loadPrefill().then((found) => {
+      if (!live || !found.email) return;
+      setEmail((current) => {
+        if (current) return current;
+        setPrefilled(true);
+        return found.email!;
+      });
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState("");
   const [error, setError] = useState("");
@@ -510,6 +525,7 @@ function SignUp({
           <span>ou</span>
         </div>
       )}
+      {prefilled && <p className="pw-fine">On a déjà ton adresse, il ne te reste qu’à confirmer.</p>}
       <form className="pf-email" onSubmit={(e) => void withEmail(e)}>
         <label>
           <span className="pw-sr">Ton e-mail</span>
