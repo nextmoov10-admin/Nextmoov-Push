@@ -223,7 +223,18 @@ function structuredData() {
   };
 }
 
+/** The March trials the top banner counts down to. Past that day the banner disappears. */
+const TRIALS_DATE = "2027-03-01";
+
+/** Whole days from today (Paris calendar) to the trials, or null once they have started. */
+function daysToTrials(): number | null {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+  const days = Math.round((Date.parse(TRIALS_DATE) - Date.parse(today)) / 86_400_000);
+  return days > 0 ? days : null;
+}
+
 export async function Landing() {
+  const trialsIn = daysToTrials();
   // What the team published in /admin joins the built-in catalogue: the figures of the page
   // follow the Réseau without a new build (the page is refreshed every few minutes).
   const catalogue = await serverCatalogue();
@@ -274,6 +285,13 @@ export async function Landing() {
       </a>
       <LandingRedirect />
       <LandingMotion />
+      {trialsIn !== null && (
+        <p className="lp-urgency" role="note">
+          <span aria-hidden="true">⏳ </span>
+          <strong>J-{trialsIn}</strong> avant les détections de mars.
+          <span className="lp-urgency-more"> Les coachs remplissent leurs listes maintenant.</span>
+        </p>
+      )}
       <header className="lp-nav">
         <div className="lp-wrap">
           <a className="lp-logo" href="/" aria-label="NextMoov, accueil">
