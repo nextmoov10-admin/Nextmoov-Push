@@ -4331,3 +4331,55 @@
     font-size: 15px;
   }
 }
+
+/* ---- Founders with their story: the photo on top, the text below it, never over it ---- */
+.sp-people.is-story li {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+}
+.sp-people.is-story li::after {
+  content: none;
+}
+.sp-people.is-story li > img {
+  position: static;
+  z-index: auto;
+  height: 300px;
+  object-position: 50% 20%;
+}
+.sp-founder {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 24px 26px 28px;
+}
+.sp-founder em {
+  margin-top: 0 !important;
+}
+.sp-founder blockquote {
+  margin: 6px 0 2px;
+  color: #f4f5f3;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.sp .sp-founder p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.sp .sp-founder .sp-founder-take {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  color: #f4f5f3;
+  font-weight: 600;
+}
+.sp-founder-take svg {
+  flex: none;
+  margin-top: 4px;
+  color: var(--green);
+}

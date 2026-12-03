@@ -116,11 +116,37 @@ const after = [
 /** Real testimonials only. The section and its menu link appear once this list has entries. */
 const testimonials: { name: string; quote: string; poster: string; video: string }[] = [];
 
-const founders = ["Clément", "Hugo", "Kylian"].map((name) => ({
-  name,
-  role: "Co-fondateur",
-  photo: `/images/vente/fondateur-${name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()}.webp`,
-}));
+/** The founders, each with the line that made NextMoov, their story and what it says. */
+const founders = [
+  {
+    name: "Clément",
+    file: "clement",
+    quote: "Si je n’avais pas contacté les coachs moi-même, je n’aurais jamais signé en National.",
+    story: [
+      "Passé par les meilleures catégories jeunes, dont les U17 et U19 Nationaux. Dès 16 ans, il prend sa carrière en main : il cherche lui-même les numéros et appelle tous les coachs possibles. Résultat : des essais à la chaîne, jusqu’en Serie D italienne, puis une signature en National 2, en Corse, où il joue aujourd’hui.",
+    ],
+    take: "NextMoov est né de sa méthode : contacter directement les coachs, sans attendre qu’ils viennent te chercher. La seule méthode où tu es sûr d’avoir des réponses.",
+  },
+  {
+    name: "Hugo",
+    file: "hugo",
+    quote: "À 17 ans, je jouais en seniors R2. Il m’a manqué un numéro pour aller plus haut.",
+    story: [
+      "Il intègre le groupe R2 senior du meilleur club de son petit département. Mais en Ardèche, la R2 est le plafond : pas de club de niveau supérieur autour, pas de recruteur en tribune, personne pour le repérer. Des années plus tard, devenu préparateur physique au GF38 (Ligue 2), il voit enfin comment les joueurs sont repérés : par le réseau.",
+    ],
+    take: "Énormément de joueurs ont le niveau et restent bloqués, juste parce que personne ne les connaît. NextMoov, c’est le numéro qui lui a manqué.",
+  },
+  {
+    name: "Kilian",
+    file: "kylian",
+    quote: "J’étais parmi les 30 derniers sur 5 000 pour le Pôle Espoir. Une seule journée a tout décidé.",
+    story: [
+      "Le talent, il l’avait : appelé en détection par l’OM et Montpellier, puis qualifié pour le dernier tour du Pôle Espoir PACA.",
+      "À 16 ans, repéré en détection, il s’entraîne déjà avec le groupe U17 Nationaux d’un club pro, et le coach veut le signer. Au dernier moment, le fils d’un dirigeant passe devant lui. Recalé, sans explication : sa saison semble finie avant d’avoir commencé. Puis son téléphone sonne. Au bout du fil, une connaissance, coach d’un autre club de U17 Nationaux, qui le veut dans son équipe. Il y signe, et en devient le capitaine.",
+    ],
+    take: "Ce n’est pas toujours le meilleur qui signe. C’est celui qui a le plus de réseau.",
+  },
+].map((f) => ({ ...f, role: "Co-fondateur", photo: `/images/vente/fondateur-${f.file}.webp` }));
 
 /** What the demonstration of the steps needs of a club, and nothing else. */
 const flowClub = (club: Club) => ({
@@ -601,12 +627,22 @@ export async function Landing() {
               </h2>
               <p>Trois passionnés de football, une même mission : aider les joueurs à faire leur move.</p>
             </header>
-            <ul className="sp-people">
+            <ul className="sp-people is-story">
               {founders.map((f, i) => (
                 <li key={f.name} data-reveal style={{ "--d": `${i * 80}ms` } as React.CSSProperties}>
                   <img src={f.photo} width={960} height={720} alt={`${f.name}, ${f.role.toLowerCase()} de NextMoov`} loading="lazy" />
-                  <h3>{f.name}</h3>
-                  <em>{f.role}</em>
+                  <div className="sp-founder">
+                    <h3>{f.name}</h3>
+                    <em>{f.role}</em>
+                    <blockquote>« {f.quote} »</blockquote>
+                    {f.story.map((text) => (
+                      <p key={text.slice(0, 24)}>{text}</p>
+                    ))}
+                    <p className="sp-founder-take">
+                      <ArrowRight size={16} aria-hidden="true" />
+                      <span>{f.take}</span>
+                    </p>
+                  </div>
                 </li>
               ))}
             </ul>
