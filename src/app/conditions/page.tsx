@@ -9,7 +9,7 @@ import "../legal.css";
 export const metadata: Metadata = {
   title: "Conditions générales d’utilisation et de vente | NextMoov",
   description:
-    "Abonnement, Moves, résiliation, rétractation, usage des coordonnées : les règles du service NextMoov.",
+    "Abonnement, Moovs, résiliation, rétractation, usage des coordonnées : les règles du service NextMoov.",
   alternates: { canonical: "/conditions/" },
   robots: publicRobots,
 };
@@ -26,7 +26,7 @@ export default function Page() {
           <p>
             <strong>L’essentiel en six lignes.</strong> {publisher.brand} est un annuaire de coordonnées
             professionnelles de clubs de football, tirées de sources publiques. Vous vous abonnez au mois, sans
-            engagement, et vous résiliez quand vous voulez. 1 Move débloque 1 contact. Un contact qui n’est plus
+            engagement, et vous résiliez quand vous voulez. 1 Moov débloque 1 contact. Un contact qui n’est plus
             le bon vous est recrédité. Les coordonnées servent à votre propre démarche de joueur, à rien d’autre.
             Nous ne garantissons ni réponse, ni essai, ni signature.
           </p>
@@ -57,12 +57,12 @@ export default function Page() {
           joindre (e-mail ou téléphone).
         </li>
         <li>
-          <strong>Move</strong> : l’unité de compte du Service. {CONTACT_MOVES} Move permet de débloquer{" "}
+          <strong>Moov</strong> : l’unité de compte du Service. {CONTACT_MOVES} Moov permet de débloquer{" "}
           {CONTACT_MOVES} Contact.
         </li>
         <li>
           <strong>Abonnement</strong> : la formule mensuelle payante qui ouvre l’Espace membre et crédite des
-          Moves chaque mois.
+          Moovs chaque mois.
         </li>
         <li>
           <strong>Espace membre</strong> : la partie du Service réservée aux titulaires d’un Abonnement en
@@ -119,7 +119,7 @@ export default function Page() {
             <tr>
               <th scope="col">Formule</th>
               <th scope="col">Prix par mois</th>
-              <th scope="col">Moves crédités chaque mois</th>
+              <th scope="col">Moovs crédités chaque mois</th>
               <th scope="col">Vestiaire</th>
             </tr>
           </thead>
@@ -137,7 +137,7 @@ export default function Page() {
       </div>
       <p>
         Les prix sont indiqués en euros, nets et toutes taxes comprises ({publisher.vat}). Le prix applicable est
-        celui affiché au moment de la commande. Des recharges ponctuelles de Moves peuvent être proposées aux
+        celui affiché au moment de la commande. Des recharges ponctuelles de Moovs peuvent être proposées aux
         abonnés dans l’Espace membre, au prix affiché avant paiement ; elles s’ajoutent à un Abonnement et ne
         le remplacent pas.
       </p>
@@ -146,11 +146,11 @@ export default function Page() {
         au moins trente jours avant son entrée en vigueur ; vous pouvez résilier sans frais avant cette date.
       </p>
 
-      <h2>6. Les Moves</h2>
+      <h2>6. Les Moovs</h2>
       <ul>
-        <li>Les Moves de votre formule sont crédités à la souscription, puis à chaque renouvellement mensuel.</li>
+        <li>Les Moovs de votre formule sont crédités à la souscription, puis à chaque renouvellement mensuel.</li>
         <li>
-          Les Moves non utilisés sont conservés d’un mois sur l’autre. Après la résiliation, ils restent sur
+          Les Moovs non utilisés sont conservés d’un mois sur l’autre. Après la résiliation, ils restent sur
           votre compte tant qu’il existe, et redeviennent utilisables dès qu’un Abonnement est de nouveau en
           cours.
         </li>
@@ -160,7 +160,7 @@ export default function Page() {
           suppose un Abonnement en cours.
         </li>
         <li>
-          Les Moves n’ont pas de valeur monétaire : ils ne sont ni remboursables en argent (hors cas prévus aux
+          Les Moovs n’ont pas de valeur monétaire : ils ne sont ni remboursables en argent (hors cas prévus aux
           articles 8 et 12), ni cessibles, ni transférables à un autre compte.
         </li>
       </ul>
@@ -176,7 +176,7 @@ export default function Page() {
         par prélèvement sur le moyen de paiement enregistré. <strong>Il est sans engagement</strong> : vous
         pouvez le résilier à tout moment, en ligne, depuis votre espace membre (rubrique de gestion de
         l’abonnement) ou en écrivant à {mail}. La résiliation prend effet à la fin du mois déjà payé ; aucun
-        prélèvement n’a lieu ensuite. À cette date, l’accès à l’Espace membre prend fin. Vos Moves et vos
+        prélèvement n’a lieu ensuite. À cette date, l’accès à l’Espace membre prend fin. Vos Moovs et vos
         Contacts débloqués sont conservés sur votre compte : vous les retrouvez en souscrivant de nouveau.
       </p>
       <p>
@@ -196,14 +196,14 @@ export default function Page() {
       </p>
       <ul>
         <li>
-          si vous vous rétractez <strong>sans avoir utilisé de Move</strong>, vous êtes remboursé intégralement ;
+          si vous vous rétractez <strong>sans avoir utilisé de Moov</strong>, vous êtes remboursé intégralement ;
         </li>
         <li>
           si vous avez <strong>débloqué un ou plusieurs Contacts</strong>, vous reconnaissez que ces
           coordonnées vous ont été fournies immédiatement, à votre demande, et que vous ne pouvez plus vous
           rétracter pour celles-ci (article L. 221-28 du Code de la consommation). Le remboursement est alors
-          diminué de la valeur des Moves utilisés, calculée au prix de votre formule divisé par le nombre de
-          Moves qu’elle comprend.
+          diminué de la valeur des Moovs utilisés, calculée au prix de votre formule divisé par le nombre de
+          Moovs qu’elle comprend.
         </li>
       </ul>
       <p>
@@ -226,12 +226,12 @@ export default function Page() {
         Les clubs changent : un entraîneur part, un numéro est réattribué. Nous mettons en œuvre des moyens
         raisonnables pour tenir le Réseau à jour, sans pouvoir garantir qu’une coordonnée est exacte à chaque
         instant. <strong>Si un Contact débloqué n’est plus le bon</strong> (numéro non attribué, adresse en
-        erreur, personne qui a quitté le club), signalez-le depuis sa fiche : après vérification, le Move
+        erreur, personne qui a quitté le club), signalez-le depuis sa fiche : après vérification, le Moov
         correspondant est recrédité sur votre compte.
       </p>
       <p>
         Toute personne référencée peut demander le retrait de ses coordonnées. Dans ce cas, la fiche est
-        retirée du Réseau, y compris des comptes qui l’avaient débloquée, et le Move correspondant vous est
+        retirée du Réseau, y compris des comptes qui l’avaient débloquée, et le Moov correspondant vous est
         recrédité.
       </p>
       <p>Le fait qu’un Contact ne réponde pas à un message n’ouvre pas droit à un recrédit.</p>
@@ -264,10 +264,10 @@ export default function Page() {
         En cas de manquement aux articles 4 ou 10, de fraude ou de contestation abusive d’un paiement, nous
         pouvons suspendre le compte, puis le fermer si le manquement est grave ou répété, après vous en avoir
         informé par e-mail sauf urgence. La fermeture pour manquement grave ne donne lieu à aucun remboursement
-        des Moves restants.
+        des Moovs restants.
       </p>
       <p>
-        Vous pouvez demander la fermeture de votre compte à tout moment en écrivant à {mail}. Les Moves non
+        Vous pouvez demander la fermeture de votre compte à tout moment en écrivant à {mail}. Les Moovs non
         utilisés sont alors perdus.
       </p>
 

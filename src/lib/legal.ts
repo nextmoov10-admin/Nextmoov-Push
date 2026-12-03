@@ -13,7 +13,7 @@ export const publisher = {
 };
 
 /** Date shown at the top of every legal page. Change it whenever a text changes. */
-export const LEGAL_UPDATED = "29 novembre 2026";
+export const LEGAL_UPDATED = "3 décembre 2026";
 
 export const legalPages = [
   { href: "/mentions-legales/", label: "Mentions légales" },
