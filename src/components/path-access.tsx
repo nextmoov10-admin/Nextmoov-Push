@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Club, Contact } from "@/lib/catalogue";
 import { clubPlace } from "@/lib/network";
 import { reachText } from "@/lib/plan-reach";
-import { formatPrice, plans, type PlanId } from "@/lib/plans";
+import { CONTACT_MOVES, formatPrice, plans, type PlanId } from "@/lib/plans";
 import { Crest } from "./path-finder";
 
 const planIds = Object.keys(plans) as PlanId[];
@@ -133,9 +133,11 @@ export function PathAccess({ club, contact }: { club: Club; contact: Contact }) 
                   {p.lockerAccess ? " · guides du Vestiaire inclus" : ""}
                 </small>
               </span>
+              {/* Same reading as the sales page: the price of one coach's number first, the month after. */}
               <b>
-                {formatPrice(p.priceCents)}
-                <small>par mois</small>
+                {formatPrice(Math.round(p.priceCents / Math.floor(p.moves / CONTACT_MOVES)))}
+                <small>par numéro de coach</small>
+                <small className="pw-plan-month">{formatPrice(p.priceCents)} / mois</small>
               </b>
             </label>
           );

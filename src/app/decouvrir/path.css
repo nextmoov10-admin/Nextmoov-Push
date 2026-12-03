@@ -1164,3 +1164,13 @@
     white-space: nowrap;
   }
 }
+
+.pw-plans b {
+  font-size: 22px;
+}
+.pw-plans b small.pw-plan-month {
+  margin-top: 4px;
+  color: #c9cecb;
+  font-size: 13px;
+  font-weight: 600;
+}
