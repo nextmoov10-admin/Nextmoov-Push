@@ -43,7 +43,7 @@ export async function optedOut(value: string): Promise<boolean> {
 
 /**
  * Takes a coordinate out of everything: the exclusion list first, then the review queue, the
- * published contacts and the accounts of the players who had unlocked it, who get their Move back.
+ * published contacts and the accounts of the players who had unlocked it, who get their Moov back.
  * Returns how many published contacts were removed.
  */
 export async function removeCoordinate(
@@ -111,7 +111,7 @@ export async function removeCoordinate(
     });
     if (hide.error) throw hide.error;
 
-    // 4. The players who had it get their Move back.
+    // 4. The players who had it get their Moov back.
     const owners = await everyRow<{ user_id: string; moves: number }>((from, to) =>
       admin
         .from("purchases")
@@ -129,7 +129,7 @@ export async function removeCoordinate(
         p_reference: `removal:${id}:${owner.user_id}`,
       });
       if (refund.error) throw refund.error;
-      // A contact that came with the subscription cost nothing: the player still gets one Move.
+      // A contact that came with the subscription cost nothing: the player still gets one Moov.
       if (owner.moves === 0) {
         const gift = await admin.rpc("credit_moves", {
           p_user: owner.user_id,

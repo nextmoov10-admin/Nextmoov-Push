@@ -22,7 +22,7 @@ export type DayStats = {
   movesRefunded: number;
   unlocks: number;
   applications: number;
-  /** Players who spent at least one Move that day. */
+  /** Players who spent at least one Moov that day. */
   spenders: number;
   revenueCents: number;
   subscriptionCents: number;
@@ -96,7 +96,7 @@ export type AdminStats = {
     reports: number;
     refundedReports: number;
   };
-  /** Moves spent and by how many different players, over the last 7, 30, 90, 365 and 730 days. */
+  /** Moovs spent and by how many different players, over the last 7, 30, 90, 365 and 730 days. */
   windows: Record<string, { spent: number; spenders: number; signups: number }>;
   top: {
     contacts: { id: string; label: string; club: string; n: number }[];
@@ -251,7 +251,7 @@ export const launchTime = () => Date.parse(process.env.LAUNCH_AT ?? "2026-12-01T
 
 export async function adminStats(fresh = false): Promise<AdminStats> {
   const raw = await gathered(fresh);
-  // While Stripe is in test mode, every subscription, Move and unlock comes from a trial
+  // While Stripe is in test mode, every subscription, Moov and unlock comes from a trial
   // payment of the team: none of it is counted. The figures start with the first real payment.
   const trial = stripeTestMode() ? { ...raw, ledger: [], purchases: [], subs: [], pendingOrders: 0 } : raw;
   // The figures are those of the players since the launch: the team's own accounts and whatever
@@ -319,7 +319,7 @@ export async function adminStats(fresh = false): Promise<AdminStats> {
         spendersOf.set(d.day, who);
       }
     } else if (l.kind === "refund") {
-      // A refund undoes a spend: the Moves are back, they were not consumed.
+      // A refund undoes a spend: the Moovs are back, they were not consumed.
       movesSpent -= l.amount;
       spentBy.set(l.user_id, (spentBy.get(l.user_id) ?? 0) - l.amount);
       if (d) d.movesRefunded += l.amount;

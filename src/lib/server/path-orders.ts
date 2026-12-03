@@ -31,7 +31,7 @@ export async function describeOrder(session: Stripe.Checkout.Session) {
 
 /**
  * The contact chosen on the path comes with the subscription: once the page is
- * paid, it is unlocked for the player without spending a Move. Asking twice
+ * paid, it is unlocked for the player without spending a Moov. Asking twice
  * changes nothing.
  */
 export async function grantChosenContact(session: Stripe.Checkout.Session): Promise<void> {

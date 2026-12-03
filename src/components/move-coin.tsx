@@ -1,4 +1,4 @@
-/** The Move as it is drawn on the sales page: the green 3D coin, wherever a count of Moves is shown. */
+/** The Moov as it is drawn on the sales page: the green 3D coin, wherever a count of Moovs is shown. */
 export function MoveCoin({ size = 18, className = "" }: { size?: number; className?: string }) {
   const side = size + 4;
   return (

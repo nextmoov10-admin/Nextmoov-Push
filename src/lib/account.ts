@@ -398,7 +398,7 @@ function takeBaseline(): Baseline | null {
 
 /**
  * Handles `?paiement=` on the way back from Stripe. Only the webhook credits,
- * so success is shown only once a server read shows more Moves or another plan
+ * so success is shown only once a server read shows more Moovs or another plan
  * than before paying. Any read counts, even after the window, and a spend lowers
  * the reference. The baseline is saved before leaving because the webhook can
  * beat the redirect.
@@ -455,7 +455,7 @@ export function usePaymentReturn(
     if (!polling || loading || !userId) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
-    // The plan can land before its Moves: keep reading after a success.
+    // The plan can land before its Moovs: keep reading after a success.
     const poll = async () => {
       await refresh();
       if (active) timer = setTimeout(() => void poll(), POLL_MS);

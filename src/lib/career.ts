@@ -1,6 +1,6 @@
 export type CardStyle = "volt" | "carbon" | "ice";
 
-// Prototype rates, independent of the price in Moves. Server-side accounting
+// Prototype rates, independent of the price in Moovs. Server-side accounting
 // will replace browser state when real purchases and course tracking exist.
 export const activityXp = { application: 100, contact: 50, guide: 50 } as const;
 export type CareerState = {

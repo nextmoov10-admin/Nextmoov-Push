@@ -20,7 +20,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
         <main>
           <title>Erreur — NextMoov</title>
           <h1 style={{ fontSize: 26 }}>Le site n’a pas pu s’afficher</h1>
-          <p style={{ color: "#a9aeaa" }}>Ton compte et tes Moves ne sont pas touchés.</p>
+          <p style={{ color: "#a9aeaa" }}>Ton compte et tes Moovs ne sont pas touchés.</p>
           <button
             type="button"
             onClick={() => retry()}

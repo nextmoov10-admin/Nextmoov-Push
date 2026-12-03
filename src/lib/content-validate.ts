@@ -122,7 +122,7 @@ function opportunity(id: string, v: Record<string, unknown>): Opportunity {
     ...(country && country !== "France" ? { country } : {}),
     level: text(v.level, "Niveau", 40),
     position: text(v.position, "Poste", 40),
-    cost: whole(v.cost, "Prix en Moves", 0, 30),
+    cost: whole(v.cost, "Prix en Moovs", 0, 30),
     spots: whole(v.spots, "Places", 1, 500),
     date: text(v.date, "Date affichée", 30),
     closesAt: closes.toISOString(),
@@ -181,7 +181,7 @@ function contact(id: string, v: Record<string, unknown>): Contact {
     contactCharacters.map((c) => c.id),
   );
   const role = text(v.role, "Fonction", 80, 2);
-  const cost = tier === "freemium" ? 0 : whole(v.cost, "Prix en Moves", 1, 30);
+  const cost = tier === "freemium" ? 0 : whole(v.cost, "Prix en Moovs", 1, 30);
   return {
     id,
     clubId: text(v.clubId, "Club", 64),

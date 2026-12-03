@@ -136,7 +136,7 @@ async function creditPack(session: Stripe.Checkout.Session) {
   }
   if (moves === 0) return refused("pack without lines", session.id);
 
-  await credit(userId, moves, "pack", session.id, `Recharge de ${moves} Moves`);
+  await credit(userId, moves, "pack", session.id, `Recharge de ${moves} Moovs`);
 }
 
 async function creditPlan(invoice: Stripe.Invoice) {
@@ -304,7 +304,7 @@ export async function readSubscription(userId: string) {
 }
 
 /**
- * A payment given back, by the team or by the bank: every Move of the account goes with it.
+ * A payment given back, by the team or by the bank: every Moov of the account goes with it.
  * What was unlocked stays readable (it was seen), and the subscription is not touched here.
  * Once per refund or dispute. Before the database knows how (migration `clawback`), the
  * event is refused so that Stripe sends it again later.
@@ -315,7 +315,7 @@ async function takeBack(customerId: string | null, reference: string, label: str
   if (!userId) return refused("refund without a player", reference);
   const { data, error } = await getAdmin().rpc("clawback_moves", { p_user: userId, p_reference: reference, p_label: label });
   if (error) throw new Error(`clawback_moves: ${error.code}`);
-  if (data) console.log(`stripe webhook: ${data} Move(s) repris (${reference})`);
+  if (data) console.log(`stripe webhook: ${data} Moov(s) repris (${reference})`);
 }
 
 export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
@@ -330,7 +330,7 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
     case "invoice.paid":
       return creditPlan(event.data.object);
     case "charge.refunded":
-      // Given back in full: a partial gesture of the team leaves the Moves alone.
+      // Given back in full: a partial gesture of the team leaves the Moovs alone.
       return event.data.object.refunded ? takeBack(idOf(event.data.object.customer), `refund:${event.data.object.id}`, "Remboursement") : undefined;
     case "charge.dispute.created": {
       // The bank took the money back: the charge names the customer, the dispute does not.

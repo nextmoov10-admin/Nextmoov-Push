@@ -143,7 +143,7 @@ export function ClubCard({
                 ? `${owned} débloqué${owned > 1 ? "s" : ""}`
                 : lowest === null
                   ? "Gratuit"
-                  : `dès ${lowest} Move${lowest > 1 ? "s" : ""}`}
+                  : `dès ${lowest} Moov${lowest > 1 ? "s" : ""}`}
             </span>
           </p>
           <button className="connection-open">

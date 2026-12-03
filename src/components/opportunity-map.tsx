@@ -397,7 +397,7 @@ export default function OpportunityMap({
               {selected.type}
             </span>
             <span className="opp-panel-cost">
-              <strong>{selected.cost}</strong> Move{selected.cost > 1 ? "s" : ""}
+              <strong>{selected.cost}</strong> Moov{selected.cost > 1 ? "s" : ""}
             </span>
             <span className="opportunity-image-note">Visuel d’illustration</span>
           </div>

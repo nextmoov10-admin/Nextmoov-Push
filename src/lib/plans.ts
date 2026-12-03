@@ -13,21 +13,21 @@ export const plans: Record<
   }
 > = {
   starter: {
-    name: "Starter",
+    name: "Espoir",
     priceCents: 999,
     moves: 12,
     lockerAccess: false,
     lookupKey: "nextmove_starter_monthly",
   },
   medium: {
-    name: "Medium",
+    name: "Titulaire",
     priceCents: 1499,
     moves: 20,
     lockerAccess: true,
     lookupKey: "nextmove_medium_monthly",
   },
   premium: {
-    name: "Premium",
+    name: "International",
     priceCents: 2999,
     moves: 45,
     lockerAccess: true,
@@ -35,13 +35,13 @@ export const plans: Record<
   },
 };
 
-/** One Move unlocks one contact, whoever it is. */
+/** One Moov unlocks one contact, whoever it is. */
 export const CONTACT_MOVES = 1;
 
 /**
  * Top-ups. `moves` is what the webhook credits, bonus included; `bonus` is the
- * part offered on top of 1 Move per euro. Bonuses stay below Starter's rate
- * (12 Moves for 9,99 €) so a subscription is always the cheaper Move.
+ * part offered on top of 1 Moov per euro. Bonuses stay below Starter's rate
+ * (12 Moovs for 9,99 €) so a subscription is always the cheaper Moov.
  */
 export const packs: Record<
   PackId,
@@ -52,7 +52,7 @@ export const packs: Record<
   pack_50: { moves: 55, bonus: 5, priceCents: 5000, lookupKey: "nextmove_pack_50" },
 };
 
-/** The top-up flagged "Meilleure offre": the lowest price per Move. */
+/** The top-up flagged "Meilleure offre": the lowest price per Moov. */
 export const bestPack: PackId = "pack_50";
 
 /** "9,99 €", "10 €": no decimals on a round amount. */
@@ -84,8 +84,8 @@ export function hasLockerAccess(
 /** One line per offer, the same on the sales page and in the offers window. */
 export const planCopy: Record<PlanId, string> = {
   starter: "Pour contacter tes premiers clubs.",
-  medium: "Pour démarcher chaque mois, bien préparé.",
-  premium: "Pour viser large et multiplier les portes.",
+  medium: "Pour démarcher sérieusement toute ta zone.",
+  premium: "Pour viser large, jusqu’à l’étranger.",
 };
 /** What every subscription gives, whatever the offer. */
 export const planIncluded = [

@@ -40,7 +40,7 @@ export async function AuthVisual() {
         </div>
         <div className="av-card av-moves">
           <MoveCoin size={18} />
-          <strong>{contact.cost} Move{contact.cost > 1 ? "s" : ""}</strong>
+          <strong>{contact.cost} Moov{contact.cost > 1 ? "s" : ""}</strong>
         </div>
         <div className="av-card av-contact">
           <span className="av-ok">

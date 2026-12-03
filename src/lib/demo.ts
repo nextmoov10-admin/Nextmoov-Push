@@ -223,7 +223,7 @@ export function reducer(
         : [...state.contacted, action.id],
     };
   }
-  // Moves live on the server for a signed-in player; XP stays local for now.
+  // Moovs live on the server for a signed-in player; XP stays local for now.
   if (action.type === "server-spend")
     return {
       ...state,

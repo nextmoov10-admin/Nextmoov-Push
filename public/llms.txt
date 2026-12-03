@@ -1,24 +1,24 @@
 # NextMoov
 
-> NextMoov est un service français pour les joueurs de football amateur qui cherchent un club. Il donne le contact direct des personnes à joindre dans les clubs (entraîneurs, recruteurs, responsables) : la recherche d'un club est gratuite, un abonnement mensuel ouvre l'espace membre et donne des « Moves », 1 Move débloquant 1 contact.
+> NextMoov est un service français pour les joueurs de football amateur qui cherchent un club. Il donne le contact direct des personnes à joindre dans les clubs (entraîneurs, recruteurs, responsables) : la recherche d'un club est gratuite, un abonnement mensuel ouvre l'espace membre et donne des « Moovs », 1 Moov débloquant 1 contact.
 
 ## L'essentiel
 
 - Pour qui : les joueurs de football, du district à la Ligue 3, qui visent un club au-dessus de leur niveau actuel.
 - Ce que le service donne : le téléphone ou l'e-mail d'une personne du club, avec sa fonction, et un modèle de message pour la contacter.
 - Ce que le service ne garantit pas : une réponse du club. Personne ne peut la garantir.
-- Abonnements mensuels : Starter 9,99 €, Medium 14,99 €, Premium 29,99 €. Il n'y a pas de compte gratuit.
-- Les Moves arrivent chaque mois avec l'abonnement ; ceux qui ne sont pas utilisés n'expirent pas.
+- Abonnements mensuels : Espoir 9,99 €, Titulaire 14,99 €, International 29,99 €. Il n'y a pas de compte gratuit.
+- Les Moovs arrivent chaque mois avec l'abonnement ; ceux qui ne sont pas utilisés n'expirent pas.
 - Résiliation à tout moment depuis l'espace membre ; l'abonnement court jusqu'à la fin du mois payé.
 - Un mineur sans carte peut envoyer un lien de paiement à ses parents.
-- Les contacts viennent de sources publiques, sont vérifiés avant mise en ligne, et leur source est indiquée. Un contact signalé comme erroné rend le Move.
+- Les contacts viennent de sources publiques, sont vérifiés avant mise en ligne, et leur source est indiquée. Un contact signalé comme erroné rend le Moov.
 - NextMoov n'est pas un agent de joueurs : il donne le contact, et le joueur écrit lui-même au club.
 
 ## Pages
 
 - [Accueil](https://nextmoov.fr/) : présentation, fonctionnement, tarifs, questions fréquentes
 - [Chercher un club](https://nextmoov.fr/decouvrir/) : recherche gratuite d'un club par poste, niveau et objectif
-- [Conditions générales](https://nextmoov.fr/conditions/) : abonnement, Moves, résiliation, remboursement
+- [Conditions générales](https://nextmoov.fr/conditions/) : abonnement, Moovs, résiliation, remboursement
 - [Politique de confidentialité](https://nextmoov.fr/confidentialite/) : données traitées et droits
 - [Personnes référencées](https://nextmoov.fr/personnes-referencees/) : information et retrait pour les personnes dont un contact figure dans le service
 - [Mentions légales](https://nextmoov.fr/mentions-legales/) : éditeur et hébergeur

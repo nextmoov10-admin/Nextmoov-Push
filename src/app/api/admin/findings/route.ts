@@ -452,7 +452,7 @@ export async function POST(request: Request) {
       return reply({ ...(await queue(view)), removed });
     }
 
-    // A reported contact: the Move goes back to the player, or the contact is confirmed.
+    // A reported contact: the Moov goes back to the player, or the contact is confirmed.
     if (action === "report-refund" || action === "report-refuse") {
       const { data: report, error } = await admin
         .from("contact_reports")
@@ -478,7 +478,7 @@ export async function POST(request: Request) {
           p_reference: `report:${report.id}`,
         });
         if (refund.error) throw refund.error;
-        // A contact that came with the subscription cost nothing: the player still gets one Move.
+        // A contact that came with the subscription cost nothing: the player still gets one Moov.
         if (bought && bought.moves === 0) {
           const gift = await admin.rpc("credit_moves", {
             p_user: report.user_id,

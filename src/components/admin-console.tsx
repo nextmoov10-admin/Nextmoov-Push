@@ -79,9 +79,9 @@ const tabs: { id: Tab; label: string; add: string; group: string; icon: typeof S
 const groups = [...new Set(tabs.map((t) => t.group))];
 /** The sentence under the title says what the open tab is for. */
 const tabIntro: Record<Tab, string> = {
-  dashboard: "Les chiffres de NextMoov : revenus, abonnés, Moves, activité. Mis à jour toutes les cinq minutes.",
+  dashboard: "Les chiffres de NextMoov : revenus, abonnés, Moovs, activité. Mis à jour toutes les cinq minutes.",
   traffic: "Combien de personnes viennent sur le site, d’où elles arrivent et jusqu’où elles vont.",
-  players: "Tous les comptes, leur offre, leur solde et leur activité. Tu peux offrir des Moves à un joueur.",
+  players: "Tous les comptes, leur offre, leur solde et leur activité. Tu peux offrir des Moovs à un joueur.",
   promos: "Les codes de réduction que les joueurs saisissent au moment de payer.",
   opportunity: "Ce que tu enregistres ici apparaît tout de suite dans l’app. Masquer retire un élément sans le perdre.",
   club: "Ce que tu enregistres ici apparaît tout de suite dans l’app. Masquer retire un élément sans le perdre.",
@@ -337,7 +337,7 @@ export function AdminConsole() {
             image: o.image,
             title: o.title,
             detail: `${o.club} · ${o.city} · ${o.type}`,
-            aside: `${o.cost} Move${o.cost > 1 ? "s" : ""} · ${
+            aside: `${o.cost} Moov${o.cost > 1 ? "s" : ""} · ${
               new Date(o.closesAt).getTime() < Date.now() ? "clôturée le" : "jusqu’au"
             } ${longDay(o.closesAt)}`,
           })}
@@ -857,7 +857,7 @@ function Editor({
               <Field label="Places">
                 <input type="number" min={1} max={500} value={draft.spots} onChange={set("spots")} required />
               </Field>
-              <Field label="Prix en Moves" hint="Ce que coûte une candidature.">
+              <Field label="Prix en Moovs" hint="Ce que coûte une candidature.">
                 <input type="number" min={0} max={30} value={draft.cost} onChange={set("cost")} required />
               </Field>
               <Field label="Date affichée" hint="Texte libre : « 27 mars », « 3–4 avril », « Avril ».">
@@ -995,7 +995,7 @@ function Editor({
                   ))}
                 </select>
               </Field>
-              <Field label="Prix en Moves" hint="Dans l’app, tout contact coûte 1 Move, quel que soit ce champ.">
+              <Field label="Prix en Moovs" hint="Dans l’app, tout contact coûte 1 Moov, quel que soit ce champ.">
                 <input type="number" min={1} max={30} value={freeTier ? "0" : draft.cost} onChange={set("cost")} disabled={freeTier} required={!freeTier} />
               </Field>
               <Field label="Catégorie" hint="Vide : tout le club.">
@@ -1076,7 +1076,7 @@ function Editor({
               {(privateState === "none" || privateState === "ready") && (
                 <Field
                   label="Texte du guide"
-                  hint="Réservé aux offres Medium et Premium. Laisse une ligne vide entre deux paragraphes (12 au maximum)."
+                  hint="Réservé aux offres Titulaire et International. Laisse une ligne vide entre deux paragraphes (12 au maximum)."
                   wide
                 >
                   <textarea value={draft.text} onChange={set("text")} rows={14} required />
@@ -1162,7 +1162,7 @@ function Editor({
                         <span>
                           {l.item.channel === "phone" ? "Téléphone" : "E-mail"} ·{" "}
                           {contactTiers.find((t) => t.id === l.item.tier)?.label} ·{" "}
-                          1 Move
+                          1 Moov
                         </span>
                       </span>
                       <Status line={l} />

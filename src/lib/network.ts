@@ -17,7 +17,7 @@ export const contactTiers = [
     stars: 1,
     subtitle: "Le premier point de contact",
     description: "Secrétariat et accueil du club.",
-    price: flatPrice ? "1 Move" : "Gratuit",
+    price: flatPrice ? "1 Moov" : "Gratuit",
   },
   {
     id: "classic",
@@ -25,7 +25,7 @@ export const contactTiers = [
     stars: 2,
     subtitle: "Construis tes connexions",
     description: "E-mails du staff, jeunes et agents.",
-    price: flatPrice ? "1 Move" : "Dès 2 Moves",
+    price: flatPrice ? "1 Moov" : "Dès 2 Moovs",
   },
   {
     id: "premium",
@@ -33,7 +33,7 @@ export const contactTiers = [
     stars: 3,
     subtitle: "Une ligne directe",
     description: "Téléphones des coachs et décideurs.",
-    price: flatPrice ? "1 Move" : "Dès 3 Moves",
+    price: flatPrice ? "1 Moov" : "Dès 3 Moovs",
   },
 ] as const;
 export const contactTier = (tier: ContactTier) =>

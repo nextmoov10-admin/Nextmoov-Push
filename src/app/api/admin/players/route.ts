@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   }
 }
 
-/** Offers Moves to a player: a gesture after a problem, a test account, a partner. */
+/** Offers Moovs to a player: a gesture after a problem, a test account, a partner. */
 export async function POST(request: Request) {
   const user = await requireAdmin(request);
   if (user instanceof Response) return user;
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   const reason = typeof body.reason === "string" ? body.reason.replace(/\s+/g, " ").trim().slice(0, 80) : "";
   if (!/^[0-9a-f-]{36}$/i.test(userId)) return refuse("Joueur inconnu.");
   if (typeof moves !== "number" || !Number.isInteger(moves) || moves < 1 || moves > 200)
-    return refuse("Nombre de Moves : un entier entre 1 et 200.");
+    return refuse("Nombre de Moovs : un entier entre 1 et 200.");
   try {
     const admin = getAdmin();
     const { data: found, error: readError } = await admin.auth.admin.getUserById(userId);
@@ -57,11 +57,11 @@ export async function POST(request: Request) {
     if (error) {
       // The base refuses the kind « gift » until its migration is applied.
       if (error.code === "23514")
-        return refuse("La base n’accepte pas encore les Moves offerts : la mise à jour du 28 novembre reste à appliquer.", 409);
+        return refuse("La base n’accepte pas encore les Moovs offerts : la mise à jour du 28 novembre reste à appliquer.", 409);
       throw error;
     }
     forgetStats();
-    console.log(`admin gift: ${moves} Moves, by ${user.id}`);
+    console.log(`admin gift: ${moves} Moovs, by ${user.id}`);
     return reply({ ok: true });
   } catch (e) {
     console.error(`admin gift: ${(e as { code?: string }).code ?? (e as Error).message}`);

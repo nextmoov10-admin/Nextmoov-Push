@@ -81,7 +81,7 @@ export function mergeCatalogue(overlay: Overlay): Catalogue {
     // A contact never outlives its club.
     contacts: layer(builtIn.contacts, overlay.contacts, overlay.hidden.contact, false)
       .filter((c) => clubIds.has(c.clubId))
-      // Whatever price was typed in the admin, a contact costs one Move.
+      // Whatever price was typed in the admin, a contact costs one Moov.
       .map((c) => (flatPrice && c.cost !== CONTACT_MOVES ? { ...c, cost: CONTACT_MOVES } : c)),
     guides: layer(builtIn.guides, overlay.guides, overlay.hidden.guide, false),
   };

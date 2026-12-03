@@ -129,7 +129,7 @@ export function PathAccess({ club, contact }: { club: Club; contact: Contact }) 
                 </strong>
                 <i>Ce contact + {reachText(p.moves)} autres chaque mois</i>
                 <small>
-                  {p.moves} Moves par mois
+                  {p.moves} Moovs par mois
                   {p.lockerAccess ? " · guides du Vestiaire inclus" : ""}
                 </small>
               </span>
@@ -143,7 +143,7 @@ export function PathAccess({ club, contact }: { club: Club; contact: Contact }) 
       </fieldset>
 
       <p className="pw-explain">
-        <strong>1 Move = 1 contact débloqué.</strong> Les Moves que tu n’utilises pas restent sur ton compte.
+        <strong>1 Moov = 1 contact débloqué.</strong> Les Moovs que tu n’utilises pas restent sur ton compte.
       </p>
 
       <div className="pw-fields">

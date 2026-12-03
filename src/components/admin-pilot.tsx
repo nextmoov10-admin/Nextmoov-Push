@@ -262,7 +262,7 @@ export function AdminDashboard() {
       {stats.stripeMode === "test" && (
         <p className="adm-warn" role="note">
           Stripe est encore en mode test : les paiements d’essai de l’équipe ne sont pas comptés (revenus, abonnés,
-          Moves). Ces chiffres restent à zéro et commenceront avec le premier vrai paiement, dès que les clés réelles
+          Moovs). Ces chiffres restent à zéro et commenceront avec le premier vrai paiement, dès que les clés réelles
           seront branchées. Comptes, clubs, contacts et moteur sont, eux, les vrais.
         </p>
       )}
@@ -310,7 +310,7 @@ export function AdminDashboard() {
             } % abonnés`}
           />
           <Tile
-            label="Moves en circulation"
+            label="Moovs en circulation"
             value={whole.format(n.movesOutstanding)}
             hint={`non dépensés, chez ${whole.format(n.movesOutstandingPlayers)} joueur${n.movesOutstandingPlayers > 1 ? "s" : ""}`}
           />
@@ -384,23 +384,23 @@ export function AdminDashboard() {
             hint={`${whole.format(sum(days, (d) => d.endedSubscriptions))} terminé${sum(days, (d) => d.endedSubscriptions) > 1 ? "s" : ""} sur la période`}
           />
           <Tile
-            label="Moves dépensés"
+            label="Moovs dépensés"
             value={whole.format(spent)}
             was={compare ? spentBefore : undefined}
             now={spent}
             hint={`${whole.format(sum(days, (d) => d.unlocks))} contacts débloqués · ${whole.format(sum(days, (d) => d.applications))} candidatures`}
           />
           <Tile
-            label="Moyenne de Moves dépensés"
+            label="Moyenne de Moovs dépensés"
             value={window?.spenders ? (window.spent / window.spenders).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) : "—"}
             hint={
               window?.spenders
                 ? `par joueur qui a dépensé (${whole.format(window.spenders)} joueur${window.spenders > 1 ? "s" : ""})`
-                : "personne n’a dépensé de Move sur la période"
+                : "personne n’a dépensé de Moov sur la période"
             }
           />
           <Tile
-            label="Moves distribués"
+            label="Moovs distribués"
             value={whole.format(sum(days, (d) => d.movesAllowed + d.movesBought + d.movesGiven))}
             hint={`${whole.format(sum(days, (d) => d.movesAllowed))} par les abonnements · ${whole.format(sum(days, (d) => d.movesBought))} achetés · ${whole.format(
               sum(days, (d) => d.movesGiven),
@@ -412,7 +412,7 @@ export function AdminDashboard() {
             hint={`${whole.format(sum(days, (d) => d.payments))} paiement${sum(days, (d) => d.payments) > 1 ? "s" : ""}`}
           />
           <Tile
-            label="Moves remboursés"
+            label="Moovs remboursés"
             value={whole.format(sum(days, (d) => d.movesRefunded))}
             hint="contacts signalés ou retirés, candidatures annulées"
           />
@@ -421,7 +421,7 @@ export function AdminDashboard() {
           <Bars title="Revenus encaissés" groups={groups} pick={(d) => d.revenueCents - d.refundCents} format={euros} />
           <Bars title="Nouveaux comptes" groups={groups} pick={(d) => d.signups} format={(v) => whole.format(v)} />
           <Bars title="Nouveaux abonnements" groups={groups} pick={(d) => d.newSubscriptions} format={(v) => whole.format(v)} />
-          <Bars title="Moves dépensés" groups={groups} pick={(d) => d.movesSpent - d.movesRefunded} format={(v) => whole.format(v)} />
+          <Bars title="Moovs dépensés" groups={groups} pick={(d) => d.movesSpent - d.movesRefunded} format={(v) => whole.format(v)} />
         </div>
       </section>
 
@@ -445,7 +445,7 @@ export function AdminDashboard() {
             hint={`${whole.format(stats.ever.payingPlayers)} sur ${whole.format(n.accounts)} comptes`}
           />
           <Tile
-            label="Moves dépensés"
+            label="Moovs dépensés"
             value={whole.format(stats.ever.movesSpent)}
             hint={`sur ${whole.format(stats.ever.movesCredited)} distribués · ${whole.format(stats.ever.unlocks)} contacts · ${whole.format(stats.ever.applications)} candidatures`}
           />
@@ -506,7 +506,7 @@ export function AdminPlayers({ query, onToast }: { query: string; onToast: (mess
     if (
       action === "delete" &&
       !window.confirm(
-        `Supprimer définitivement le compte ${p.email} ?\n\nSon profil, ses Moves et ses contacts débloqués sont effacés, et son abonnement est arrêté tout de suite. C’est irréversible.`,
+        `Supprimer définitivement le compte ${p.email} ?\n\nSon profil, ses Moovs et ses contacts débloqués sont effacés, et son abonnement est arrêté tout de suite. C’est irréversible.`,
       )
     )
       return;
@@ -627,7 +627,7 @@ export function AdminPlayers({ query, onToast }: { query: string; onToast: (mess
                   <td>
                     <div className="adm-row-actions">
                       <button className="adm-btn is-quiet is-small" onClick={() => setGift(p)}>
-                        Offrir des Moves
+                        Offrir des Moovs
                       </button>
                       {owner && p.role !== "owner" && (
                         <>
@@ -668,7 +668,7 @@ export function AdminPlayers({ query, onToast }: { query: string; onToast: (mess
           onClose={() => setGift(null)}
           onDone={(moves) => {
             setGift(null);
-            onToast(`${moves} Move${moves > 1 ? "s" : ""} offert${moves > 1 ? "s" : ""} à ${gift.email}.`);
+            onToast(`${moves} Moov${moves > 1 ? "s" : ""} offert${moves > 1 ? "s" : ""} à ${gift.email}.`);
             void load(true);
           }}
         />
@@ -708,18 +708,18 @@ function GiftSheet({ player, onClose, onDone }: { player: PlayerRow; onClose: ()
         }}
       >
         <header>
-          <h2 id="gift-title">Offrir des Moves</h2>
+          <h2 id="gift-title">Offrir des Moovs</h2>
           <button type="button" className="adm-icon" aria-label="Fermer" onClick={onClose}>
             <X size={20} aria-hidden="true" />
           </button>
         </header>
         <div className="adm-form">
           <p className="adm-note">
-            À <strong>{player.email}</strong>, qui a aujourd’hui {whole.format(player.balance)} Move{player.balance > 1 ? "s" : ""}. Les Moves
+            À <strong>{player.email}</strong>, qui a aujourd’hui {whole.format(player.balance)} Moov{player.balance > 1 ? "s" : ""}. Les Moovs
             offerts apparaissent dans son portefeuille, avec la mention « Offert par NextMoov ».
           </p>
           <label className="adm-field">
-            <span>Nombre de Moves</span>
+            <span>Nombre de Moovs</span>
             <input className="adm-input" type="number" min={1} max={200} required autoFocus value={moves} onChange={(e) => setMoves(e.target.value)} />
           </label>
           <label className="adm-field">
@@ -743,7 +743,7 @@ function GiftSheet({ player, onClose, onDone }: { player: PlayerRow; onClose: ()
             Annuler
           </button>
           <button className="adm-btn" disabled={!valid || busy}>
-            {busy ? "Un instant…" : `Offrir ${valid ? amount : ""} Move${amount > 1 ? "s" : ""}`}
+            {busy ? "Un instant…" : `Offrir ${valid ? amount : ""} Moov${amount > 1 ? "s" : ""}`}
           </button>
         </div>
       </form>

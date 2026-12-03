@@ -62,9 +62,9 @@ export default function Page() {
               <td>Exécution du contrat</td>
             </tr>
             <tr>
-              <th scope="row">Abonnement et Moves</th>
+              <th scope="row">Abonnement et Moovs</th>
               <td>
-                Formule, état et échéance de l’abonnement, historique des Moves crédités et utilisés, contacts
+                Formule, état et échéance de l’abonnement, historique des Moovs crédités et utilisés, contacts
                 débloqués, démarches suivies, signalements de contacts
               </td>
               <td>Exécution du contrat</td>
@@ -158,7 +158,7 @@ export default function Page() {
           </thead>
           <tbody>
             <tr>
-              <th scope="row">Compte, profil, Moves, contacts débloqués</th>
+              <th scope="row">Compte, profil, Moovs, contacts débloqués</th>
               <td>
                 Tant que le compte existe. Supprimés à la fermeture du compte, ou après trois ans sans connexion
               </td>

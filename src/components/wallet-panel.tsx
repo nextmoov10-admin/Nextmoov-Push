@@ -57,12 +57,12 @@ export function WalletPanel({
   return (
     <div className="nm-wallet">
       <span className="eyebrow">MON PORTEFEUILLE</span>
-      <h2>Mes Moves.</h2>
+      <h2>Mes Moovs.</h2>
       <div className="nm-wallet-hero wallet-hero">
         {account ? (
           <p>
             <strong>{account.balance}</strong>
-            <span>Moves disponibles</span>
+            <span>Moovs disponibles</span>
           </p>
         ) : failed ? (
           <div className="wallet-unavailable">
@@ -74,14 +74,14 @@ export function WalletPanel({
         ) : (
           <p>
             <strong>—</strong>
-            <span>Moves disponibles</span>
+            <span>Moovs disponibles</span>
           </p>
         )}
         <img src="/images/vente/moves.webp" width={900} height={602} alt="" aria-hidden="true" />
       </div>
       {missing !== undefined && (
         <p className="nm-wallet-missing" role="status">
-          Il te manque {missing} Move{missing > 1 ? "s" : ""}.
+          Il te manque {missing} Moov{missing > 1 ? "s" : ""}.
         </p>
       )}
       <SubscriptionStatus account={account} billing={billing} />
@@ -115,13 +115,13 @@ export function WalletPanel({
   );
 }
 
-/** A subscription is the cheaper Move: said once, under the top-ups. */
+/** A subscription is the cheaper Moov: said once, under the top-ups. */
 function PlansNudge({ onPlans }: { onPlans: () => void }) {
   return (
     <div className="nm-nudge">
       <p>
-        <strong>Le Move revient moins cher avec un abonnement.</strong>
-        Dès {formatPrice(plans.starter.priceCents)} par mois pour {plans.starter.moves} Moves.
+        <strong>Le Moov revient moins cher avec un abonnement.</strong>
+        Dès {formatPrice(plans.starter.priceCents)} par mois pour {plans.starter.moves} Moovs.
       </p>
       <button className="button secondary" onClick={onPlans}>
         Voir les offres <ArrowRight size={15} aria-hidden="true" />
@@ -143,17 +143,17 @@ function DemoWallet({
   return (
     <div className="nm-wallet">
       <span className="eyebrow">TON PORTEFEUILLE DE DÉMONSTRATION</span>
-      <h2>Mes Moves.</h2>
+      <h2>Mes Moovs.</h2>
       <div className="nm-wallet-hero">
         <p>
           <strong>{demo.credits}</strong>
-          <span>Moves fictifs disponibles</span>
+          <span>Moovs fictifs disponibles</span>
         </p>
         <img src="/images/vente/moves.webp" width={900} height={602} alt="" aria-hidden="true" />
       </div>
       <button className="button primary full" onClick={demo.onTopUp}>
         <Plus size={18} />
-        Ajouter 50 Moves de démonstration
+        Ajouter 50 Moovs de démonstration
       </button>
       <p className="nm-wallet-note">Solde fictif. Les recharges sont gratuites dans cet aperçu.</p>
       <PackStrip billing={billing} />
@@ -195,7 +195,7 @@ const spendCopy: Record<
     action: "Candidater",
     gives: "Candidature suivie dans tes démarches",
     terms:
-      "Moves non remboursés en cas de non-sélection. Restitués si l’organisateur annule.",
+      "Moovs non remboursés en cas de non-sélection. Restitués si l’organisateur annule.",
   },
 };
 
@@ -238,7 +238,7 @@ export function SpendConfirm({
       <div className="spend-sum">
         <p className="spend-cost">
           <strong>{cost}</strong>
-          <span>{cost > 1 ? "Moves" : "Move"}</span>
+          <span>{cost > 1 ? "Moovs" : "Moov"}</span>
         </p>
         {balance !== null && (
           <dl>
@@ -297,7 +297,7 @@ export function BillingNotice({
     phase === "waiting"
       ? "Confirmation du paiement…"
       : phase === "confirmed"
-        ? `Paiement confirmé · ${account?.balance ?? "—"} Moves`
+        ? `Paiement confirmé · ${account?.balance ?? "—"} Moovs`
         : phase === "pending"
           ? "Paiement en cours de confirmation. Ton solde se mettra à jour."
           : phase === "cancelled"

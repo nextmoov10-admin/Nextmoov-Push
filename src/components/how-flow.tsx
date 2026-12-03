@@ -170,7 +170,7 @@ export function HowFlow({
             <i>
               <Check size={13} />
             </i>
-            1 Move utilisé
+            1 Moov utilisé
           </span>
         </div>
       </div>

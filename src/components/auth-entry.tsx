@@ -35,7 +35,7 @@ export function AuthEntry() {
 
 /**
  * The bubble at the end of the bar. For a visitor it opens the profile; for a signed-in
- * player it opens the account menu (profile, Moves, offers, sign out).
+ * player it opens the account menu (profile, Moovs, offers, sign out).
  */
 export function AccountChip({
   children,
@@ -139,7 +139,7 @@ export function AccountChip({
           {(
             [
               { action: "profile", label: "Mon profil joueur", icon: UserRound },
-              { action: "wallet", label: "Mes Moves", icon: MoveCoin },
+              { action: "wallet", label: "Mes Moovs", icon: MoveCoin },
               { action: "plans", label: "Les offres", icon: Sparkles },
             ] as const
           ).map(({ action, label, icon: Icon }) => (

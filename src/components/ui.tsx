@@ -16,7 +16,7 @@ export function Credit({ amount }: { amount: number }) {
     <span className="credit-value">
       <MoveCoin size={15} />
       {amount}
-      <span>{amount > 1 ? "Moves" : "Move"}</span>
+      <span>{amount > 1 ? "Moovs" : "Moov"}</span>
     </span>
   );
 }

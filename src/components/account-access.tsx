@@ -15,7 +15,7 @@ const recoveryKey = "nextmove.auth.recovery";
 const offerLabel = (offer: OfferId) =>
   Object.hasOwn(plans, offer)
     ? `${plans[offer as keyof typeof plans].name} · ${formatPrice(plans[offer as keyof typeof plans].priceCents)} par mois`
-    : `${packs[offer as keyof typeof packs].moves} Moves · ${formatPrice(packs[offer as keyof typeof packs].priceCents)}`;
+    : `${packs[offer as keyof typeof packs].moves} Moovs · ${formatPrice(packs[offer as keyof typeof packs].priceCents)}`;
 
 export function AccountAccess({ visual }: { visual?: ReactNode }) {
   const [mode, setMode] = useState<Mode>("signup");
@@ -245,7 +245,7 @@ export function AccountAccess({ visual }: { visual?: ReactNode }) {
               <ol className="auth-steps" aria-label="Les étapes">
                 <li aria-current="step">Ton compte</li>
                 <li>Paiement</li>
-                <li>Tes Moves</li>
+                <li>Tes Moovs</li>
               </ol>
             </>
           )}

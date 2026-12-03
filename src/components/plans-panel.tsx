@@ -38,8 +38,8 @@ export function PackStrip({
   return (
     <section className="nm-packs" aria-labelledby="pack-strip-title">
       <div className="nm-packs-head">
-        <h3 id="pack-strip-title">Recharger des Moves</h3>
-        <span>Sans abonnement · jusqu’à {packs[bestPack].bonus} Moves offerts</span>
+        <h3 id="pack-strip-title">Recharger des Moovs</h3>
+        <span>Sans abonnement · jusqu’à {packs[bestPack].bonus} Moovs offerts</span>
       </div>
       <div className="nm-pack-list">
         {packIds.map((id) => {
@@ -48,15 +48,15 @@ export function PackStrip({
             <button
               key={id}
               className={id === bestPack ? "nm-pack is-best" : "nm-pack"}
-              aria-label={`Acheter ${moves} Moves pour ${formatPrice(priceCents)}${bonus ? `, dont ${bonus} offerts` : ""}`}
+              aria-label={`Acheter ${moves} Moovs pour ${formatPrice(priceCents)}${bonus ? `, dont ${bonus} offerts` : ""}`}
               disabled={disabled || billing.busy !== null}
               onClick={() => billing.buy(id)}
             >
               <MoveCoin size={30} />
               <span className="nm-pack-what">
-                <strong>{moves} Moves</strong>
+                <strong>{moves} Moovs</strong>
                 <small className={bonus ? "is-bonus" : ""}>
-                  {bonus ? `dont ${bonus} offerts` : "1 Move = 1 contact"}
+                  {bonus ? `dont ${bonus} offerts` : "1 Moov = 1 contact"}
                 </small>
               </span>
               <span className="nm-pack-price">
@@ -153,7 +153,7 @@ export function PlansPanel({
     <div className="nm-offers">
       <header className="nm-offers-head">
         <h2>{plan ? "Ton offre." : "Choisis ton offre."}</h2>
-        <p>Sans engagement. Tu arrêtes quand tu veux, tes Moves restent acquis.</p>
+        <p>Sans engagement. Tu arrêtes quand tu veux, tes Moovs restent acquis.</p>
       </header>
       <SubscriptionStatus account={account} billing={billing} />
       <div className="nm-plans">
@@ -185,16 +185,16 @@ export function PlansPanel({
                   <strong>{Math.floor(offer.moves / CONTACT_MOVES)} contacts</strong>
                   <small>chaque mois</small>
                 </p>
-                <span>{offer.moves} Moves</span>
+                <span>{offer.moves} Moovs</span>
               </div>
               <ul>
                 <li>
                   <Check size={16} aria-hidden="true" />
-                  Moves conservés d’un mois à l’autre
+                  Moovs conservés d’un mois à l’autre
                 </li>
                 <li>
                   <Check size={16} aria-hidden="true" />
-                  Move rendu si un contact ne répond plus
+                  Moov rendu si un contact ne répond plus
                 </li>
                 <li className={offer.lockerAccess ? "" : "is-off"}>
                   {offer.lockerAccess ? (

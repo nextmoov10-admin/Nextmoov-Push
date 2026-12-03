@@ -171,7 +171,7 @@ export function Network({
             )}
             <div>
               <dd>{lowest ?? "0"}</dd>
-              <dt>{lowest === null ? "Move" : "Moves minimum"}</dt>
+              <dt>{lowest === null ? "Moov" : "Moovs minimum"}</dt>
             </div>
           </dl>
           {agency

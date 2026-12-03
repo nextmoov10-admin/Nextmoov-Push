@@ -176,7 +176,7 @@ export function LockerRoom({
                 {locked ? (
                   <>
                     <LockKeyhole size={14} aria-hidden="true" />
-                    Medium et Premium
+                    Titulaire et International
                   </>
                 ) : (
                   <>
@@ -277,7 +277,7 @@ export function LockerRoom({
                 {locked && (
                   <span className="guide-locked">
                     <LockKeyhole size={13} />
-                    Medium et Premium
+                    Titulaire et International
                   </span>
                 )}
                 {read.includes(g.id) && (

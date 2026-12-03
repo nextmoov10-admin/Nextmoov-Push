@@ -9,7 +9,7 @@ import path from "node:path";
 import type { Club } from "@/lib/catalogue";
 import { regionCount } from "@/lib/network";
 import { clubTier, clubTierIds, clubTierLabels } from "@/lib/club-tiers";
-import { CONTACT_MOVES, formatPrice, plans, type PlanId } from "@/lib/plans";
+import { CONTACT_MOVES, formatPrice, planCopy, plans, type PlanId } from "@/lib/plans";
 import { SITE_URL } from "@/lib/site";
 import { serverCatalogue } from "@/lib/server/content";
 import { HeroFinder, type HeroEmblem, type HeroTier } from "./hero-finder";
@@ -34,7 +34,7 @@ function roundedDown(n: number): string {
 const faq = [
   {
     q: "C’est pas une arnaque ?",
-    a: "Le prix est affiché avant que tu crées un compte. Tu cherches un club et tu vois qui contacter gratuitement. L’abonnement t’ouvre ensuite l’espace membre et te donne tes Moves pour débloquer les contacts : il n’y a pas de compte gratuit.",
+    a: "Le prix est affiché avant que tu crées un compte. Tu cherches un club et tu vois qui contacter gratuitement. L’abonnement t’ouvre ensuite l’espace membre et te donne tes Moovs pour débloquer les contacts : il n’y a pas de compte gratuit.",
   },
   {
     q: "C’est quoi, un Moov ?",
@@ -42,7 +42,7 @@ const faq = [
   },
   {
     q: "Comment les contacts sont vérifiés ?",
-    a: "Chaque contact vient d’une source publique (site du club, ligue, district, mairie) et il est vérifié avant d’être mis en ligne. La source est indiquée sur sa fiche. S’il n’est plus le bon, signale-le : ton Move t’est rendu.",
+    a: "Chaque contact vient d’une source publique (site du club, ligue, district, mairie) et il est vérifié avant d’être mis en ligne. La source est indiquée sur sa fiche. S’il n’est plus le bon, signale-le : ton Moov t’est rendu.",
   },
   {
     q: "Et si le coach ne me répond pas ?",
@@ -58,7 +58,7 @@ const faq = [
   },
   {
     q: "Je peux résilier quand ?",
-    a: "Quand tu veux, depuis ton espace. L’abonnement court jusqu’à la fin du mois payé. Ensuite l’espace membre se ferme ; tes Moves et tes contacts débloqués restent sur ton compte et tu les retrouves si tu te réabonnes.",
+    a: "Quand tu veux, depuis ton espace. L’abonnement court jusqu’à la fin du mois payé. Ensuite l’espace membre se ferme ; tes Moovs et tes contacts débloqués restent sur ton compte et tu les retrouves si tu te réabonnes.",
   },
 ];
 
@@ -110,7 +110,7 @@ const nots = [
 const after = [
   { when: "Aujourd’hui", text: "Tu débloques l’e-mail ou le téléphone, vérifié. Tu le gardes." },
   { when: "Ensuite", text: "Tu lui écris toi-même, depuis ton téléphone, et tu suis ta démarche dans ton espace." },
-  { when: "Si le contact n’est plus le bon", text: "Signale-le depuis sa fiche : on vérifie, et ton Move t’est rendu." },
+  { when: "Si le contact n’est plus le bon", text: "Signale-le depuis sa fiche : on vérifie, et ton Moov t’est rendu." },
 ];
 
 /** Real testimonials only. The section and its menu link appear once this list has entries. */
@@ -202,7 +202,7 @@ function structuredData() {
         "@type": "Product",
         name: "Abonnement NextMoov",
         description:
-          "Le contact direct des entraîneurs, recruteurs et responsables des clubs de football. 1 Move = 1 contact débloqué.",
+          "Le contact direct des entraîneurs, recruteurs et responsables des clubs de football. 1 Moov = 1 contact débloqué.",
         brand: { "@id": `${SITE_URL}/#organization` },
         image: `${SITE_URL}/images/partage.jpg`,
         offers: planIds.map((id) => ({
@@ -467,7 +467,7 @@ export async function Landing() {
               foot={
                 <div className="sp-how-cta" data-reveal>
                   <Join />
-                  <p>Chercher est gratuit. L’abonnement t’ouvre l’espace membre et te donne tes Moves pour débloquer les contacts.</p>
+                  <p>Chercher est gratuit. L’abonnement t’ouvre l’espace membre et te donne tes Moovs pour débloquer les contacts.</p>
                 </div>
               }
               steps={how}
@@ -649,6 +649,7 @@ export async function Landing() {
                       <h3>{offer.name}</h3>
                       {id === "medium" && <span>Recommandé</span>}
                     </header>
+                    <p className="lp-plan-copy">{planCopy[id]}</p>
                     <p className="lp-price">
                       {pricePerNumber(id)} <small>par numéro de coach</small>
                     </p>
@@ -714,7 +715,7 @@ export async function Landing() {
           <img src="/images/football-dusk.webp" width={1536} height={1024} alt="" loading="lazy" />
           <div className="lp-wrap" data-reveal>
             <h2>Arrête d’attendre qu’on te repère.</h2>
-            <p>Les clubs ne viendront pas te recruter. Mais leur porte est à un Move.</p>
+            <p>Les clubs ne viendront pas te recruter. Mais leur porte est à un Moov.</p>
             <Join label={CTA_LAST} />
           </div>
         </section>

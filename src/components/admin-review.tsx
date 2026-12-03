@@ -67,7 +67,7 @@ function preview(role: string, kind: "phone" | "email") {
   if (!sorted) return null;
   const offer = contactOffer(sorted, kind, false);
   const tier = contactTiers.find((t) => t.id === offer.tier)!.label;
-  return `${sorted.role} · ${tier} · 1 Move`;
+  return `${sorted.role} · ${tier} · 1 Moov`;
 }
 
 /** The scraper proposes, the team decides: contacts waiting to be checked, club by club. */
@@ -260,7 +260,7 @@ export function AdminReview({
                 Signalés par des joueurs : {queue.reports.length} contact{queue.reports.length > 1 ? "s" : ""}
               </strong>
               <span>
-                Un joueur dit que le contact ne répond plus. Vérifie, puis rends-lui son Move ou confirme le
+                Un joueur dit que le contact ne répond plus. Vérifie, puis rends-lui son Moov ou confirme le
                 contact.
               </span>
             </div>
@@ -292,10 +292,10 @@ export function AdminReview({
                   <button
                     className="adm-btn is-quiet is-small"
                     disabled={Boolean(busy)}
-                    onClick={() => void act(r.id, { action: "report-refund", id: r.id }, "Move rendu au joueur.")}
+                    onClick={() => void act(r.id, { action: "report-refund", id: r.id }, "Moov rendu au joueur.")}
                   >
                     <Check size={16} aria-hidden="true" />
-                    Rendre le Move
+                    Rendre le Moov
                   </button>
                   <button
                     className="adm-btn is-quiet is-small"

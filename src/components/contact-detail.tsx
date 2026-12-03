@@ -185,9 +185,9 @@ export function ContactDetail({
               (report.status ? (
                 <p className="contact-report" role="status">
                   {report.status === "pending"
-                    ? "Signalement reçu. On vérifie ce contact : s’il n’est plus bon, ton Move t’est rendu."
+                    ? "Signalement reçu. On vérifie ce contact : s’il n’est plus bon, ton Moov t’est rendu."
                     : report.status === "refunded"
-                      ? "Contact vérifié : ton Move t’a été rendu."
+                      ? "Contact vérifié : ton Moov t’a été rendu."
                       : "On a vérifié : ce contact est toujours le bon."}
                 </p>
               ) : reporting ? (
@@ -228,12 +228,12 @@ export function ContactDetail({
             <div className="modal-actions">
               <div>
                 {c.cost === 0 ? (
-                  <strong className="connection-free">Gratuit · 0 Move</strong>
+                  <strong className="connection-free">Gratuit · 0 Moov</strong>
                 ) : (
                   <Credit amount={c.cost} />
                 )}
                 <small>
-                  {signedIn ? "Solde" : "Solde démo"} : {balance ?? "—"} Moves
+                  {signedIn ? "Solde" : "Solde démo"} : {balance ?? "—"} Moovs
                 </small>
               </div>
               <button
@@ -251,12 +251,12 @@ export function ContactDetail({
             {lacking > 0 && (
               <>
                 <p className="contact-insufficient" role="status">
-                  Il te manque {lacking} Move{lacking > 1 ? "s" : ""}
+                  Il te manque {lacking} Moov{lacking > 1 ? "s" : ""}
                   {signedIn ? "" : " de démonstration"}.
                 </p>
                 <button className="text-button" onClick={onWallet}>
                   {signedIn
-                    ? "Recharger mes Moves"
+                    ? "Recharger mes Moovs"
                     : "Recharger mon solde démo"}{" "}
                   <ArrowRight size={15} />
                 </button>

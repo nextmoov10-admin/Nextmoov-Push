@@ -172,7 +172,7 @@ export function WelcomePage() {
             {sent?.sent
               ? parent
                 ? `${who} vient de recevoir un e-mail (${sent.email}) avec le lien qui ouvre son espace.`
-                : `On vient de t’envoyer un e-mail (${sent.email}). Ouvre-le et touche le lien : ton espace s’ouvre, avec ton contact et tes Moves.`
+                : `On vient de t’envoyer un e-mail (${sent.email}). Ouvre-le et touche le lien : ton espace s’ouvre, avec ton contact et tes Moovs.`
               : sent
                 ? "L’e-mail d’accès n’a pas pu partir pour l’instant. Réessaie dans une minute avec le bouton ci-dessous."
                 : "On prépare l’e-mail d’accès…"}

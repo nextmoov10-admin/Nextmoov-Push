@@ -365,7 +365,7 @@ export default function NextMove() {
       return;
     }
     if (state.credits < opp.cost) {
-      notify("Moves de démonstration insuffisants. Recharge ton portefeuille.");
+      notify("Moovs de démonstration insuffisants. Recharge ton portefeuille.");
       return;
     }
     dispatch({ type: "apply", id });
@@ -381,7 +381,7 @@ export default function NextMove() {
       return;
     }
     if (state.credits < c.cost) {
-      notify("Moves de démonstration insuffisants.");
+      notify("Moovs de démonstration insuffisants.");
       return;
     }
     if (state.unlocked.includes(id)) return;
@@ -553,7 +553,7 @@ export default function NextMove() {
                   !plan
                     ? "S’abonner : voir les offres"
                     : plan === "premium"
-                      ? "Abonnement Premium actif : voir mon offre"
+                      ? "Abonnement International actif : voir mon offre"
                       : `Abonnement ${plans[plan].name} actif : améliorer mon offre`
                 }
               >
@@ -569,15 +569,15 @@ export default function NextMove() {
                 credits === null
                   ? "Portefeuille"
                   : signedIn
-                    ? `Portefeuille : ${credits} Moves`
-                    : `Portefeuille : ${credits} Moves de démonstration`
+                    ? `Portefeuille : ${credits} Moovs`
+                    : `Portefeuille : ${credits} Moovs de démonstration`
               }
             >
               <MoveCoin size={16} />
               <strong key={credits} className="wallet-count">
                 {credits ?? "—"}
               </strong>
-              <span>Moves</span>
+              <span>Moovs</span>
               <Plus size={14} />
             </button>
             <button
@@ -1229,7 +1229,7 @@ export default function NextMove() {
                   : modal.type === "plans"
                     ? "Les offres"
                     : modal.type === "wallet"
-                      ? "Mes Moves"
+                      ? "Mes Moovs"
                       : modal.type === "spend"
                         ? "Confirmation"
                         : modal.type === "notifications"
@@ -1332,7 +1332,7 @@ export default function NextMove() {
                       <div>
                         <strong>Conditions de candidature</strong>
                         <p>
-                          Moves non remboursés en cas de non-sélection.
+                          Moovs non remboursés en cas de non-sélection.
                           Restitués si l’organisateur annule l’opportunité.
                         </p>
                       </div>
@@ -1353,7 +1353,7 @@ export default function NextMove() {
                         <Credit amount={o.cost} />
                         <small>
                           {signedIn ? "Solde" : "Solde démo"} : {credits ?? "—"}{" "}
-                          Moves
+                          Moovs
                         </small>
                       </div>
                       {applied ? (
@@ -1390,8 +1390,8 @@ export default function NextMove() {
                         onClick={() => setModal({ type: "wallet" })}
                       >
                         {signedIn
-                          ? "Recharger mes Moves"
-                          : "Recharger les Moves de démonstration"}{" "}
+                          ? "Recharger mes Moovs"
+                          : "Recharger les Moovs de démonstration"}{" "}
                         <ArrowRight size={15} />
                       </button>
                     )}
@@ -1433,7 +1433,7 @@ export default function NextMove() {
                 ledger: state.ledger,
                 onTopUp: () => {
                   dispatch({ type: "topup" });
-                  notify("50 Moves fictifs ajoutés. Aucun paiement effectué.");
+                  notify("50 Moovs fictifs ajoutés. Aucun paiement effectué.");
                 },
               }}
             />
@@ -1573,7 +1573,7 @@ export default function NextMove() {
                   <p>
                     Tu explores le premier prototype interactif de NextMoov.
                     Les clubs viennent de sources publiques. Les opportunités,
-                    les dates et les Moves de cet aperçu sont des exemples.
+                    les dates et les Moovs de cet aperçu sont des exemples.
                   </p>
                   <p>
                     Tu peux personnaliser le profil, télécharger un CV,
@@ -1605,7 +1605,7 @@ export default function NextMove() {
               <h2>Repartir du premier pas ?</h2>
               <p>
                 {signedIn
-                  ? "Le profil et les favoris de ce navigateur seront réinitialisés. Tes Moves et tes achats ne changent pas."
+                  ? "Le profil et les favoris de ce navigateur seront réinitialisés. Tes Moovs et tes achats ne changent pas."
                   : "Le profil, les favoris, les candidatures et le solde de démonstration de ce navigateur seront réinitialisés."}
               </p>
               <div className="modal-actions">

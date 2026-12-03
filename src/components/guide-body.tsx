@@ -93,7 +93,7 @@ export function GuideBody({
     return (
       <div className="guide-lock">
         <LockKeyhole size={20} aria-hidden="true" />
-        <p>La suite est réservée aux offres Medium et Premium.</p>
+        <p>La suite est réservée aux offres Titulaire et International.</p>
         <button className="text-button" onClick={onLocked}>
           Voir les offres
           <ArrowRight size={16} />

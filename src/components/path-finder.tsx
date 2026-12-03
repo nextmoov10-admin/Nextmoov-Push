@@ -19,7 +19,7 @@ const plain = (value: string) =>
     .toLowerCase();
 const categoryOrder = (id: string) => (id.startsWith("U") ? Number(id.slice(1)) : 99);
 // No contact is given away: without a price of its own, it simply comes with the subscription.
-const price = (cost: number) => (cost ? `${cost} Move${cost > 1 ? "s" : ""}` : "");
+const price = (cost: number) => (cost ? `${cost} Moov${cost > 1 ? "s" : ""}` : "");
 
 function readView(): View {
   const p = new URLSearchParams(window.location.search);

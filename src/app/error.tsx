@@ -7,7 +7,7 @@ export default function ErrorPage({ retry }: { error: unknown; retry: () => void
     <main className="lp lp-error">
       <p className="lp-step">Petit contretemps</p>
       <h1>Cette page n’a pas pu s’afficher</h1>
-      <p>Ton compte et tes Moves ne sont pas touchés. Réessaie dans un instant.</p>
+      <p>Ton compte et tes Moovs ne sont pas touchés. Réessaie dans un instant.</p>
       <div className="lp-actions">
         <button className="lp-btn" type="button" onClick={() => retry()}>
           Réessayer

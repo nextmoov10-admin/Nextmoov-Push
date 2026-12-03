@@ -9,7 +9,7 @@ const badRequest = () =>
 const unavailable = () =>
   Response.json({ error: "service_unavailable" }, { status: 503 });
 
-/** Spends Moves on a contact or an application. The price comes from the catalogue. */
+/** Spends Moovs on a contact or an application. The price comes from the catalogue. */
 export async function POST(request: Request) {
   const user = await requireUser(request);
   if (user instanceof Response) return user;
