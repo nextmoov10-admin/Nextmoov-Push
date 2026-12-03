@@ -5,6 +5,7 @@ import { publicRobots } from "@/lib/site";
 import "./landing.css";
 import "./sales.css";
 import "./legal.css";
+import "./decouvrir/path.css";
 
 const title = "NextMoov : le contact direct des clubs de football";
 const description = `Trouve un club de foot et débloque le contact direct du coach ou du recruteur. Recherche gratuite, abonnement dès ${formatPrice(plans.starter.priceCents)} par mois, sans engagement.`;

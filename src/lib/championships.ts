@@ -9,7 +9,7 @@ export const championships = [
   { id: "national-3", label: "National 2", short: "N2" },
   { id: "regional-1", label: "Régional 1", short: "R1" },
   { id: "u19-national", label: "U19 National", short: "U19" },
-  { id: "u17-national", label: "U17 National", short: "U17", image: "/images/championnats/u17-national.webp" },
+  { id: "u17-national", label: "U17 National", short: "U17" },
   { id: "etranger", label: "Étranger", short: "INT" },
 ] as const satisfies readonly { id: string; label: string; short: string; image?: string }[];
 

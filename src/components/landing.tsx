@@ -12,7 +12,9 @@ import { clubTier, clubTierIds, clubTierLabels } from "@/lib/club-tiers";
 import { CONTACT_MOVES, formatPrice, planCopy, plans, type PlanId } from "@/lib/plans";
 import { SITE_URL } from "@/lib/site";
 import { serverCatalogue } from "@/lib/server/content";
-import { HeroFinder, type HeroEmblem, type HeroTier } from "./hero-finder";
+import { HeroFinder, type HeroTier } from "./hero-finder";
+import { ClubProof } from "./club-proof";
+import { clubProof } from "@/lib/server/club-proof";
 import { publisher } from "@/lib/legal";
 import { HowFlow } from "./how-flow";
 import { LegalLinks } from "./legal-page";
@@ -175,34 +177,6 @@ function Join({ label = CTA, href = FIND, dark = false }: { label?: string; href
 /** The hero plays a film as soon as its file is there; until then the picture stands alone. */
 const heroFilm = existsSync(path.join(process.cwd(), "public/images/vente/hero-film.mp4"));
 
-/** The emblems of each level (files from Wikipedia and Wikimedia; marks of the FFF and of its leagues). */
-const emblems: Record<"regional" | "national" | "etranger", HeroEmblem[]> = {
-  national: [
-    { file: "national", name: "National", w: 332, h: 360 },
-    { file: "u17-national", name: "Championnat National U17", w: 332, h: 360 },
-    { file: "national-2", name: "National 2", w: 360, h: 347 },
-    { file: "coupe-de-france", name: "Coupe de France", w: 360, h: 353 },
-    { file: "national-3", name: "National 3", w: 360, h: 347 },
-    { file: "coupe-gambardella", name: "Coupe Gambardella", w: 360, h: 317 },
-  ],
-  regional: [
-    { file: "ligue-occitanie", name: "Ligue de football d’Occitanie", w: 263, h: 360 },
-    { file: "ligue-nouvelle-aquitaine", name: "Ligue de football Nouvelle-Aquitaine", w: 116, h: 146 },
-    { file: "ligue-auvergne-rhone-alpes", name: "Ligue Auvergne-Rhône-Alpes de football", w: 312, h: 360 },
-    { file: "ligue-hauts-de-france", name: "Ligue de football des Hauts-de-France", w: 242, h: 186 },
-    { file: "ligue-mediterranee", name: "Ligue de la Méditerranée", w: 300, h: 300 },
-    { file: "ligue-paris-idf", name: "Ligue de Paris Île-de-France", w: 245, h: 360 },
-  ],
-  // Foreign championships: files from Wikimedia Commons, marks of each league. No club is
-  // promised by them: they show where the Réseau is heading.
-  etranger: [
-    { file: "etranger-laliga", name: "LaLiga (Espagne)", w: 360, h: 360 },
-    { file: "etranger-premier-league", name: "Premier League (Angleterre)", w: 360, h: 360 },
-    { file: "etranger-serie-a", name: "Serie A (Italie)", w: 360, h: 360 },
-    { file: "etranger-pro-league", name: "Pro League (Belgique)", w: 360, h: 360 },
-    { file: "etranger-eredivisie", name: "Eredivisie (Pays-Bas)", w: 360, h: 360 },
-  ],
-};
 
 /** What search engines read of the page: who publishes it, what it sells, and its questions. */
 function structuredData() {
@@ -276,6 +250,8 @@ export async function Landing() {
     clubs: clubs.filter((c) => clubTier(c) === id).length,
   }));
   const regions = regionCount(clubs);
+  // The sheet under the hero: real clubs, contacts masked on the server. The page stands without it.
+  const proof = await clubProof(catalogue).catch(() => ({ sheets: [], names: [] }));
   // Clubs without a country are French ones. Both figures follow the base: "+3 000 clubs dans 20 pays".
   const countries = new Set(clubs.map((c) => c.country || "France")).size;
   const reach = `${roundedDown(clubs.length)} clubs dans ${countries} pays`;
@@ -394,7 +370,7 @@ export async function Landing() {
                 Écris directement aux coachs des clubs que tu vises. Obtiens ton essai pour la saison prochaine.
               </p>
             </div>
-            <HeroFinder total={clubs.length} reach={reach} tiers={heroTiers} emblems={emblems} />
+            <HeroFinder total={clubs.length} reach={reach} tiers={heroTiers} />
             <div className="sp-present">
               <p>{reach}</p>
               {/* Crests of the Réseau in a slow endless row. The second copy only closes the loop. */}
@@ -426,6 +402,8 @@ export async function Landing() {
             </div>
           </div>
         </section>
+
+        <ClubProof sheets={proof.sheets} names={proof.names} />
 
         <section className="sp-pain" aria-labelledby="pain-title">
           <div className="lp-wrap">
