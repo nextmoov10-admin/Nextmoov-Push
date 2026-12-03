@@ -2,6 +2,7 @@
 import { ArrowRight, BadgeCheck, ChevronRight, Lock, Mail, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ProofSheet } from "@/lib/server/club-proof";
+import { proofLeagues } from "@/lib/proof-leagues";
 
 /** The crest in its circle, as on the search page (same classes, without loading that page). */
 function Crest({ club }: { club: { logo: string | null; initials: string } }) {
@@ -14,9 +15,10 @@ function Crest({ club }: { club: { logo: string | null; initials: string } }) {
 
 /**
  * "What you unlock": one real club sheet, drawn like the search page, picked at random
- * among the sheets the server prepared already masked. Then the names of real clubs.
+ * among the sheets the server prepared already masked. Then the crests of the championships
+ * the Réseau has clubs in.
  */
-export function ClubProof({ sheets, names }: { sheets: ProofSheet[]; names: string[] }) {
+export function ClubProof({ sheets }: { sheets: ProofSheet[] }) {
   const [index, setIndex] = useState(0);
   useEffect(() => {
     setIndex(Math.floor(Math.random() * sheets.length));
@@ -84,19 +86,25 @@ export function ClubProof({ sheets, names }: { sheets: ProofSheet[]; names: stri
           </a>
         </div>
       </div>
-      {names.length > 0 && (
-        <div className="cp-names" aria-label="Quelques clubs du Réseau">
-          <div className="cp-names-track">
+      <div className="cp-leagues" aria-labelledby="cp-leagues-title">
+        <p id="cp-leagues-title" className="cp-leagues-title">
+          Des clubs dans {proofLeagues.length} championnats, en France et à l’étranger
+        </p>
+        <div className="cp-leagues-band">
+          <div className="cp-leagues-track">
             {[0, 1].map((copy) => (
-              <p key={copy} aria-hidden={copy === 1 || undefined}>
-                {names.map((n) => (
-                  <span key={n}>{n}</span>
+              <ul key={copy} aria-hidden={copy === 1 || undefined}>
+                {proofLeagues.map((l) => (
+                  <li key={l.crest} title={`${l.name} · ${l.country}`}>
+                    <img src={l.crest} alt={copy === 1 ? "" : `${l.name} (${l.country})`} loading="lazy" decoding="async" />
+                  </li>
                 ))}
-              </p>
+              </ul>
             ))}
           </div>
         </div>
-      )}
+        <p className="cp-leagues-legal">Logos appartenant à leurs ligues respectives. NextMoov n’est affilié à aucune d’elles.</p>
+      </div>
     </section>
   );
 }

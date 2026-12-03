@@ -72,8 +72,8 @@ const shuffle = <T,>(list: T[]) => {
   return out;
 };
 
-/** Up to `count` sheets, national clubs first, and the names of clubs for the moving band. */
-export async function clubProof(catalogue: Catalogue, count = 12): Promise<{ sheets: ProofSheet[]; names: string[] }> {
+/** Up to `count` sheets, the best ones first. */
+export async function clubProof(catalogue: Catalogue, count = 12): Promise<{ sheets: ProofSheet[] }> {
   const clubs = catalogue.clubs.filter((c) => c.kind !== "agency");
   const phones = await phonePrefixes();
   const byClub = new Map<string, typeof catalogue.contacts>();
@@ -110,14 +110,5 @@ export async function clubProof(catalogue: Catalogue, count = 12): Promise<{ she
     .sort((x, y) => score(y) - score(x))
     .slice(0, count);
 
-  // A mix of levels and regions: one club per region first, then the others.
-  const seen = new Set<string>();
-  const firsts: string[] = [];
-  const more: string[] = [];
-  for (const club of shuffle(clubs)) {
-    const key = `${clubTier(club)}-${club.region}`;
-    (seen.has(key) ? more : firsts).push(club.name);
-    seen.add(key);
-  }
-  return { sheets: picked, names: [...firsts, ...more].slice(0, 24) };
+  return { sheets: picked };
 }

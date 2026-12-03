@@ -1,0 +1,61 @@
+/**
+ * The championships the Réseau has clubs in, for the band of crests on the sales page.
+ * Checked against the clubs on 3 December 2026: add a league here when its clubs arrive.
+ * The crests belong to their leagues; the page says so under the band.
+ */
+export type ProofLeague = { name: string; country: string; crest: string };
+
+const crest = (file: string) => `/images/championnats/${file}.webp`;
+
+export const proofLeagues: ProofLeague[] = [
+  { name: "Ligue 1", country: "France", crest: crest("ligue-1") },
+  { name: "Ligue 2", country: "France", crest: crest("ligue-2") },
+  { name: "National", country: "France", crest: crest("national") },
+  { name: "National 2", country: "France", crest: crest("national-2") },
+  { name: "National 3", country: "France", crest: crest("national-3") },
+  { name: "Ligue Paris Île-de-France", country: "France", crest: crest("ligue-paris-idf") },
+  { name: "Ligue Auvergne-Rhône-Alpes", country: "France", crest: crest("ligue-auvergne-rhone-alpes") },
+  { name: "Ligue des Hauts-de-France", country: "France", crest: crest("ligue-hauts-de-france") },
+  { name: "Ligue du Grand Est", country: "France", crest: crest("ligue-grand-est") },
+  { name: "Ligue de Nouvelle-Aquitaine", country: "France", crest: crest("ligue-nouvelle-aquitaine") },
+  { name: "Ligue de Bretagne", country: "France", crest: crest("ligue-bretagne") },
+  { name: "Ligue d’Occitanie", country: "France", crest: crest("ligue-occitanie") },
+  { name: "Ligue des Pays de la Loire", country: "France", crest: crest("ligue-pays-de-la-loire") },
+  { name: "Ligue de Normandie", country: "France", crest: crest("ligue-normandie") },
+  { name: "Ligue de la Méditerranée", country: "France", crest: crest("ligue-mediterranee") },
+  { name: "Ligue du Centre-Val de Loire", country: "France", crest: crest("ligue-centre-val-de-loire") },
+  { name: "Ligue corse", country: "France", crest: crest("ligue-corse") },
+  { name: "Ligue réunionnaise", country: "La Réunion", crest: crest("ligue-reunion") },
+  { name: "Ligue de Mayotte", country: "Mayotte", crest: crest("ligue-mayotte") },
+  { name: "Ligue de Guadeloupe", country: "Guadeloupe", crest: crest("ligue-guadeloupe") },
+  { name: "Ligue de Martinique", country: "Martinique", crest: crest("ligue-martinique") },
+  { name: "Ligue de Guyane", country: "Guyane", crest: crest("ligue-guyane") },
+  { name: "Jupiler Pro League", country: "Belgique", crest: crest("etranger-be-pro-league") },
+  { name: "Primera Federación", country: "Espagne", crest: crest("etranger-es-primera-rfef") },
+  { name: "Segunda Federación", country: "Espagne", crest: crest("etranger-es-segunda-rfef") },
+  { name: "Serie A", country: "Italie", crest: crest("etranger-serie-a") },
+  { name: "Serie B", country: "Italie", crest: crest("etranger-it-serie-b") },
+  { name: "Serie C", country: "Italie", crest: crest("etranger-it-serie-c") },
+  { name: "Liga Portugal", country: "Portugal", crest: crest("etranger-pt-liga-portugal") },
+  { name: "Liga Portugal 2", country: "Portugal", crest: crest("etranger-pt-liga-portugal-2") },
+  { name: "Liga 3", country: "Portugal", crest: crest("etranger-pt-liga-3") },
+  { name: "Keuken Kampioen Divisie", country: "Pays-Bas", crest: crest("etranger-nl-eerste-divisie") },
+  { name: "Tweede Divisie", country: "Pays-Bas", crest: crest("etranger-nl-tweede-divisie") },
+  { name: "Bundesliga", country: "Autriche", crest: crest("etranger-at-bundesliga") },
+  { name: "2. Liga", country: "Autriche", crest: crest("etranger-at-2-liga") },
+  { name: "Superliga", country: "Danemark", crest: crest("etranger-dk-superliga") },
+  { name: "Betinia Liga", country: "Danemark", crest: crest("etranger-dk-1-division") },
+  { name: "Scottish Premiership", country: "Écosse", crest: crest("etranger-sco-premiership") },
+  { name: "Super League", country: "Suisse", crest: crest("etranger-ch-super-league") },
+  { name: "Challenge League", country: "Suisse", crest: crest("etranger-ch-challenge-league") },
+  { name: "Allsvenskan", country: "Suède", crest: crest("etranger-se-allsvenskan") },
+  { name: "Ekstraklasa", country: "Pologne", crest: crest("etranger-pl-ekstraklasa") },
+  { name: "Eliteserien", country: "Norvège", crest: crest("etranger-no-eliteserien") },
+  { name: "BGL Ligue", country: "Luxembourg", crest: crest("etranger-lu-bgl-ligue") },
+  { name: "NB I", country: "Hongrie", crest: crest("etranger-hu-nb1") },
+  { name: "Chance Liga", country: "Tchéquie", crest: crest("etranger-cz-chance-liga") },
+  { name: "SuperLiga", country: "Roumanie", crest: crest("etranger-ro-superliga") },
+  { name: "Prva Liga", country: "Slovénie", crest: crest("etranger-si-prvaliga") },
+  { name: "HNL", country: "Croatie", crest: crest("etranger-hr-hnl") },
+  { name: "2. Bundesliga", country: "Allemagne", crest: crest("etranger-de-2-bundesliga") },
+];

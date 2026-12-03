@@ -251,7 +251,7 @@ export async function Landing() {
   }));
   const regions = regionCount(clubs);
   // The sheet under the hero: real clubs, contacts masked on the server. The page stands without it.
-  const proof = await clubProof(catalogue).catch(() => ({ sheets: [], names: [] }));
+  const proof = await clubProof(catalogue).catch(() => ({ sheets: [] }));
   // Clubs without a country are French ones. Both figures follow the base: "+3 000 clubs dans 20 pays".
   const countries = new Set(clubs.map((c) => c.country || "France")).size;
   const reach = `${roundedDown(clubs.length)} clubs dans ${countries} pays`;
@@ -403,7 +403,7 @@ export async function Landing() {
           </div>
         </section>
 
-        <ClubProof sheets={proof.sheets} names={proof.names} />
+        <ClubProof sheets={proof.sheets} />
 
         <section className="sp-pain" aria-labelledby="pain-title">
           <div className="lp-wrap">

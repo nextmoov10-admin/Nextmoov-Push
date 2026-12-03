@@ -1075,40 +1075,78 @@ button.lp-btn {
 .cp-cta .sp-cta {
   width: min(100%, 560px);
 }
-.cp-names {
+.cp-leagues {
   margin-top: clamp(40px, 6vw, 64px);
-  padding: 18px 0;
-  border-block: 1px solid rgb(255 255 255 / 0.08);
-  overflow: hidden;
+  text-align: center;
 }
-.cp-names-track {
-  display: flex;
-  width: max-content;
-  animation: cp-names 90s linear infinite;
-}
-.cp-names p {
-  display: flex;
-  margin: 0;
+.cp-leagues-title {
+  margin: 0 auto 16px;
+  padding: 0 16px;
   color: #b9beba;
   font-size: 15px;
   font-weight: 600;
-  white-space: nowrap;
 }
-.cp-names span::after {
-  content: "·";
-  margin: 0 18px;
+.cp-leagues-band {
+  padding: 16px 0;
+  border-block: 1px solid rgb(255 255 255 / 0.08);
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.cp-leagues-track {
+  display: flex;
+  width: max-content;
+  animation: cp-leagues 120s linear infinite;
+}
+.cp-leagues-band:hover .cp-leagues-track {
+  animation-play-state: paused;
+}
+.cp-leagues ul {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+}
+.cp-leagues li {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 104px;
+  height: 72px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #fff;
+}
+.cp-leagues li img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+}
+.cp-leagues-legal {
+  margin: 12px auto 0;
+  padding: 0 16px;
   color: #6b726e;
+  font-size: 11px;
 }
-@keyframes cp-names {
+@keyframes cp-leagues {
   to {
     transform: translateX(-50%);
   }
 }
+@media (max-width: 600px) {
+  .cp-leagues li {
+    width: 88px;
+    height: 60px;
+    padding: 8px 10px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .cp-names-track {
+  .cp-leagues-track {
     animation: none;
   }
-  .cp-names {
+  .cp-leagues-band {
     overflow-x: auto;
   }
 }
