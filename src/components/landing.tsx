@@ -296,26 +296,18 @@ export async function Landing() {
       <LandingRedirect />
       <LandingMotion />
       <UrgencyTicker
-        messages={[
-          ...(trialsIn !== null
+        messages={
+          trialsIn !== null
             ? [
                 <Fragment key="trials">
                   <strong>J-{trialsIn}</strong> avant les détections de mars.
-                  <span className="lp-urgency-more"> Les coachs remplissent leurs listes maintenant.</span>
+                  <span className="lp-urgency-more">
+                    {" "}Les coachs préparent leurs effectifs {Number(TRIALS_DATE.slice(0, 4))} maintenant.
+                  </span>
                 </Fragment>,
               ]
-            : []),
-          <Fragment key="reach">
-            <strong>{reach}</strong>
-            <span className="lp-urgency-more">, du district à la Ligue 3</span>.
-          </Fragment>,
-          <Fragment key="price">
-            Dès <strong>{formatPrice(plans.starter.priceCents)} par mois</strong>, sans engagement.
-          </Fragment>,
-          <Fragment key="refund">
-            Numéro faux ? <strong>Ton Moov t’est rendu.</strong>
-          </Fragment>,
-        ]}
+            : []
+        }
       />
       <header className="lp-nav">
         <div className="lp-wrap">
