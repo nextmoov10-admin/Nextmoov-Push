@@ -7,7 +7,7 @@ import { clubs, type Club } from "@/lib/catalogue";
 import { clubTier, clubTierLabels, type ClubTier } from "@/lib/club-tiers";
 import { clubCategories, clubContacts, clubCountry, clubPlace } from "@/lib/network";
 import { savePathIntent } from "@/lib/path-intent";
-import { cachedPrefill, loadPrefill, readAttrib } from "@/lib/attribution";
+import { cachedPrefill, isParentVisit, loadPrefill, readAttrib } from "@/lib/attribution";
 import { authError, getSupabase } from "@/lib/supabase";
 import { Crest } from "./path-finder";
 
@@ -96,34 +96,52 @@ function placesFor(target: FunnelAnswers["target"]) {
   return [...count.entries()].sort((a, b) => b[1] - a[1]).map(([p]) => p);
 }
 
-function questionsBefore(): Question[] {
+/**
+ * Who reads the path: the player (tu), or a parent sent by the PERFMASTER parents page (vous, about their son).
+ * Same questions, same answers, same clubs: only the words change.
+ */
+type Voice = "player" | "parent";
+/** « 1 club national », « 60 clubs nationaux », « 12 clubs étrangers ». */
+const tierWord = (tier: "regional" | "national" | "etranger", plural: boolean) =>
+  plural ? { regional: "régionaux", national: "nationaux", etranger: "étrangers" }[tier] : clubTierLabels[tier].toLowerCase();
+const say = (voice: Voice, player: string, parent: string) => (voice === "parent" ? parent : player);
+
+function questionsBefore(voice: Voice): Question[] {
   return [
     {
       id: "target",
-      title: "Tu vises quel niveau ?",
-      lead: "On te prépare une sélection de clubs à ce niveau-là.",
+      title: say(voice, "Tu vises quel niveau ?", "Quel niveau visez-vous pour votre fils ?"),
+      lead: say(voice, "On te prépare une sélection de clubs à ce niveau-là.", "On vous prépare une sélection de clubs à ce niveau-là."),
       options: (["regional", "national", "etranger"] as const).map((t) => ({ value: t, label: clubTierLabels[t] })),
     },
     {
       id: "level",
-      title: "Tu joues à quel niveau aujourd’hui ?",
+      title: say(voice, "Tu joues à quel niveau aujourd’hui ?", "À quel niveau joue-t-il aujourd’hui ?"),
       options: plainOptions(["District", "Départemental", "Régional", "National"]),
     },
   ];
 }
-function questionsAfter(a: FunnelAnswers): Question[] {
+function questionsAfter(a: FunnelAnswers, voice: Voice): Question[] {
   return [
-    { id: "position", title: "Tu joues à quel poste ?", options: plainOptions(["Gardien", "Défenseur", "Milieu", "Attaquant"]) },
-    { id: "category", title: "Ta catégorie la saison prochaine ?", options: plainOptions(categories) },
+    {
+      id: "position",
+      title: say(voice, "Tu joues à quel poste ?", "À quel poste joue-t-il ?"),
+      options: plainOptions(["Gardien", "Défenseur", "Milieu", "Attaquant"]),
+    },
+    {
+      id: "category",
+      title: say(voice, "Ta catégorie la saison prochaine ?", "Sa catégorie la saison prochaine ?"),
+      options: plainOptions(categories),
+    },
     {
       id: "region",
       title: a.target === "etranger" ? "Dans quel pays ?" : "Dans quelle région ?",
-      lead: "Prêt à bouger ? Choisis « Peu importe ».",
+      lead: say(voice, "Prêt à bouger ? Choisis « Peu importe ».", "Il est prêt à bouger ? Choisissez « Peu importe »."),
       options: plainOptions([ANYWHERE, ...placesFor(a.target)]),
     },
     {
       id: "goal",
-      title: "Tu veux signer quand ?",
+      title: say(voice, "Tu veux signer quand ?", "Il veut signer quand ?"),
       options: plainOptions(["La saison prochaine", "Dès cette saison", "Je me renseigne"]),
     },
   ];
@@ -135,6 +153,7 @@ export function PathFunnel({ onPick, onBrowse }: { onPick: (club: string) => voi
   const [checked, setChecked] = useState(false);
   const [shown, setShown] = useState(24);
   const [preparing, setPreparing] = useState(false);
+  const [voice, setVoice] = useState<Voice>("player");
 
   useEffect(() => {
     // Answers from this device, or carried in the link of the sign-in e-mail when it opens elsewhere.
@@ -146,6 +165,7 @@ export function PathFunnel({ onPick, onBrowse }: { onPick: (club: string) => voi
     if (level && !saved.level) saved.level = level.slice(0, 40);
     setAnswers(saved);
     saveFunnel(saved);
+    if (isParentVisit()) setVoice("parent");
     const client = getSupabase();
     if (!client) return setChecked(true);
     const { data } = client.auth.onAuthStateChange((_e, session) => {
@@ -156,8 +176,9 @@ export function PathFunnel({ onPick, onBrowse }: { onPick: (club: string) => voi
     return () => data.subscription.unsubscribe();
   }, []);
 
-  const before = questionsBefore();
-  const after = questionsAfter(answers);
+  const before = questionsBefore(voice);
+  const after = questionsAfter(answers, voice);
+  const forWhom = say(voice, "pour toi", "pour votre fils");
   const askedBefore = before.find((q) => !answers[q.id]);
   const askedAfter = after.find((q) => !answers[q.id]);
   const matched = useMemo(() => matchClubs(answers), [answers]);
@@ -206,11 +227,11 @@ export function PathFunnel({ onPick, onBrowse }: { onPick: (club: string) => voi
   if (askedBefore === before[0])
     return (
       <Ask q={askedBefore} answers={answers} onAnswer={set} top={progress} back={backButton}>
-        <SearchYourself onSearch={onBrowse} />
+        <SearchYourself onSearch={onBrowse} voice={voice} />
       </Ask>
     );
   if (askedBefore) return <Ask q={askedBefore} answers={answers} onAnswer={set} top={progress} back={backButton}>{exit}</Ask>;
-  if (!user) return <SignUp answers={answers} matched={matched.length} top={progress} back={backButton} exit={exit} />;
+  if (!user) return <SignUp answers={answers} matched={matched.length} top={progress} back={backButton} exit={exit} voice={voice} />;
   if (askedAfter)
     return (
       <Ask
@@ -219,7 +240,7 @@ export function PathFunnel({ onPick, onBrowse }: { onPick: (club: string) => voi
         onAnswer={set}
         top={progress}
         back={backButton}
-        note={`${matched.length} club${matched.length > 1 ? "s" : ""} pour toi`}
+        note={`${matched.length} club${matched.length > 1 ? "s" : ""} ${forWhom}`}
       >
         {exit}
       </Ask>
@@ -228,8 +249,10 @@ export function PathFunnel({ onPick, onBrowse }: { onPick: (club: string) => voi
     return (
       <section className="pw-narrow pf-preparing" aria-live="polite">
         <span className="pf-spinner" aria-hidden="true" />
-        <h1>On prépare ta sélection…</h1>
-        <p className="pw-lead">Des clubs à ton niveau, dans ta catégorie et ta zone.</p>
+        <h1>{say(voice, "On prépare ta sélection…", "On prépare sa sélection…")}</h1>
+        <p className="pw-lead">
+          {say(voice, "Des clubs à ton niveau, dans ta catégorie et ta zone.", "Des clubs à son niveau, dans sa catégorie et sa zone.")}
+        </p>
       </section>
     );
 
@@ -238,14 +261,14 @@ export function PathFunnel({ onPick, onBrowse }: { onPick: (club: string) => voi
   const where = matched.byRegion ? ` · ${answers.region}` : "";
   return (
     <section aria-labelledby="pw-title">
-      <p className="pw-count">Ta sélection</p>
+      <p className="pw-count">{say(voice, "Ta sélection", "Sa sélection")}</p>
       <h1 id="pw-title">
-        {matched.length} club{matched.length > 1 ? "s" : ""} pour toi
+        {matched.length} club{matched.length > 1 ? "s" : ""} {forWhom}
       </h1>
       <p className="pw-lead">
         Niveau {level}
         {matched.byCategory ? ` · ${answers.category}` : ""}
-        {where}. Choisis un club pour voir qui y recrute.
+        {where}. {say(voice, "Choisis un club pour voir qui y recrute.", "Choisissez un club pour voir qui y recrute.")}
       </p>
       <ul className="pw-grid">
         {matched.slice(0, shown).map((c) => {
@@ -327,11 +350,11 @@ function Ask({
 }
 
 /** For the player who already knows: a club, a city or a region, then the whole list with its filters. */
-function SearchYourself({ onSearch }: { onSearch: (query?: string) => void }) {
+function SearchYourself({ onSearch, voice }: { onSearch: (query?: string) => void; voice: Voice }) {
   const [query, setQuery] = useState("");
   return (
     <div className="pf-self">
-      <p>Tu sais déjà quel club tu veux ?</p>
+      <p>{say(voice, "Tu sais déjà quel club tu veux ?", "Vous savez déjà quel club vous visez ?")}</p>
       <form
         className="pw-search"
         onSubmit={(e) => {
@@ -380,12 +403,14 @@ function SignUp({
   top,
   back,
   exit,
+  voice,
 }: {
   answers: FunnelAnswers;
   matched: number;
   top: React.ReactNode;
   back: React.ReactNode;
   exit: React.ReactNode;
+  voice: Voice;
 }) {
   const [providers, setProviders] = useState<{ google: boolean; apple: boolean }>({ google: false, apple: false });
   const [email, setEmail] = useState("");
@@ -443,7 +468,7 @@ function SignUp({
   const withEmail = async (event: FormEvent) => {
     event.preventDefault();
     const address = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(address)) return setError("Vérifie ton adresse e-mail.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(address)) return setError(say(voice, "Vérifie ton adresse e-mail.", "Vérifiez votre adresse e-mail."));
     setError("");
     setBusy(true);
     // Sent by the site's own mailbox: the sign-in service's e-mails did not arrive.
@@ -458,10 +483,10 @@ function SignUp({
     if (!answer.ok)
       return setError(
         answer.error === "too_many"
-          ? "Trop de demandes d’un coup. Réessaie dans un moment."
+          ? say(voice, "Trop de demandes d’un coup. Réessaie dans un moment.", "Trop de demandes d’un coup. Réessayez dans un moment.")
           : answer.error === "bad_email"
-            ? "Vérifie ton adresse e-mail."
-            : "L’envoi n’a pas marché. Réessaie, ou continue avec Google.",
+            ? say(voice, "Vérifie ton adresse e-mail.", "Vérifiez votre adresse e-mail.")
+            : say(voice, "L’envoi n’a pas marché. Réessaie, ou continue avec Google.", "L’envoi n’a pas marché. Réessayez, ou continuez avec Google."),
       );
     setSent(address);
   };
@@ -473,10 +498,16 @@ function SignUp({
         <span className="pf-mail" aria-hidden="true">
           <Mail size={28} />
         </span>
-        <h1 id="pw-title">Regarde tes e-mails.</h1>
-        <p className="pw-lead">
-          On t’a envoyé un lien à <strong>{sent}</strong>. Clique dessus pour continuer : tes réponses t’attendent.
-        </p>
+        <h1 id="pw-title">{say(voice, "Regarde tes e-mails.", "Regardez vos e-mails.")}</h1>
+        {voice === "parent" ? (
+          <p className="pw-lead">
+            On vous a envoyé un lien à <strong>{sent}</strong>. Cliquez dessus pour continuer : vos réponses vous attendent.
+          </p>
+        ) : (
+          <p className="pw-lead">
+            On t’a envoyé un lien à <strong>{sent}</strong>. Clique dessus pour continuer : tes réponses t’attendent.
+          </p>
+        )}
         <button className="pw-more" onClick={() => setSent("")}>
           Changer d’adresse
         </button>
@@ -488,13 +519,16 @@ function SignUp({
       {top}
       {back}
       <p className="pf-note">
-        {matched} club{matched > 1 ? "s" : ""} {clubTierLabels[answers.target || "regional"].toLowerCase()}
-        {matched > 1 ? "s" : ""} pour toi
+        {matched} club{matched > 1 ? "s" : ""} {tierWord(answers.target || "regional", matched > 1)}{" "}
+        {say(voice, "pour toi", "pour votre fils")}
       </p>
-      <h1 id="pw-title">Crée ton compte gratuit.</h1>
+      <h1 id="pw-title">{say(voice, "Crée ton compte gratuit.", "Créez votre compte gratuit.")}</h1>
       <p className="pw-lead">
-        Encore quelques questions et on te propose les clubs qui correspondent pile à ta recherche. Gratuit, sans carte
-        bancaire.
+        {say(
+          voice,
+          "Encore quelques questions et on te propose les clubs qui correspondent pile à ta recherche. Gratuit, sans carte bancaire.",
+          "Encore quelques questions et on vous propose les clubs qui correspondent pile à son profil. Gratuit, sans carte bancaire.",
+        )}
       </p>
       <div className="pf-providers">
         {providers.google && (
@@ -525,15 +559,19 @@ function SignUp({
           <span>ou</span>
         </div>
       )}
-      {prefilled && <p className="pw-fine">On a déjà ton adresse, il ne te reste qu’à confirmer.</p>}
+      {prefilled && (
+        <p className="pw-fine">
+          {say(voice, "On a déjà ton adresse, il ne te reste qu’à confirmer.", "On a déjà votre adresse, il ne vous reste qu’à confirmer.")}
+        </p>
+      )}
       <form className="pf-email" onSubmit={(e) => void withEmail(e)}>
         <label>
-          <span className="pw-sr">Ton e-mail</span>
+          <span className="pw-sr">{say(voice, "Ton e-mail", "Votre e-mail")}</span>
           <input
             type="email"
             inputMode="email"
             autoComplete="email"
-            placeholder="Ton e-mail"
+            placeholder={say(voice, "Ton e-mail", "Votre e-mail")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             maxLength={160}
@@ -549,7 +587,11 @@ function SignUp({
         </p>
       )}
       <p className="pw-fine">
-        Pas de mot de passe : tu reçois un lien pour te connecter. En continuant, tu acceptes les{" "}
+        {say(
+          voice,
+          "Pas de mot de passe : tu reçois un lien pour te connecter. En continuant, tu acceptes les",
+          "Pas de mot de passe : vous recevez un lien pour vous connecter. En continuant, vous acceptez les",
+        )}{" "}
         <a href="/conditions/">conditions</a> et la <a href="/confidentialite/">politique de confidentialité</a>.
       </p>
       {exit}

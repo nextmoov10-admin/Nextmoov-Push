@@ -165,3 +165,6 @@ async function fetchPrefill(): Promise<Prefill> {
   }
   return found;
 }
+
+/** A parent sent by the PERFMASTER parents page: the path then speaks to them (vous) about their son. */
+export const isParentVisit = () => readAttrib()?.utm_campaign === "pont-nextmoov-parents";
