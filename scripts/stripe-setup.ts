@@ -75,7 +75,7 @@ const items: Item[] = [
   ...Object.entries(packs).map(([id, p]) => ({
     id,
     lookupKey: p.lookupKey,
-    name: `NextMoov Recharge ${p.moves} Moves`,
+    name: `NextMoov Recharge ${p.moves} Moovs`,
     priceCents: p.priceCents,
     recurring: false,
   })),
