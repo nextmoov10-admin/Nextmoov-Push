@@ -4317,3 +4317,17 @@
 .sp-hero picture.is-film img {
   animation: none;
 }
+
+/* ---- Video → LP: on a phone the title, its line and the button fit the first screen ---- */
+@media (max-width: 760px) {
+  .sp-hero-copy {
+    margin-top: 16svh;
+  }
+  .sp-find {
+    margin-top: 20px;
+  }
+  .sp-hero .sp-find .sp-cta {
+    white-space: nowrap;
+    font-size: 15px;
+  }
+}

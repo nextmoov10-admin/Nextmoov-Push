@@ -13,10 +13,13 @@ export type HeroEmblem = { file: string; name: string; w: number; h: number };
  */
 export function HeroFinder({
   total,
+  reach,
   tiers,
   emblems,
 }: {
   total: number;
+  /** The size of the Réseau as the page states it: "+3 000 clubs dans 20 pays". */
+  reach: string;
   tiers: HeroTier[];
   /** The emblems to show for each level; an empty list when the Réseau holds nothing there yet. */
   emblems: Record<ClubTier, HeroEmblem[]>;
@@ -24,7 +27,6 @@ export function HeroFinder({
   const [picked, setPicked] = useState<ClubTier | "">("");
   const current = tiers.find((t) => t.id === picked);
   const href = picked ? `/decouvrir/?niveau=${picked}` : "/decouvrir/";
-  const count = current ? current.clubs : total;
   // Nothing picked: the national championships and cups, which every player knows.
   const shown = emblems[picked || "national"];
   const caption = { "": "Championnats et coupes", regional: "Ligues régionales", national: "Championnats et coupes", etranger: "Championnats étrangers" }[picked];
@@ -42,9 +44,7 @@ export function HeroFinder({
           </div>
         </fieldset>
         <a className="sp-cta" href={href}>
-          {count > 0
-            ? `Voir ${count > 1 ? `les ${count} clubs` : "le club"}${current ? ` · ${current.label}` : ""}`
-            : "Voir tous les clubs"}
+          Choisis le club où tu veux signer
           <ArrowRight size={20} aria-hidden="true" />
         </a>
         <p className="sp-find-note" aria-live="polite">
@@ -52,7 +52,7 @@ export function HeroFinder({
             ? current.id === "etranger"
               ? "Les clubs étrangers arrivent dans le Réseau, en Europe et en Afrique francophone. En attendant, tous les clubs sont ouverts."
               : `Le Réseau n’a pas encore de club de niveau ${current.label.toLowerCase()} : en attendant, tous les clubs sont ouverts.`
-            : "Chercher un club et voir qui décide du recrutement, c’est gratuit. L’abonnement t’ouvre ensuite l’espace membre et les contacts."}
+            : `Gratuit pour chercher · ${reach}`}
         </p>
       </div>
 

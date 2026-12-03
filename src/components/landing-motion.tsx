@@ -71,10 +71,9 @@ export function LandingMotion() {
       },
       { threshold: 0.6 },
     );
-    stats.forEach((el) => {
-      el.textContent = "0";
-      count.observe(el);
-    });
+    // The real figure stays on screen until the count starts: it never shows 0, even when the
+    // animation does not run (fast scroll, tab in the background, full-page capture).
+    stats.forEach((el) => count.observe(el));
 
     return () => {
       stop();

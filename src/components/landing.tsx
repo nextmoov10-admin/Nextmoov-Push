@@ -1,19 +1,15 @@
 import {
   ArrowRight,
   Check,
-  Minus,
-  Phone as Phone_,
   Play,
-  RefreshCw,
   X,
 } from "lucide-react";
-import { MoveCoin } from "./move-coin";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import type { Club } from "@/lib/catalogue";
 import { regionCount } from "@/lib/network";
 import { clubTier, clubTierIds, clubTierLabels } from "@/lib/club-tiers";
-import { CONTACT_MOVES, formatPrice, planCopy, planIncluded, plans, type PlanId } from "@/lib/plans";
+import { CONTACT_MOVES, formatPrice, plans, type PlanId } from "@/lib/plans";
 import { SITE_URL } from "@/lib/site";
 import { serverCatalogue } from "@/lib/server/content";
 import { HeroFinder, type HeroEmblem, type HeroTier } from "./hero-finder";
@@ -25,7 +21,15 @@ import { LandingAccount, LandingRedirect } from "./landing-session";
 
 const planIds = Object.keys(plans) as PlanId[];
 
-const included = planIncluded;
+/** Numbers a plan unlocks each month, and what one of them costs: "0,75 €", from the real prices. */
+const numbersOf = (id: PlanId) => Math.floor(plans[id].moves / CONTACT_MOVES);
+const pricePerNumber = (id: PlanId) => formatPrice(Math.round(plans[id].priceCents / numbersOf(id)));
+
+/** "+3 000": the real total, rounded down to the thousand so the "+" stays true. */
+function roundedDown(n: number): string {
+  const floor = n >= 1000 ? Math.floor(n / 1000) * 1000 : n;
+  return `+${new Intl.NumberFormat("fr-FR").format(floor).replace(/ /g, " ")}`;
+}
 
 const faq = [
   {
@@ -33,8 +37,8 @@ const faq = [
     a: "Le prix est affiché avant que tu crées un compte. Tu cherches un club et tu vois qui contacter gratuitement. L’abonnement t’ouvre ensuite l’espace membre et te donne tes Moves pour débloquer les contacts : il n’y a pas de compte gratuit.",
   },
   {
-    q: "C’est quoi, un Move ?",
-    a: "L’unité qui sert à débloquer un contact : 1 Move = 1 contact. Tes Moves arrivent chaque mois avec ton abonnement, et ceux que tu n’utilises pas n’expirent pas.",
+    q: "C’est quoi, un Moov ?",
+    a: "1 Moov = 1 numéro de coach débloqué. Ceux que tu n’utilises pas restent sur ton compte, et si un numéro est faux on te rend ton Moov.",
   },
   {
     q: "Comment les contacts sont vérifiés ?",
@@ -42,7 +46,7 @@ const faq = [
   },
   {
     q: "Et si le coach ne me répond pas ?",
-    a: "Ça arrivera. Personne ne peut garantir une réponse, mais la façon d’écrire change beaucoup le taux de réponse : c’est pour ça que le Vestiaire te donne le modèle de message qui marche.",
+    a: "Ça arrivera. Personne ne peut garantir une réponse, mais la façon d’écrire change beaucoup le taux de réponse.",
   },
   {
     q: "C’est pour quel niveau ?",
@@ -56,13 +60,12 @@ const faq = [
     q: "Je peux résilier quand ?",
     a: "Quand tu veux, depuis ton espace. L’abonnement court jusqu’à la fin du mois payé. Ensuite l’espace membre se ferme ; tes Moves et tes contacts débloqués restent sur ton compte et tu les retrouves si tu te réabonnes.",
   },
-  {
-    q: "Je dois écrire quoi au coach ?",
-    a: "Le modèle de message est dans le Vestiaire, inclus dans Medium et Premium. Court, précis, avec ce qu’il faut dire et surtout ce qu’il ne faut pas.",
-  },
 ];
 
-const CTA = "Débloquer mon premier contact";
+/** Buttons by place on the page: top and middle, price cards, last call. */
+const CTA = "Choisis ton club de rêve";
+const CTA_PLANS = "Je veux les numéros";
+const CTA_LAST = "Trouve ton futur coach";
 /** Every button of the page leads to the search: the offer comes once a contact is found. */
 const FIND = "/decouvrir/";
 
@@ -247,6 +250,9 @@ export async function Landing() {
     clubs: clubs.filter((c) => clubTier(c) === id).length,
   }));
   const regions = regionCount(clubs);
+  // Clubs without a country are French ones. Both figures follow the base: "+3 000 clubs dans 20 pays".
+  const countries = new Set(clubs.map((c) => c.country || "France")).size;
+  const reach = `${roundedDown(clubs.length)} clubs dans ${countries} pays`;
   const crests = clubs.filter((c) => c.logo);
   // The moving rows show a part of them: hundreds of pictures in motion weigh on a phone, and
   // the eye does not count them. The figures beside the rows give the real number.
@@ -267,15 +273,15 @@ export async function Landing() {
   const how = [
     {
       title: "Tu choisis le club que tu vises",
-      text: `Par catégorie, par ville ou par région. Une division au-dessus ou cinq, c’est toi qui décides. ${clubs.length} clubs référencés, et ça monte chaque semaine.`,
+      text: `Par catégorie, par ville ou par région. Une division au-dessus ou cinq, c’est toi qui décides. ${reach}, et ça monte chaque semaine.`,
     },
     {
       title: "Tu vois qui décide",
       text: "Entraîneur, responsable de catégorie, recruteur, directeur sportif : tu sais enfin à qui écrire.",
     },
     {
-      title: "Tu débloques son contact",
-      text: "E-mail ou téléphone, vérifié. Tu n’as plus qu’à lui écrire depuis ton téléphone, dès maintenant.",
+      title: "Tu débloques son numéro",
+      text: "Téléphone ou e-mail, vérifié. Tu l’appelles dès maintenant.",
     },
   ];
   return (
@@ -316,8 +322,7 @@ export async function Landing() {
           <div className="lp-nav-end">
             <LandingAccount />
             <a className="sp-cta is-small" href={FIND}>
-              Débloquer <span className="is-wide">mon premier</span>
-              <span className="is-tight">un</span> contact
+              Choisis ton club<span className="is-wide"> de rêve</span>
             </a>
           </div>
         </div>
@@ -357,18 +362,15 @@ export async function Landing() {
           <div className="lp-wrap">
             <div className="sp-hero-copy">
               <h1>
-                Ton prochain club ne viendra pas <span>te chercher.</span>
+                Signe enfin <span>au niveau que tu mérites.</span>
               </h1>
               <p className="sp-hero-sub">
-                Ce dont tu as besoin, c’est le contact direct des coachs, recruteurs et responsables du
-                club que tu vises.
+                Écris directement aux coachs des clubs que tu vises. Obtiens ton essai pour la saison prochaine.
               </p>
             </div>
-            <HeroFinder total={clubs.length} tiers={heroTiers} emblems={emblems} />
+            <HeroFinder total={clubs.length} reach={reach} tiers={heroTiers} emblems={emblems} />
             <div className="sp-present">
-              <p>
-                {clubs.length} clubs référencés, dans {regions} régions
-              </p>
+              <p>{reach}</p>
               {/* Crests of the Réseau in a slow endless row. The second copy only closes the loop. */}
               <div className="sp-marquee">
                 {/* Same pace whatever the number of crests: 64 pixels a second. */}
@@ -475,87 +477,6 @@ export async function Landing() {
               roles={stepRoles}
               count={clubs.length}
             />
-          </div>
-        </section>
-
-        <section className="sp-moves is-light" aria-labelledby="moves-title">
-          <div className="lp-wrap">
-            <div className="sp-bento">
-              <article className="sp-tile is-lead" data-reveal>
-                <span className="sp-kicker">Les Moves</span>
-                <h2 id="moves-title">
-                  1 Move = <span>1 contact débloqué.</span>
-                </h2>
-                <p>Entraîneur, recruteur ou responsable des jeunes, dans n’importe quel club : c’est le même prix.</p>
-                <div className="sp-tile-coin" aria-hidden="true">
-                  <img src="/images/vente/moves.webp" width={900} height={602} alt="" loading="lazy" />
-                  {stepClub && (
-                    <div className="sp-tile-chip">
-                      <span className="sp-mini-crest">
-                        {stepClub.logo ? (
-                          <img src={stepClub.logo} width={96} height={96} loading="lazy" alt="" />
-                        ) : (
-                          <b>{stepClub.initials}</b>
-                        )}
-                      </span>
-                      <span>
-                        <b>{stepRoles[0]}</b>
-                        <small>{stepClub.name}</small>
-                      </span>
-                      <i>
-                        <Check size={14} />
-                      </i>
-                    </div>
-                  )}
-                </div>
-              </article>
-              <article className="sp-tile is-month" data-reveal style={{ "--d": "90ms" } as React.CSSProperties}>
-                <h3>Chaque mois</h3>
-                <p>Tes Moves arrivent avec ton abonnement.</p>
-                <ul className="sp-bars" aria-hidden="true">
-                  <li className="is-cap">Moves par mois</li>
-                  {planIds.map((id) => (
-                    <li key={id}>
-                      <span>{plans[id].name}</span>
-                      <i style={{ "--w": plans[id].moves / plans.premium.moves } as React.CSSProperties} />
-                      <b>{plans[id].moves}</b>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-              <article className="sp-tile is-kept" data-reveal style={{ "--d": "160ms" } as React.CSSProperties}>
-                <h3>Jamais perdus</h3>
-                <p>Ceux que tu n’utilises pas restent sur ton compte.</p>
-                <div className="sp-sum" aria-hidden="true">
-                  <span>
-                    <b>4</b>
-                    <small>restants</small>
-                  </span>
-                  <em>+</em>
-                  <span>
-                    <b>{plans.starter.moves}</b>
-                    <small>ce mois-ci</small>
-                  </span>
-                  <em>=</em>
-                  <span className="is-total">
-                    <b>{plans.starter.moves + 4}</b>
-                    <small>à utiliser</small>
-                  </span>
-                </div>
-              </article>
-              <article className="sp-tile is-back" data-reveal style={{ "--d": "230ms" } as React.CSSProperties}>
-                <h3>Rendus si besoin</h3>
-                <p>Un contact n’est plus le bon ? Signale-le : on vérifie et on te rend ton Move.</p>
-                <div className="sp-back" aria-hidden="true">
-                  <span className="is-dead">
-                    <Phone_ size={15} /> Numéro plus attribué
-                  </span>
-                  <span className="is-given">
-                    <RefreshCw size={15} /> +1 Move rendu
-                  </span>
-                </div>
-              </article>
-            </div>
           </div>
         </section>
 
@@ -711,11 +632,7 @@ export async function Landing() {
           <div className="lp-wrap">
             <header className="lp-head" data-reveal>
               <span className="sp-kicker">Tarifs</span>
-              <h2>Des tarifs simples, enfin accessibles à tous.</h2>
-              <p className="lp-ours">
-                Un mois de {plans.medium.name} : <strong>{formatPrice(plans.medium.priceCents)}</strong>, et{" "}
-                {Math.floor(plans.medium.moves / CONTACT_MOVES)} contacts de coachs que tu gardes.
-              </p>
+              <h2>Moins d’1 € le numéro du coach qui peut changer ta trajectoire.</h2>
             </header>
             <div className="lp-plans">
               {planIds.map((id, index) => {
@@ -732,46 +649,28 @@ export async function Landing() {
                       <h3>{offer.name}</h3>
                       {id === "medium" && <span>Recommandé</span>}
                     </header>
-                    <p className="lp-plan-copy">{planCopy[id]}</p>
                     <p className="lp-price">
-                      {formatPrice(offer.priceCents)} <small>/ mois</small>
+                      {pricePerNumber(id)} <small>par numéro de coach</small>
                     </p>
-                    <div className="lp-plan-moves">
-                      <MoveCoin size={22} />
-                      <p>
-                        <strong>{Math.floor(offer.moves / CONTACT_MOVES)} contacts</strong>
-                        <small>chaque mois</small>
-                      </p>
-                      <span>{offer.moves} Moves</span>
-                    </div>
+                    <p className="lp-price-month">
+                      {formatPrice(offer.priceCents)} / mois · {numbersOf(id)} numéros
+                    </p>
                     <ul>
                       <li>
                         <Check size={16} aria-hidden="true" />
-                        Moves conservés d’un mois à l’autre
+                        {numbersOf(id)} numéros de coachs chaque mois
                       </li>
                       <li>
                         <Check size={16} aria-hidden="true" />
-                        Move rendu si un contact ne répond plus
+                        Numéros vérifiés, Moov rendu si un contact est faux
                       </li>
-                      <li className={offer.lockerAccess ? "" : "is-off"}>
-                        {offer.lockerAccess ? (
-                          <Check size={16} aria-hidden="true" />
-                        ) : (
-                          <Minus size={16} aria-hidden="true" />
-                        )}
-                        {offer.lockerAccess
-                          ? "Le Vestiaire : message, CV, jour de l’essai"
-                          : "Sans le Vestiaire"}
+                      <li>
+                        <Check size={16} aria-hidden="true" />
+                        Sans engagement
                       </li>
-                      {included.map((item) => (
-                        <li key={item}>
-                          <Check size={16} aria-hidden="true" />
-                          {item}
-                        </li>
-                      ))}
                     </ul>
                     <a className={`lp-btn ${id === "medium" ? "" : "lp-btn-quiet"}`} href={FIND}>
-                      {CTA}
+                      {CTA_PLANS}
                       <ArrowRight size={16} aria-hidden="true" />
                     </a>
                     <small className="lp-plan-note">Tu choisis ton offre après avoir trouvé ton contact</small>
@@ -791,8 +690,8 @@ export async function Landing() {
               </ol>
             </div>
             <p className="lp-saving-note">
-              Sans engagement, résiliable à tout moment. Paiement sécurisé par Stripe. Pas de carte bancaire ? Au moment de payer, tu peux envoyer un lien à
-              tes parents.
+              Sans engagement, résiliable à tout moment. Paiement sécurisé par Stripe. Pas de carte bancaire ? Tu peux envoyer le lien de
+              paiement à tes parents.
             </p>
           </div>
         </section>
@@ -816,7 +715,7 @@ export async function Landing() {
           <div className="lp-wrap" data-reveal>
             <h2>Arrête d’attendre qu’on te repère.</h2>
             <p>Les clubs ne viendront pas te recruter. Mais leur porte est à un Move.</p>
-            <Join />
+            <Join label={CTA_LAST} />
           </div>
         </section>
 

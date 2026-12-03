@@ -432,6 +432,15 @@ button.lp-btn {
   font-weight: 500;
   letter-spacing: 0;
 }
+.lp-price small {
+  display: block;
+  margin-top: 4px;
+}
+.lp-price-month {
+  margin: -4px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
 .lp-plan-moves {
   display: grid;
   grid-template-columns: auto 1fr;
