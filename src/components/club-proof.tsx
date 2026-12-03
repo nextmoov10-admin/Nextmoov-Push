@@ -79,7 +79,7 @@ export function ClubProof({ sheets, names }: { sheets: ProofSheet[]; names: stri
         </article>
         <div className="cp-cta" data-reveal>
           <a className="sp-cta" href="/decouvrir/">
-            Trouve la fiche de ton club
+            Choisis le club où tu veux signer
             <ArrowRight size={20} aria-hidden="true" />
           </a>
         </div>
