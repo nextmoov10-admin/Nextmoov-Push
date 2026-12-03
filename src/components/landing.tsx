@@ -372,7 +372,6 @@ export async function Landing() {
             </div>
             <HeroFinder total={clubs.length} reach={reach} tiers={heroTiers} />
             <div className="sp-present">
-              <p>{reach}</p>
               {/* Crests of the Réseau in a slow endless row. The second copy only closes the loop. */}
               <div className="sp-marquee">
                 {/* Same pace whatever the number of crests: 64 pixels a second. */}
