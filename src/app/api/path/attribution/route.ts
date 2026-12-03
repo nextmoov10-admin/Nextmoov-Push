@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   if (stored && isNew) {
     const kept = await keptAttribution(user.id);
     if (fromPerfmaster(kept))
-      await reportToPerfmaster({ event: "signup", meta: kept ?? {}, email: user.email, stripeEventId: `signup:${user.id}` });
+      await reportToPerfmaster({ event: "signup", meta: kept ?? {}, stripeEventId: `signup:${user.id}` });
   }
   return reply({ ok: true, stored });
 }

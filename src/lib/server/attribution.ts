@@ -79,7 +79,6 @@ const planName = (product: string | undefined) =>
 export async function reportToPerfmaster(event: {
   event: PmEvent;
   meta: Partial<Record<string, string>>;
-  email?: string | null;
   plan?: string;
   amountCents?: number | null;
   stripeEventId: string;
@@ -95,7 +94,8 @@ export async function reportToPerfmaster(event: {
     event: event.event,
     pid: m.pm_pid ?? null,
     pm_src: m.pm_src ?? null,
-    email: event.email ?? null,
+    // The player's e-mail stays at NextMoov: PERFMASTER gets the path id and the sale, never the address.
+    email: null,
     plan: planName(event.plan) ?? null,
     amount_cents: event.amountCents ?? null,
     currency: "eur",
@@ -134,12 +134,6 @@ async function subscriptionMeta(customerId: string | null): Promise<Stripe.Metad
   return subs.data.find((s) => fromPerfmaster(s.metadata))?.metadata ?? null;
 }
 
-async function emailOf(customerId: string | null): Promise<string | null> {
-  if (!customerId) return null;
-  const c = await getStripe().customers.retrieve(customerId);
-  return c.deleted ? null : (c.email ?? null);
-}
-
 /**
  * Called by the Stripe webhook after its own work succeeded. Reports paid, renewal, refund and
  * cancel to PERFMASTER when the payment carries a PERFMASTER origin. Never throws.
@@ -154,7 +148,6 @@ export async function reportStripeEvent(event: Stripe.Event): Promise<void> {
         return reportToPerfmaster({
           event: "paid",
           meta: s.metadata ?? {},
-          email: s.customer_details?.email ?? s.customer_email,
           plan: s.metadata?.product,
           amountCents: s.amount_total,
           stripeEventId: event.id,
@@ -170,7 +163,6 @@ export async function reportStripeEvent(event: Stripe.Event): Promise<void> {
         return reportToPerfmaster({
           event: "renewal",
           meta: meta ?? {},
-          email: invoice.customer_email,
           plan: meta?.product,
           amountCents: invoice.amount_paid,
           stripeEventId: event.id,
@@ -185,7 +177,6 @@ export async function reportStripeEvent(event: Stripe.Event): Promise<void> {
         return reportToPerfmaster({
           event: "refund",
           meta: meta ?? {},
-          email: charge.billing_details?.email ?? charge.receipt_email ?? (await emailOf(customerId)),
           plan: meta?.product,
           amountCents: charge.amount_refunded,
           stripeEventId: event.id,
@@ -199,7 +190,6 @@ export async function reportStripeEvent(event: Stripe.Event): Promise<void> {
         return reportToPerfmaster({
           event: "cancel",
           meta: sub.metadata,
-          email: await emailOf(customerId),
           plan: sub.metadata.product,
           amountCents: 0,
           stripeEventId: event.id,
