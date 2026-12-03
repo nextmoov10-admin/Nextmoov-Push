@@ -4,6 +4,7 @@ import {
   Play,
   X,
 } from "lucide-react";
+import { Fragment } from "react";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import type { Club } from "@/lib/catalogue";
@@ -20,6 +21,7 @@ import { HowFlow } from "./how-flow";
 import { LegalLinks } from "./legal-page";
 import { LandingMotion } from "./landing-motion";
 import { LandingAccount, LandingRedirect } from "./landing-session";
+import { UrgencyTicker } from "./urgency-ticker";
 
 const planIds = Object.keys(plans) as PlanId[];
 
@@ -293,13 +295,28 @@ export async function Landing() {
       </a>
       <LandingRedirect />
       <LandingMotion />
-      {trialsIn !== null && (
-        <p className="lp-urgency" role="note">
-          <span aria-hidden="true">⏳ </span>
-          <strong>J-{trialsIn}</strong> avant les détections de mars.
-          <span className="lp-urgency-more"> Les coachs remplissent leurs listes maintenant.</span>
-        </p>
-      )}
+      <UrgencyTicker
+        messages={[
+          ...(trialsIn !== null
+            ? [
+                <Fragment key="trials">
+                  <strong>J-{trialsIn}</strong> avant les détections de mars.
+                  <span className="lp-urgency-more"> Les coachs remplissent leurs listes maintenant.</span>
+                </Fragment>,
+              ]
+            : []),
+          <Fragment key="reach">
+            <strong>{reach}</strong>
+            <span className="lp-urgency-more">, du district à la Ligue 3</span>.
+          </Fragment>,
+          <Fragment key="price">
+            Dès <strong>{formatPrice(plans.starter.priceCents)} par mois</strong>, sans engagement.
+          </Fragment>,
+          <Fragment key="refund">
+            Numéro faux ? <strong>Ton Moov t’est rendu.</strong>
+          </Fragment>,
+        ]}
+      />
       <header className="lp-nav">
         <div className="lp-wrap">
           <a className="lp-logo" href="/" aria-label="NextMoov, accueil">

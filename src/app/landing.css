@@ -169,19 +169,77 @@ button.lp-btn {
   color: var(--green);
 }
 
-/* Countdown banner, above the header */
+/* Announcement banner above the header: one message at a time, sliding up */
 .lp-urgency {
-  margin: 0;
-  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 8px;
   background: var(--green);
   color: var(--lp-bg);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
-  text-align: center;
 }
 .lp-urgency strong {
   font-weight: 800;
+}
+.lp-urgency-track {
+  position: relative;
+  flex: 1;
+  max-width: 640px;
+  height: 34px;
+  overflow: hidden;
+}
+.lp-urgency-item {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(100%);
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s;
+}
+.lp-urgency-item.is-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+.lp-urgency-item.is-leaving {
+  transform: translateY(-100%);
+}
+.lp-urgency-arrow {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+  transition:
+    opacity 0.15s,
+    background 0.15s;
+}
+.lp-urgency-arrow:hover,
+.lp-urgency-arrow:focus-visible {
+  opacity: 1;
+  background: rgb(0 0 0 / 0.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-urgency-item {
+    transition: opacity 0.2s;
+    transform: none;
+  }
 }
 @media (max-width: 600px) {
   .lp-urgency-more {
