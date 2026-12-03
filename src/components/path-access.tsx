@@ -1,5 +1,6 @@
 "use client";
 
+import { readAttrib } from "@/lib/attribution";
 import { ArrowRight, Check, Copy, MessageCircle, Share2, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
@@ -54,7 +55,7 @@ export function PathAccess({ club, contact }: { club: Club; contact: Contact }) 
       const res = await fetch("/api/path/checkout/", {
         method: "POST",
         headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ email, firstName, plan, payer, club: club.id, contact: contact.id }),
+        body: JSON.stringify({ email, firstName, plan, payer, club: club.id, contact: contact.id, attrib: readAttrib() }),
         signal: AbortSignal.timeout(30_000),
       });
       const body = (await res.json().catch(() => null)) as { url?: string; parent?: string; error?: string } | null;

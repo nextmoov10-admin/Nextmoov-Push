@@ -1,4 +1,6 @@
+import { fromPerfmaster } from "@/lib/attribution";
 import { getAdmin } from "@/lib/server/admin";
+import { keepAttribution, keptAttribution, reportToPerfmaster } from "@/lib/server/attribution";
 import { mailReady, sendMail } from "@/lib/server/mail";
 import { reply } from "@/lib/server/path-orders";
 import { tooMany } from "@/lib/server/rate-limit";
@@ -64,6 +66,14 @@ export async function POST(request: Request) {
     }
     if (made.error) throw new Error(`generateLink: ${made.error.status} ${made.error.message}`);
     const link = made.data.properties.action_link;
+    // Where the player came from, kept with the account they just opened (first touch).
+    const user = made.data.user;
+    const isNew = Date.now() - new Date(user.created_at).getTime() < 5 * 60_000;
+    if (isNew && (await keepAttribution(user.id, body.attrib))) {
+      const kept = await keptAttribution(user.id);
+      if (fromPerfmaster(kept))
+        await reportToPerfmaster({ event: "signup", meta: kept ?? {}, email, stripeEventId: `signup:${user.id}` });
+    }
     await sendMail({
       to: email,
       subject: "Ton lien pour continuer sur NextMoov",

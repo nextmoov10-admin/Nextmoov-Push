@@ -7,6 +7,7 @@ import { clubs, type Club } from "@/lib/catalogue";
 import { clubTier, clubTierLabels, type ClubTier } from "@/lib/club-tiers";
 import { clubCategories, clubContacts, clubCountry, clubPlace } from "@/lib/network";
 import { savePathIntent } from "@/lib/path-intent";
+import { readAttrib } from "@/lib/attribution";
 import { authError, getSupabase } from "@/lib/supabase";
 import { Crest } from "./path-finder";
 
@@ -150,6 +151,7 @@ export function PathFunnel({ onPick, onBrowse }: { onPick: (club: string) => voi
     const { data } = client.auth.onAuthStateChange((_e, session) => {
       setUser(session?.user ?? null);
       setChecked(true);
+      if (session) keepOrigin(session.access_token, session.user.id);
     });
     return () => data.subscription.unsubscribe();
   }, []);
@@ -352,6 +354,27 @@ function SearchYourself({ onSearch }: { onSearch: (query?: string) => void }) {
 }
 
 /** The free account, in one tap with Google (or Apple) when it is switched on, or with an e-mail link. */
+/**
+ * Back from Google (or the e-mail link): the account keeps where the player came from,
+ * once per account and device. The server ignores it when one is already kept.
+ */
+function keepOrigin(token: string, userId: string) {
+  const attrib = readAttrib();
+  const flag = `nm_attrib_kept:${userId}`;
+  try {
+    if (!attrib || window.localStorage.getItem(flag)) return;
+    window.localStorage.setItem(flag, "1");
+  } catch {
+    if (!attrib) return;
+  }
+  void fetch("/api/path/attribution/", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+    body: JSON.stringify({ attrib }),
+    keepalive: true,
+  }).catch(() => {});
+}
+
 function SignUp({
   answers,
   matched,
@@ -412,7 +435,7 @@ function SignUp({
     const answer = await fetch("/api/path/email-link/", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: address, niveau: answers.target, joue: answers.level }),
+      body: JSON.stringify({ email: address, niveau: answers.target, joue: answers.level, attrib: readAttrib() }),
     })
       .then((r) => r.json() as Promise<{ ok?: boolean; error?: string }>)
       .catch((): { ok?: boolean; error?: string } => ({ error: "network" }));

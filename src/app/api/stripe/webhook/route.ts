@@ -1,4 +1,5 @@
 import type Stripe from "stripe";
+import { reportStripeEvent } from "@/lib/server/attribution";
 import { handleStripeEvent } from "@/lib/server/billing";
 import { getStripe } from "@/lib/server/stripe";
 
@@ -38,5 +39,7 @@ export async function POST(request: Request) {
     );
     return reply(500);
   }
+  // After our own work only: a sale from PERFMASTER is reported there (3 s at most, never fails the webhook).
+  await reportStripeEvent(event);
   return reply(200);
 }

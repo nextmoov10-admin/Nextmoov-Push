@@ -1,3 +1,5 @@
+import { cleanAttrib } from "@/lib/attribution";
+import { attribMetadata, keepAttribution, keptAttribution } from "@/lib/server/attribution";
 import { checkoutTerms, consentRecord } from "@/lib/server/terms";
 import { isActiveStatus, plans, type PlanId } from "@/lib/plans";
 import { getAdmin } from "@/lib/server/admin";
@@ -89,13 +91,18 @@ export async function POST(request: Request) {
     const open = await stripe.checkout.sessions.list({ customer, status: "open", limit: 20 });
     await Promise.all(open.data.map((s) => stripe.checkout.sessions.expire(s.id).catch(() => {})));
 
+    // Where the player came from: what their account kept, else the cookie sent with this request.
+    // Stripe only carries it (metadata): nothing changes for the buyer, the parent's page included.
+    if (body?.attrib) await keepAttribution(userId, body.attrib);
+    const origin = attribMetadata((await keptAttribution(userId)) ?? cleanAttrib(body?.attrib));
     const site = siteUrl();
     const club = idOf(body?.club);
     const contact = idOf(body?.contact);
-    const metadata = { user_id: userId, product: plan };
+    const metadata = { user_id: userId, product: plan, ...origin };
     const back = new URLSearchParams({ ...(club ? { club } : {}), ...(contact ? { contact } : {}), etape: "acces" });
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
+      client_reference_id: userId,
       customer,
       line_items: [{ price, quantity: 1 }],
       locale: "fr",

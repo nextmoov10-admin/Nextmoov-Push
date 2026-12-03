@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { SITE_URL } from "@/lib/site";
 import { TrafficBeacon } from "@/components/traffic-beacon";
+import { AttributionCapture } from "@/components/attribution-capture";
 import "./base.css";
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default function RootLayout({
       <body>
         {children}
         <TrafficBeacon />
+        <AttributionCapture />
       </body>
     </html>
   );
