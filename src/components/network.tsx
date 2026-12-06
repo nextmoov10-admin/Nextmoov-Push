@@ -34,6 +34,7 @@ import {
 import { ChampionshipBadges, ClubCard, MatchGauge, RarityStars, type MatchProfile } from "./club-card";
 import { TeamBandRow } from "./team-band";
 import { ClubCrest } from "./club-crest";
+import { ClubContactsGrid } from "./club-contacts-grid";
 
 const PAGE = 24;
 // Read when the screen opens: the team can add clubs and contacts at any time.
@@ -192,22 +193,17 @@ export function Network({
             Compatibilité calculée sur ta catégorie d’âge et ta région.
           </p>
         )}
-        <section className="club-bands" aria-labelledby="club-staff-title">
+        <section className="club-contacts-section" aria-labelledby="club-staff-title">
           <h2 id="club-staff-title" className="visually-hidden">
             {staff.length} {agency ? "agent" : "contact"}
             {staff.length > 1 ? "s" : ""} {agency ? "à l’agence" : "au club"}
           </h2>
-          {bands.map((band) => (
-            <TeamBandRow
-              key={band.id}
-              band={band}
-              acquired={acquired}
-              // How well a player fits is about a club's team, not an agent.
-              profile={agency ? undefined : profile}
-              noun={agency ? "agent" : "contact"}
-              onContact={onContact}
-            />
-          ))}
+          <ClubContactsGrid
+            bands={bands}
+            acquired={acquired}
+            profile={agency ? undefined : profile}
+            onContact={onContact}
+          />
         </section>
       </div>
     );

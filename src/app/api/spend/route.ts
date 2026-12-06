@@ -19,11 +19,13 @@ export async function POST(request: Request) {
   } catch {
     return badRequest();
   }
-  const { type, id } = (body && typeof body === "object" ? body : {}) as {
+  const { type, id, channel } = (body && typeof body === "object" ? body : {}) as {
     type?: unknown;
     id?: unknown;
+    channel?: unknown;
   };
   if (typeof id !== "string") return badRequest();
+  if (channel !== undefined && channel !== "email" && channel !== "phone") return badRequest();
   // The member area is for subscribers: no unlock and no application without a subscription.
   try {
     if (!(await memberAccess(user)))
@@ -39,7 +41,8 @@ export async function POST(request: Request) {
     const item = catalogue.contacts.find((c) => c.id === id);
     if (!item) return badRequest();
     cost = item.cost;
-    label = `Contact · ${item.role}`;
+    const channelLabel = channel ? ` · ${channel === "email" ? "E-mail" : "Téléphone"}` : "";
+    label = `Contact · ${item.role}${channelLabel}`;
   } else if (type === "application") {
     const item = catalogue.opportunities.find((o) => o.id === id);
     if (!item) return badRequest();
@@ -81,6 +84,7 @@ export async function POST(request: Request) {
       p_id: id,
       p_moves: cost,
       p_label: label,
+      p_channel: channel ?? null,
     });
     if (error) throw error;
     return Response.json({ result: data, balance: await balance() });

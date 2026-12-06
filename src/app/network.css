@@ -686,3 +686,374 @@
 .contact-report [role="alert"] {
   color: #ffc9c0;
 }
+
+/* New club contacts grid component */
+.club-contacts-grid-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.club-team-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.team-filter-pill {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid #26352B;
+  background: #0F1712;
+  color: #EAF2EC;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.team-filter-pill:hover {
+  border-color: #2A3A2F;
+}
+
+.team-filter-pill.is-active {
+  background: #2BEA4E;
+  border-color: #2BEA4E;
+  color: #04130A;
+}
+
+.club-contacts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+  gap: 16px;
+}
+
+.contact-card-new {
+  background: #0F1712;
+  border: 1px solid #1E2A22;
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.contact-card-new.tier-premium {
+  border-color: rgba(43, 234, 78, 0.4);
+}
+
+.contact-tags {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tier-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.tier-badge.tier-premium {
+  color: #2BEA4E;
+  background: rgba(43, 234, 78, 0.12);
+}
+
+.tier-badge.tier-classic {
+  color: #B4C3B8;
+  background: #18231C;
+}
+
+.compat-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: #B4C3B8;
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px solid #2A3A2F;
+}
+
+.contact-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.contact-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #0A0F0C;
+  border: 1.5px solid rgba(233, 185, 73, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-placeholder {
+  font-size: 32px;
+}
+
+.contact-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: #EAF2EC;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.contact-role {
+  font-size: 12px;
+  font-weight: 700;
+  color: #04130A;
+  background: #2BEA4E;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.contact-team {
+  font-size: 13px;
+  font-weight: 600;
+  color: #B4C3B8;
+}
+
+.contact-info-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contact-info-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 10px;
+  border-radius: 12px;
+  background: #131E17;
+}
+
+.info-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #1A271F;
+  color: #8FA394;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.info-label-value {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.info-label {
+  font-size: 11px;
+  color: #8FA394;
+}
+
+.info-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: #EAF2EC;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.info-gift {
+  font-size: 12px;
+  font-weight: 700;
+  color: #E9B949;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(233, 185, 73, 0.1);
+  border: 1px solid rgba(233, 185, 73, 0.35);
+  white-space: nowrap;
+}
+
+.info-check {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(43, 234, 78, 0.12);
+  color: #2BEA4E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.info-reveal {
+  height: 36px;
+  padding: 0 10px 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(43, 234, 78, 0.4);
+  background: rgba(43, 234, 78, 0.1);
+  color: #2BEA4E;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.info-reveal span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #2BEA4E;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #04130A;
+  font-weight: 700;
+}
+
+.contact-footer {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  padding-top: 14px;
+  border-top: 1px solid #1E2A22;
+}
+
+.reliability {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.reliability .label {
+  font-size: 11px;
+  color: #8FA394;
+}
+
+.reliability .value {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.message .label {
+  font-size: 11px;
+  color: #8FA394;
+}
+
+.copy-btn {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #2A3A2F;
+  background: #131E17;
+  color: #EAF2EC;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.action-button {
+  height: 44px;
+  border-radius: 12px;
+  border: none;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.action-button.primary {
+  background: #2BEA4E;
+  color: #04130A;
+}
+
+.action-button.secondary {
+  border: 1px solid #2A3A2F;
+  background: transparent;
+  color: #EAF2EC;
+}
+
+.contact-slot-missing {
+  border: 1.5px dashed #26352B;
+  border-radius: 20px;
+  padding: 24px 18px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.slot-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #0F1712;
+  border: 1px solid #1E2A22;
+  color: #8FA394;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slot-role {
+  font-size: 12px;
+  font-weight: 700;
+  color: #B4C3B8;
+  background: #18231C;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.slot-team {
+  font-size: 13px;
+  font-weight: 600;
+  color: #B4C3B8;
+}
+
+.slot-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #EAF2EC;
+}
+
+.slot-text {
+  font-size: 12px;
+  color: #8FA394;
+  max-width: 220px;
+}
+
+.contact-empty {
+  padding: 40px;
+  border-radius: 20px;
+  border: 1.5px dashed #26352B;
+  text-align: center;
+  color: #8FA394;
+  font-size: 14px;
+}
