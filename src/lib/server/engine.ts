@@ -7,15 +7,26 @@ import { getAdmin } from "./admin";
  * nobody needs the server to pause it, hurry it or see what it is doing.
  */
 export type EngineControl = {
-  paused: boolean;
+  /** Whether the scraper actively visits sites. */
+  scraping: boolean;
+  /** Whether the AI reads and analyzes found contacts. */
+  readingAi: boolean;
   /** Seconds between two sites. */
   pauseSeconds: number;
   /** Clubs to visit before anything else, in order. */
   priority: string[];
   /** Ask the open sources again now, without waiting for the week to end. */
   discoverNow: boolean;
-  /** Dollars the model readings may cost in a day. Every visit comes with its reading. */
+  /** Dollars the model readings may cost in a day. */
   aiDailyUsd: number;
+  /** Countries where the scraper searches for new clubs. */
+  countries: string[];
+  /** Job positions to search for (Gardien, Défenseur, etc.). */
+  positions: string[];
+  /** Age categories to search for (U15, U17, Senior, etc.). */
+  ageCategories: string[];
+  /** @deprecated: kept for migration. Use scraping and readingAi instead. */
+  paused?: boolean;
 };
 export type EngineBeat = {
   at: string;
@@ -42,7 +53,17 @@ export type EngineEvent = {
   error?: string;
 };
 
-export const defaultControl: EngineControl = { paused: false, pauseSeconds: 15, priority: [], discoverNow: false, aiDailyUsd: 10 };
+export const defaultControl: EngineControl = {
+  scraping: true,
+  readingAi: true,
+  pauseSeconds: 15,
+  priority: [],
+  discoverNow: false,
+  aiDailyUsd: 10,
+  countries: ["France"],
+  positions: [],
+  ageCategories: [],
+};
 export const AI_DAILY_MAX = 200;
 const JOURNAL = 200;
 
@@ -61,14 +82,27 @@ async function write(key: string, value: unknown) {
 export async function engineControl(): Promise<EngineControl> {
   const stored = await read<Partial<EngineControl>>("control", {});
   const seconds = Number(stored.pauseSeconds);
+
+  // Migration from old format: convert paused to scraping/readingAi
+  let scraping = stored.scraping !== false;
+  let readingAi = stored.readingAi !== false;
+  if (stored.paused !== undefined) {
+    scraping = !stored.paused;
+    readingAi = !stored.paused;
+  }
+
   return {
-    paused: stored.paused === true,
+    scraping,
+    readingAi,
     pauseSeconds: Number.isFinite(seconds) ? Math.min(300, Math.max(5, Math.round(seconds))) : defaultControl.pauseSeconds,
     priority: Array.isArray(stored.priority) ? stored.priority.filter((k) => typeof k === "string").slice(0, 50) : [],
     discoverNow: stored.discoverNow === true,
     aiDailyUsd: Number.isFinite(Number(stored.aiDailyUsd)) && stored.aiDailyUsd !== null
       ? Math.min(AI_DAILY_MAX, Math.max(0, Number(stored.aiDailyUsd)))
       : defaultControl.aiDailyUsd,
+    countries: Array.isArray(stored.countries) ? stored.countries.filter((c) => typeof c === "string") : defaultControl.countries,
+    positions: Array.isArray(stored.positions) ? stored.positions.filter((p) => typeof p === "string") : defaultControl.positions,
+    ageCategories: Array.isArray(stored.ageCategories) ? stored.ageCategories.filter((a) => typeof a === "string") : defaultControl.ageCategories,
   };
 }
 export async function setEngineControl(change: Partial<EngineControl>) {

@@ -2,8 +2,8 @@
 // the same code writes the file on the server and is tested without it.
 
 export const SHEET_COLUMNS = {
-  pending: ["Référence", "Club", "Pays", "Fonction", "Nom", "Contact", "Niveau", "Source", "Avis", "Valider"],
-  published: ["Référence", "Club", "Pays", "Fonction", "Nom", "Contact", "Niveau", "Source", "En ligne"],
+  pending: ["Référence", "Club", "Pays", "Fonction", "Nom", "Contact", "Niveau", "Catégorie", "Source", "Avis", "Valider"],
+  published: ["Référence", "Club", "Pays", "Fonction", "Nom", "Contact", "Niveau", "Catégorie", "Source", "En ligne"],
 } as const;
 export type SheetView = keyof typeof SHEET_COLUMNS;
 
@@ -19,6 +19,8 @@ export type TableRow = {
   kind: "phone" | "email";
   value: string;
   level: string;
+  /** Age category (U15, U17, Senior, etc.). */
+  category: string;
   /** Pages or files the contact comes from. */
   sources: string[];
   /** The club's own site, when it has one. */
@@ -81,9 +83,9 @@ const plainHead = (v: string) =>
   v.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]/g, "");
 const FIELDS: Record<string, string> = {
   reference: "id", club: "club", pays: "country", fonction: "role", nom: "name", contact: "value",
-  niveau: "level", source: "source", valider: "answer", enligne: "answer",
+  niveau: "level", categorie: "category", source: "source", valider: "answer", enligne: "answer",
 };
-export type SheetLine = { line: number; id: string; club?: string; country?: string; role?: string; name?: string; value?: string; level?: string; source?: string; answer?: string };
+export type SheetLine = { line: number; id: string; club?: string; country?: string; role?: string; name?: string; value?: string; level?: string; category?: string; source?: string; answer?: string };
 
 /**
  * The lines of an edited file, each cell under the name of its column. A column the file does

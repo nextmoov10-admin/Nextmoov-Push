@@ -84,6 +84,14 @@ export async function POST(request: Request) {
       const rest = priority.filter((k) => k !== key);
       return reply({ control: await setEngineControl({ priority: action === "visit" ? [...rest, key].slice(-50) : rest }) });
     }
+    if (action === "scraping" || action === "readingAi") {
+      const value = body.value === true;
+      return reply({ control: await setEngineControl({ [action]: value }) });
+    }
+    if (action === "countries" || action === "positions" || action === "ageCategories") {
+      const value = Array.isArray(body.value) ? body.value.filter((v) => typeof v === "string") : [];
+      return reply({ control: await setEngineControl({ [action]: value }) });
+    }
     return refuse("Action inconnue.");
   } catch (e) {
     console.error(`admin engine: ${(e as { code?: string }).code ?? (e as Error).message}`);

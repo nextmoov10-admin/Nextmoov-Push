@@ -301,7 +301,9 @@ export const writeEngine = (
     | { action: "pause" | "resume" | "discover" }
     | { action: "pace"; seconds: number }
     | { action: "budget"; dollars: number }
-    | { action: "visit" | "unvisit"; club: string },
+    | { action: "visit" | "unvisit"; club: string }
+    | { action: "scraping" | "readingAi"; value: boolean }
+    | { action: "countries" | "positions" | "ageCategories"; value: string[] },
 ) => post<{ control: EngineControl }>("/api/admin/engine/", body);
 
 // ---- Traffic: where visitors come from ----

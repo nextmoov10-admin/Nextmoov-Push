@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, CheckCheck, ExternalLink, ImagePlus, Mail, Megaphone, Phone, Plus, X } from "lucide-react";
+import { Check, CheckCheck, Download, ExternalLink, ImagePlus, Mail, Megaphone, Phone, Plus, Upload, X } from "lucide-react";
 import {
   AdminError,
   readQueue,
@@ -29,6 +29,47 @@ const statusWords: Record<QueueClub["status"], string> = {
   error: "Site injoignable",
   listed: "Sans site à visiter",
 };
+
+/** Convert findings to CSV format */
+function findingsToCSV(findings: QueueFinding[], clubs: QueueClub[]): string {
+  const clubMap = new Map(clubs.map((c) => [c.club_key, c]));
+  const rows: string[] = ["Club,Région,Pays,Contact,Type,Email,Téléphone,Rôle,Source"];
+
+  for (const f of findings) {
+    const club = clubMap.get(f.club_key);
+    if (!club) continue;
+    const value = f.kind === "phone" ? f.value : "";
+    const email = f.kind === "email" ? f.value : "";
+    const row = [
+      club.name,
+      club.region,
+      club.country || "France",
+      f.person_name || "",
+      f.kind,
+      email,
+      value,
+      f.role_raw || "",
+      f.source_url || "",
+    ]
+      .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
+      .join(",");
+    rows.push(row);
+  }
+  return rows.join("\n");
+}
+
+/** Download CSV file */
+function downloadCSV(content: string, filename: string) {
+  const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  link.setAttribute("href", url);
+  link.setAttribute("download", filename);
+  link.style.visibility = "hidden";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
 const usualRoles = [
   "Contact du club",
   "Secrétariat",
@@ -96,6 +137,7 @@ export function AdminReview({
   const [fixes, setFixes] = useState<Record<string, string>>({});
   const [direct, setDirect] = useState("");
   const [bucket, setBucket] = useState<(typeof bucketFilters)[number]["id"]>("all");
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const apply = (next: Queue) => {
     setQueue(next);
@@ -424,6 +466,44 @@ export function AdminReview({
             </div>
           );
         })()}
+        <div className="adm-inline">
+          <button
+            className="adm-btn is-quiet is-small"
+            disabled={Boolean(busy) || queue.findings.length === 0}
+            onClick={() => {
+              const csv = findingsToCSV(queue.findings, queue.clubs);
+              downloadCSV(csv, `nextmoov-contacts-${new Date().toISOString().slice(0, 10)}.csv`);
+            }}
+          >
+            <Download size={16} aria-hidden="true" />
+            Exporter en CSV
+          </button>
+          <button
+            className="adm-btn is-quiet is-small"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Upload size={16} aria-hidden="true" />
+            Importer CSV
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".csv"
+            style={{ display: "none" }}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = (event) => {
+                const content = event.target?.result;
+                if (typeof content !== "string") return;
+                // For now, just show a message
+                onToast("Fonction d'import en préparation. Veuillez patienter.");
+              };
+              reader.readAsText(file);
+            }}
+          />
+        </div>
       </div>
       <p className="adm-note adm-sort-note">
         {bucket === "unread"

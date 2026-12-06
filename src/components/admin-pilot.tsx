@@ -22,6 +22,8 @@ import {
   type QueueClub,
 } from "@/lib/admin-client";
 import { formatPrice, plans, type PlanId } from "@/lib/plans";
+import { scraperCountries } from "@/lib/scraper-countries";
+import { SCRAPER_POSITIONS, SCRAPER_AGE_CATEGORIES } from "@/lib/scraper-config";
 
 type Day = AdminStats["days"][number];
 const whole = new Intl.NumberFormat("fr-FR");
@@ -1070,34 +1072,40 @@ export function AdminEngine({ onToast }: { onToast: (message: string) => void })
   // The engine speaks at every site and every minute when idle: ten minutes of silence is a problem.
   const silent = !beat || Date.now() - new Date(beat.at).getTime() > 10 * 60_000;
   const blocked = beat?.ai?.blocked;
-  const state = control.paused
-    ? { tone: "is-paused", title: "En pause", text: "Le moteur ne visite plus aucun site tant que tu ne le relances pas." }
-    : blocked && !silent
-      ? {
-          tone: "is-paused",
-          title: "En attente de l’IA",
-          text:
-            blocked === "credit"
-              ? "OpenAI refuse les lectures (plus de crédit ou carte refusée). Recharge le compte : le moteur réessaie toutes les dix minutes et reprend seul."
-              : blocked === "budget"
-                ? `Le budget du jour (${whole.format(beat?.ai?.limit ?? 0)} $) est dépensé. Le moteur reprend demain, ou dès que tu relèves le budget ci-dessous.`
-                : "Aucune clé d’IA n’est configurée sur le serveur : le moteur ne visite rien sans la relecture.",
-        }
-      : silent
-      ? {
-          tone: "is-silent",
-          title: "Silencieux",
-          text: beat
-            ? `Aucune nouvelle depuis ${ago(beat.at).replace("il y a ", "")}. S’il ne repart pas d’ici une heure, préviens Benjamin : le service doit être relancé sur le serveur.`
-            : "Le moteur n’a pas encore parlé depuis sa mise à jour. Il se manifeste à sa prochaine visite.",
-        }
-      : beat.state === "visiting"
-        ? { tone: "is-on", title: "En marche", text: `Dernier site visité : ${clubs.find((c) => c.club_key === beat.club)?.name ?? beat.club}, ${ago(beat.at)}.` }
-        : beat.state === "discovering"
-          ? { tone: "is-on", title: "Recherche de nouveaux clubs", text: "Le moteur interroge les sources ouvertes (Wikidata, OpenStreetMap)." }
-          : beat.state === "paused"
-            ? { tone: "is-on", title: "Redémarre", text: "Le moteur reprend ses visites dans la minute." }
-            : { tone: "is-on", title: "À jour", text: "Tous les sites ont été vus récemment. Le moteur reprend dès qu’un site est à revoir." };
+  const scrappingStopped = !control.scraping;
+  const aiStopped = !control.readingAi;
+  const state = scrappingStopped && aiStopped
+    ? { tone: "is-paused", title: "Arrêté", text: "Le moteur est arrêté : scraping OFF, lecture IA OFF." }
+    : scrappingStopped
+      ? { tone: "is-paused", title: "Scraping arrêté", text: "Le moteur n’explore plus de sites, mais analyse les contacts en attente." }
+      : aiStopped
+        ? { tone: "is-paused", title: "Lecture IA arrêtée", text: "Le moteur explore les sites mais ne les relit pas avec l’IA. Les contacts attendent." }
+        : blocked && !silent
+          ? {
+              tone: "is-paused",
+              title: "En attente de l’IA",
+              text:
+                blocked === "credit"
+                  ? "OpenAI refuse les lectures (plus de crédit ou carte refusée). Recharge le compte : le moteur réessaie toutes les dix minutes et reprend seul."
+                  : blocked === "budget"
+                    ? `Le budget du jour (${whole.format(beat?.ai?.limit ?? 0)} $) est dépensé. Le moteur reprend demain, ou dès que tu relèves le budget ci-dessous.`
+                    : "Aucune clé d’IA n’est configurée sur le serveur : le moteur ne visite rien sans la relecture.",
+            }
+          : silent
+            ? {
+                tone: "is-silent",
+                title: "Silencieux",
+                text: beat
+                  ? `Aucune nouvelle depuis ${ago(beat.at).replace("il y a ", "")}. S’il ne repart pas d’ici une heure, préviens Benjamin : le service doit être relancé sur le serveur.`
+                  : "Le moteur n’a pas encore parlé depuis sa mise à jour. Il se manifeste à sa prochaine visite.",
+              }
+            : beat.state === "visiting"
+              ? { tone: "is-on", title: "En marche", text: `Dernier site visité : ${clubs.find((c) => c.club_key === beat.club)?.name ?? beat.club}, ${ago(beat.at)}.` }
+              : beat.state === "discovering"
+                ? { tone: "is-on", title: "Recherche de nouveaux clubs", text: "Le moteur interroge les sources ouvertes (Wikidata, OpenStreetMap)." }
+                : beat.state === "paused"
+                  ? { tone: "is-on", title: "Redémarre", text: "Le moteur reprend ses visites dans la minute." }
+                  : { tone: "is-on", title: "À jour", text: "Tous les sites ont été vus récemment. Le moteur reprend dès qu’un site est à revoir." };
 
   const word = search.trim().toLowerCase();
   const matches = word.length >= 2 ? clubs.filter((c) => c.status !== "listed" && `${c.name} ${c.city} ${c.site}`.toLowerCase().includes(word)).slice(0, 8) : [];
@@ -1112,20 +1120,38 @@ export function AdminEngine({ onToast }: { onToast: (message: string) => void })
           <h2>{state.title}</h2>
           <p>{state.text}</p>
         </div>
-        <button
-          className={`adm-btn${control.paused ? "" : " is-quiet"}`}
-          disabled={busy === "run"}
-          onClick={() =>
-            void act(
-              "run",
-              { action: control.paused ? "resume" : "pause" },
-              control.paused ? "Le moteur reprend dans la minute." : "Le moteur s’arrête après le site en cours.",
-            )
-          }
-        >
-          {control.paused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
-          {control.paused ? "Relancer le moteur" : "Mettre en pause"}
-        </button>
+        <div className="adm-inline" style={{ gap: "0.5rem" }}>
+          <button
+            className={`adm-btn${control.scraping ? " is-quiet" : ""}`}
+            disabled={busy === "scraping"}
+            onClick={() =>
+              void act(
+                "scraping",
+                { action: "scraping", value: !control.scraping },
+                control.scraping ? "Scraping arrêté après le site en cours." : "Scraping relancé dans la minute.",
+              )
+            }
+            title={control.scraping ? "Arrêter l’exploration de nouveaux sites" : "Relancer l’exploration"}
+          >
+            {control.scraping ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
+            Scraping : {control.scraping ? "ON" : "OFF"}
+          </button>
+          <button
+            className={`adm-btn${control.readingAi ? " is-quiet" : ""}`}
+            disabled={busy === "readingAi"}
+            onClick={() =>
+              void act(
+                "readingAi",
+                { action: "readingAi", value: !control.readingAi },
+                control.readingAi ? "Lecture IA arrêtée." : "Lecture IA relancée dans la minute.",
+              )
+            }
+            title={control.readingAi ? "Arrêter l’analyse IA" : "Relancer l’analyse IA"}
+          >
+            {control.readingAi ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
+            Lecture IA : {control.readingAi ? "ON" : "OFF"}
+          </button>
+        </div>
       </section>
 
       <dl className="adm-tiles">
@@ -1139,6 +1165,139 @@ export function AdminEngine({ onToast }: { onToast: (message: string) => void })
         />
       </dl>
 
+      <section className="adm-engine-config" aria-labelledby="engine-config">
+        <h3 id="engine-config">Configuration de recherche</h3>
+        <div className="adm-engine-grid">
+          <fieldset>
+            <legend>Pays</legend>
+            <div className="adm-checklist">
+              <label key="all-countries">
+                <input
+                  type="checkbox"
+                  checked={control.countries.length === scraperCountries.length}
+                  disabled={busy === "countries"}
+                  onChange={() =>
+                    void act(
+                      "countries",
+                      { action: "countries", value: control.countries.length === scraperCountries.length ? [] : [...scraperCountries] },
+                      control.countries.length === scraperCountries.length ? "Aucun pays sélectionné" : "Tous les pays sélectionnés",
+                    )
+                  }
+                />
+                <strong>Tous</strong>
+              </label>
+              {scraperCountries.map((country) => (
+                <label key={country}>
+                  <input
+                    type="checkbox"
+                    checked={control.countries.includes(country)}
+                    disabled={busy === "countries"}
+                    onChange={() =>
+                      void act(
+                        "countries",
+                        {
+                          action: "countries",
+                          value: control.countries.includes(country)
+                            ? control.countries.filter((c) => c !== country)
+                            : [...control.countries, country],
+                        },
+                        control.countries.includes(country) ? `${country} retiré` : `${country} ajouté`,
+                      )
+                    }
+                  />
+                  {country}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Postes</legend>
+            <div className="adm-checklist">
+              <label key="all-positions">
+                <input
+                  type="checkbox"
+                  checked={control.positions.length === SCRAPER_POSITIONS.length}
+                  disabled={busy === "positions"}
+                  onChange={() =>
+                    void act(
+                      "positions",
+                      { action: "positions", value: control.positions.length === SCRAPER_POSITIONS.length ? [] : [...SCRAPER_POSITIONS] },
+                      control.positions.length === SCRAPER_POSITIONS.length ? "Aucun poste sélectionné" : "Tous les postes sélectionnés",
+                    )
+                  }
+                />
+                <strong>Tous</strong>
+              </label>
+              {SCRAPER_POSITIONS.map((position) => (
+                <label key={position}>
+                  <input
+                    type="checkbox"
+                    checked={control.positions.includes(position)}
+                    disabled={busy === "positions"}
+                    onChange={() =>
+                      void act(
+                        "positions",
+                        {
+                          action: "positions",
+                          value: control.positions.includes(position)
+                            ? control.positions.filter((p) => p !== position)
+                            : [...control.positions, position],
+                        },
+                        control.positions.includes(position) ? `${position} retiré` : `${position} ajouté`,
+                      )
+                    }
+                  />
+                  {position}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Catégories d'âge</legend>
+            <div className="adm-checklist">
+              <label key="all-categories">
+                <input
+                  type="checkbox"
+                  checked={control.ageCategories.length === SCRAPER_AGE_CATEGORIES.length}
+                  disabled={busy === "ageCategories"}
+                  onChange={() =>
+                    void act(
+                      "ageCategories",
+                      { action: "ageCategories", value: control.ageCategories.length === SCRAPER_AGE_CATEGORIES.length ? [] : [...SCRAPER_AGE_CATEGORIES] },
+                      control.ageCategories.length === SCRAPER_AGE_CATEGORIES.length ? "Aucune catégorie sélectionnée" : "Toutes les catégories sélectionnées",
+                    )
+                  }
+                />
+                <strong>Tous</strong>
+              </label>
+              {SCRAPER_AGE_CATEGORIES.map((category) => (
+                <label key={category}>
+                  <input
+                    type="checkbox"
+                    checked={control.ageCategories.includes(category)}
+                    disabled={busy === "ageCategories"}
+                    onChange={() =>
+                      void act(
+                        "ageCategories",
+                        {
+                          action: "ageCategories",
+                          value: control.ageCategories.includes(category)
+                            ? control.ageCategories.filter((c) => c !== category)
+                            : [...control.ageCategories, category],
+                        },
+                        control.ageCategories.includes(category) ? `${category} retiré` : `${category} ajouté`,
+                      )
+                    }
+                  />
+                  {category}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+      </section>
 
       <section className="adm-engine-ai" aria-labelledby="engine-ai">
         <h3 id="engine-ai">Lecture par l’IA</h3>

@@ -19,7 +19,7 @@ import type { SheetView } from "@/lib/sheet-csv";
 // Contacts as the lines of a spreadsheet, on a desk: what waits is answered yes or no, what is
 // published is corrected in place. Nothing is sent before « Enregistrer ».
 
-type Field = "club" | "country" | "role" | "name" | "value" | "level";
+type Field = "club" | "country" | "role" | "name" | "value" | "level" | "category";
 type Edit = Partial<Record<Field, string>>;
 const AVIS = [
   { id: "all", label: "Tout ce qui est lu" },
@@ -37,6 +37,7 @@ const columns: { field: Field; label: string; lockedWhenPending?: boolean }[] = 
   { field: "name", label: "Nom" },
   { field: "value", label: "Contact" },
   { field: "level", label: "Niveau" },
+  { field: "category", label: "Catégorie" },
 ];
 const hostOf = (url: string) => {
   try {

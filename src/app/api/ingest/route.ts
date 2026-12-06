@@ -190,6 +190,7 @@ export async function GET(request: Request) {
   const offers = new Set(announcing.data.map((r) => r.club_key as string));
   const published = new Set(publishing.data.map((r) => r.club_key as string));
   const base = new Set(fromBase.data.map((r) => r.club_key as string));
+  const control = await engineControl().catch(() => null);
   return reply({
     clubs: data.map((c) => ({
       ...c,
@@ -197,8 +198,8 @@ export async function GET(request: Request) {
       published: published.has(c.club_key),
       base: base.has(c.club_key),
     })),
-    countries: settings.data?.value ?? ["France"],
-    control: await engineControl().catch(() => null),
+    countries: control?.countries ?? ["France"],
+    control,
   });
 }
 
